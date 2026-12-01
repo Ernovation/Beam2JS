@@ -33,10 +33,10 @@ constructing other terms and scheduling processes.
 
 Generated functions dispatch once per straight-line instruction block, rather
 than once per BEAM instruction. Jump targets, exception handlers and call/receive
-continuations remain block entry points. Scheduler slices can still stop inside
-a block and resume without replaying instructions or exceeding `reductionLimit`.
-Recompile existing modules to use this optimization; `rebar3 otplib` rebuilds the
-bundled OTP modules.
+continuations remain block entry points. Scheduler slices charge approximately
+one reduction per function call, with additional safe points for backward
+branches and mailbox scans. Recompile existing modules to use this accounting;
+`rebar3 otplib` rebuilds the bundled OTP modules.
 
 ## Examples
 
@@ -355,10 +355,12 @@ linked processes, trapping processes receive `{'EXIT', Pid, Reason}` messages,
 and monitors receive `{'DOWN', Ref, process, Pid, Reason}`. From JavaScript,
 `runtime.terminateProcess(pid, reason)` sends an exit signal and rejects the
 process's `result` promise. `reductionLimit` sets the reductions per process
-time slice. All processes share one JavaScript event loop: ready processes run
-back to back, and control returns to the event loop about every 10 ms so timers
-and I/O are serviced. `schedulers` is still accepted but does not provide
-parallel execution. Synchronous host operations can still block the event loop.
+time slice, approximated by function calls and backward branches rather than
+individual instructions. All processes share one JavaScript event loop: ready
+processes run back to back, and control returns to the event loop about every
+10 ms so timers and I/O are serviced. `schedulers` is still accepted but does
+not provide parallel execution. Synchronous host operations can still block the
+event loop.
 
 ## Supported Erlang subset
 

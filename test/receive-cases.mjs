@@ -139,12 +139,18 @@ export async function receiveChecks(Runtime, registerModules) {
   const race = await within(raced.result) === atom('raced');
   check(race, 'message arriving before wait was missed');
 
-  const slicedRuntime = new Runtime({schedulers: 2, reductionLimit: 2});
-  registerModules(slicedRuntime);
-  const sliced = slicedRuntime.spawnProcess('process_receive', 'wanted', []);
-  for (let i = 0; i < 12; i++) slicedRuntime.sendMessage(sliced, BigInt(i));
-  slicedRuntime.sendMessage(sliced, slicedRuntime.tuple([slicedRuntime.atom('wanted'), 99n]));
-  check(await within(sliced.result) === 99n && slicedRuntime.processMailbox(sliced).length === 12,
+  for (const reductionLimit of [1, 2]) {
+    const slicedRuntime = new Runtime({schedulers: 2, reductionLimit});
+    registerModules(slicedRuntime);
+    const sliced = slicedRuntime.spawnProcess('process_receive', 'wanted', []);
+    for (let i = 0; i < 12; i++) slicedRuntime.sendMessage(sliced, BigInt(i));
+    slicedRuntime.sendMessage(sliced, slicedRuntime.tuple([slicedRuntime.atom('wanted'), 99n]));
+    const quick = slicedRuntime.spawnProcess('erlang', 'abs', [-7n]);
+    check(await within(Promise.race([sliced.result.then(() => 'scan'), quick.result.then(() => 'quick')])) === 'quick',
+      'mailbox scan blocked another runnable process');
+    check(await within(sliced.result) === 99n && slicedRuntime.processMailbox(sliced)
+      .every((message, index) => message === BigInt(index)) && slicedRuntime.processMailbox(sliced).length === 12,
     'mailbox scan failed across scheduler yields');
+  }
   return `[${[selected, reset, guards, syncSelf, wake, exchanged, twoPhases, race].join(',')}]`;
 }

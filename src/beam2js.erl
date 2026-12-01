@@ -204,19 +204,36 @@ function(Module, {function, Name, Arity, Entry, Instructions}, Exports, Function
             Exported = lists:member({Name, Arity, Entry}, Exports),
             Locations = list_to_tuple(instruction_locations(Instructions)),
             HasLines = lists:any(fun(L) -> L =/= 0 end, tuple_to_list(Locations)),
-            Code0 = [{Index, instruction(I, Index, Labels, Module, Context, FunctionKeys)} ||
-                       {I, Index} <- indexed(Instructions)],
+            put(beam2js_backwards, false),
+            {Code0, HasBackwards} = try
+                Generated = [{Index, instruction(I, Index, Labels, Module, Context, FunctionKeys)} ||
+                               {I, Index} <- indexed(Instructions)],
+                {Generated, get(beam2js_backwards)}
+            after
+                erase(beam2js_backwards)
+            end,
             Code = case HasLines of
                 true -> annotate_locations(Code0, Locations, basic_block_entries(Code0, Labels));
                 false -> Code0
             end,
             Blocks = basic_blocks(Code, Labels),
             [<<"    {name: ">>, string(Name), <<", arity: ">>, integer_to_list(Arity),
-             <<", exported: ">>, atom_to_list(Exported),
+             <<", exported: ">>, atom_to_list(Exported), <<", callReductions: true">>,
              <<", run: (rt, x, state, budget, pid) => {\n      let pc = state ? state.pc : ">>,
              integer_to_list(EntryIndex),
-             <<";\n      let offset = state?.offset ?? 0;\n      let y = state ? state.y : null;\n      const f = state?.f ?? [];\n      while (true) {\n">>,
-             <<"        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};\n">>,
+             <<";\n      let y = state ? state.y : null;\n      const f = state?.f ?? [];\n">>,
+             case HasBackwards of
+                 true -> <<"      let backwards = state?.backwards ?? false;\n">>;
+                 false -> []
+             end,
+             <<"      while (true) {\n">>,
+             case HasBackwards of
+                 true -> <<"        if (backwards) {\n"
+                           "          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};\n"
+                           "          budget.remaining--; backwards = false;\n"
+                           "        }\n">>;
+                 false -> []
+             end,
              <<"        switch (pc) {\n">>,
              [block(Block) || Block <- Blocks],
              <<"          default: throw new Error('invalid BEAM program counter');\n">>,
@@ -237,15 +254,23 @@ basic_block_entries(Code, Labels) ->
         [0 | maps:values(Labels)] ++ [Index + 1 || {Index, Body} <- Code,
                                                    not falls_through(Body)]]).
 
-%% The current location is set at every block entry and wherever it changes,
-%% so it is correct after jumps, returns and resumption after a yield.
+%% Set locations at executable instructions, deferring updates past no-op
+%% labels and line markers so only the last location in a run is emitted.
 annotate_locations(Code, Locations, Entries) ->
-    [case maps:is_key(Index, Entries) orelse
-              element(Index + 1, Locations) =/= element(Index, Locations) of
-         true -> {Index, [<<"budget.line = ">>, integer_to_list(element(Index + 1, Locations)),
-                          <<"; ">>, Body]};
-         false -> {Index, Body}
-     end || {Index, Body} <- Code].
+    annotate_locations(Code, Locations, Entries, false, undefined, []).
+
+annotate_locations([], _, _, _, _, Acc) ->
+    lists:reverse(Acc);
+annotate_locations([{Index, {next, _} = Body} | Rest], Locations, Entries, Pending, Previous, Acc) ->
+    annotate_locations(Rest, Locations, Entries, Pending orelse maps:is_key(Index, Entries),
+                       Previous, [{Index, Body} | Acc]);
+annotate_locations([{Index, Body} | Rest], Locations, Entries, Pending, Previous, Acc) ->
+    Location = element(Index + 1, Locations),
+    Annotated = case Pending orelse maps:is_key(Index, Entries) orelse Location =/= Previous of
+        true -> [<<"budget.line = ">>, integer_to_list(Location), <<"; ">>, Body];
+        false -> Body
+    end,
+    annotate_locations(Rest, Locations, Entries, false, Location, [{Index, Annotated} | Acc]).
 
 basic_blocks([], _, [], Blocks) -> lists:reverse(Blocks);
 basic_blocks([], _, Current, Blocks) -> lists:reverse([lists:reverse(Current) | Blocks]);
@@ -259,24 +284,14 @@ falls_through({next, _}) -> true;
 falls_through(Body) when is_list(Body), Body =/= [] -> falls_through(lists:last(Body));
 falls_through(_) -> false.
 
-block([{Index, Body}]) ->
-    [<<"          case ">>, integer_to_list(Index), <<": budget.remaining--; ">>,
-     instruction_code(Body, true), <<"\n">>];
 block([{Entry, _} | _] = Instructions) ->
     Last = length(Instructions) - 1,
     [<<"          case ">>, integer_to_list(Entry), <<": {\n">>,
-     <<"            const start = offset, remaining = budget.remaining, end = start + remaining;\n            offset = 0;\n">>,
-     <<"            const full = start === 0 && end >= ">>, integer_to_list(Last + 1), <<";\n">>,
-     [[<<"            if (full || start <= ">>, integer_to_list(Position), <<" && end > ">>,
-       integer_to_list(Position), <<") { budget.remaining = remaining - (">>,
-       integer_to_list(Position + 1), <<" - start); ">>,
-       instruction_code(Body, Position =:= Last), <<" }\n">>] ||
+     [[<<"            ">>, string:trim(iolist_to_binary(instruction_code(Body, Position =:= Last)), trailing),
+       <<"\n">>] ||
          {{Index, Body}, Position} <- indexed(Instructions),
          Position =:= Last orelse Body =/= next(Index)],
-     %% Only an exhausted budget can reach here: the last instruction
-     %% otherwise transfers control, returns, or raises.
-     <<"            budget.remaining = 0;\n            return {type: 'yield', state: {pc: ">>, integer_to_list(Entry),
-     <<", offset: end, y, f}, registers: x};\n          }\n">>].
+     <<"          }\n">>].
 
 instruction_code({next, Index}, true) ->
     [<<"pc = ">>, integer_to_list(Index), <<"; break;">>];
@@ -496,11 +511,11 @@ instruction(Instruction, Index, Labels, Module, Context, FunctionKeys) ->
         {loop_rec, {f, Target}, {x, Dest} = Register}
           when is_integer(Dest), Dest >= 0, Dest < 1024 ->
             [<<"{ const message = rt.receiveMessage(pid); if (message === null) { pc = ">>,
-             target(Target, Labels, Context, Index), <<"; } else { ">>,
+             branch_target(Target, Labels, Context, Index), <<"; } else { ">>,
              write_register(Register, <<"message">>, Context, Index),
              <<"pc = ">>, integer_to_list(Index + 1), <<"; } break; }">>];
         {loop_rec_end, {f, Target}} ->
-            [<<"rt.advanceMessage(pid); pc = ">>, target(Target, Labels, Context, Index), <<"; break;">>];
+            [<<"rt.advanceMessage(pid); pc = ">>, branch_target(Target, Labels, Context, Index), <<"; break;">>];
         remove_message ->
             [<<"rt.removeMessage(pid); ">>, next(Index)];
         timeout ->
@@ -606,7 +621,7 @@ instruction(Instruction, Index, Labels, Module, Context, FunctionKeys) ->
         {select_tuple_arity, Source, {f, Fail}, {list, Choices}} when is_list(Choices) ->
             selection(arity, Source, Fail, Choices, Labels, Context, Index);
         {jump, {f, Target}} ->
-            [<<"pc = ">>, target(Target, Labels, Context, Index), <<"; break;">>];
+            [<<"pc = ">>, branch_target(Target, Labels, Context, Index), <<"; break;">>];
         {call, Arity, {Module, Name, Arity}} when is_integer(Arity), Arity >= 0, Arity =< 255 ->
             case lists:member({Name, Arity}, FunctionKeys) of
                 true -> call(Module, Name, Arity, false, Index);
@@ -692,7 +707,7 @@ generic_bif(Name, Args, Dest, Target, Index, Labels, Context) when is_atom(Name)
                             Context, Index), next(Index)];
         _ ->
             [<<"{ const result = rt.guardBif(">>, string(Name), <<", ">>, Values,
-             <<", pid); if (result === null) { pc = ">>, target(Target, Labels, Context, Index),
+             <<", pid); if (result === null) { pc = ">>, branch_target(Target, Labels, Context, Index),
              <<"; } else { ">>, write_register(Dest, <<"result">>, Context, Index),
              <<"pc = ">>, integer_to_list(Index + 1), <<"; } break; }">>]
     end.
@@ -714,7 +729,7 @@ put_map(Op, Fail, Source, Dest, Pairs, Index, Labels, Context) ->
                 put_map_exact -> <<"entries.every(([key]) => rt.mapGet(source, key) !== null)">>
             end,
             [<<"if (!rt.isType('is_map', source) || !(">>, Check, <<")) { pc = ">>,
-             target(Fail, Labels, Context, Index), <<"; } else { ">>, Store, <<"pc = ">>,
+             branch_target(Fail, Labels, Context, Index), <<"; } else { ">>, Store, <<"pc = ">>,
              integer_to_list(Index + 1), <<"; } break; }">>]
     end,
     [<<"{ const source = ">>, operand(Source, Context, Index),
@@ -758,7 +773,7 @@ binary_instruction({test, Op, {f, Target}, _Live, [Ctx, Size, Unit, Flags], Dest
                            integer_to_list(Unit), <<")">>]
     end,
     [<<"{ const ctx = ">>, operand(Ctx, Context, Index), <<"; const result = ">>, Call,
-     <<"; if (result === null) { pc = ">>, target(Target, Labels, Context, Index), <<"; } else { ">>,
+     <<"; if (result === null) { pc = ">>, branch_target(Target, Labels, Context, Index), <<"; } else { ">>,
      write_register(Dest, <<"result">>, Context, Index), <<"pc = ">>, integer_to_list(Index + 1),
      <<"; } break; }">>];
 binary_instruction({test, Op, {f, Target}, _Live, [Ctx, Flags], Dest}, Index, Labels, Context)
@@ -789,7 +804,7 @@ binary_instruction({bs_create_bin, {f, Target}, _Alloc, _Live, _Unit, Dest, {lis
     Specs = create_segments(Segments, Context, Index),
     Failure = case Target of
         0 -> <<"rt.bsCreateFailed();">>;
-        _ -> [<<"pc = ">>, target(Target, Labels, Context, Index), <<";">>]
+        _ -> [<<"pc = ">>, branch_target(Target, Labels, Context, Index), <<";">>]
     end,
     [<<"{ const result = rt.bsCreate([">>, lists:join(<<", ">>, Specs),
      <<"]); if (result === null) { ">>, Failure, <<" } else { ">>,
@@ -800,13 +815,13 @@ binary_instruction(_, _, _, _) ->
 
 start_match(Source, Dest, Target, Index, Labels, Context) ->
     [<<"{ const result = rt.bsStartMatch(">>, operand(Source, Context, Index),
-     <<"); if (result === null) { pc = ">>, target(Target, Labels, Context, Index),
+     <<"); if (result === null) { pc = ">>, branch_target(Target, Labels, Context, Index),
      <<"; } else { ">>, write_register(Dest, <<"result">>, Context, Index),
      <<"pc = ">>, integer_to_list(Index + 1), <<"; } break; }">>].
 
 get_utf(Op, Ctx, Flags, Dest, Target, Index, Labels, Context) ->
     [<<"{ const result = rt.bsGetUtf(">>, operand(Ctx, Context, Index), <<", ">>, utf_type(Op), <<", ">>,
-     flags(Flags), <<"); if (result === null) { pc = ">>, target(Target, Labels, Context, Index),
+     flags(Flags), <<"); if (result === null) { pc = ">>, branch_target(Target, Labels, Context, Index),
      <<"; } else { ">>, write_register(Dest, <<"result">>, Context, Index), <<"pc = ">>,
      integer_to_list(Index + 1), <<"; } break; }">>].
 
@@ -844,7 +859,7 @@ match_command(Command, _Target, Index, _Labels, Context) ->
     unsupported(Context, Index, io_lib:format("unsupported bs_match command ~tp", [Command])).
 
 match_check(Condition, Target, Index, Labels, Context) ->
-    [<<"if (!(">>, Condition, <<")) { pc = ">>, target(Target, Labels, Context, Index),
+    [<<"if (!(">>, Condition, <<")) { pc = ">>, branch_target(Target, Labels, Context, Index),
      <<"; break; } ">>].
 
 create_segments([{atom, Type}, Seg, Unit, Flags, Source, Size | Rest], Context, Index)
@@ -992,7 +1007,7 @@ guard_bif(Op, Sources, Dest, Target, Index, Labels, Context) ->
                             FailureOp =:= is_function;
                             FailureOp =:= 'and'; FailureOp =:= 'or'; FailureOp =:= 'xor' ->
             [<<"rt.callBif(">>, string(Op), <<", [">>, lists:join(<<", ">>, Values), <<"], pid);">>];
-        _ -> [<<"pc = ">>, target(Target, Labels, Context, Index), <<";">>]
+        _ -> [<<"pc = ">>, branch_target(Target, Labels, Context, Index), <<";">>]
     end,
     [<<"{ ">>, Declarations, <<"if (">>, Condition, <<") { ">>,
      write_register(Dest, Result, Context, Index),
@@ -1008,14 +1023,14 @@ has_map_fields(Source, Fail, Fields, Index, Labels, Context) ->
                operand(Key, Context, Index), <<") !== null">>] || Key <- Fields],
     [<<"{ if (">>, lists:join(<<" && ">>, Checks), <<") { pc = ">>,
      integer_to_list(Index + 1), <<"; } else { pc = ">>,
-     target(Fail, Labels, Context, Index), <<"; } break; }">>].
+     branch_target(Fail, Labels, Context, Index), <<"; } break; }">>].
 
 get_map_elements(Source, Fail, Fields, Index, Labels, Context) ->
     {Declarations, Writes, Checks} = get_map_fields(Source, Fields, [], [], [], Context, Index),
     [<<"{ ">>, Declarations,
      <<"if (">>, lists:join(<<" && ">>, Checks), <<") { ">>, Writes,
      <<"pc = ">>, integer_to_list(Index + 1), <<"; } else { pc = ">>,
-     target(Fail, Labels, Context, Index), <<"; } break; }">>].
+     branch_target(Fail, Labels, Context, Index), <<"; } break; }">>].
 
 get_map_fields(_, [], Declarations, Writes, Checks, _, _) ->
     {lists:reverse(Declarations), lists:reverse(Writes), lists:reverse(Checks)};
@@ -1034,7 +1049,7 @@ selection(Kind, Source, Fail, Choices, Labels, Context, Index) ->
     end,
     Cases = selection_cases(Kind, Choices, undefined, #{}, Labels, Context, Index),
     [<<"{ const value = ">>, Read, <<"; ">>, Cases, <<"pc = ">>,
-     target(Fail, Labels, Context, Index), <<"; break; }">>].
+     branch_target(Fail, Labels, Context, Index), <<"; break; }">>].
 
 selection_cases(_, [], _, _, _, _, _) -> [];
 selection_cases(Kind, [Choice, {f, Label} | Rest], Expected, Seen, Labels, Context, Index) ->
@@ -1048,7 +1063,7 @@ selection_cases(Kind, [Choice, {f, Label} | Rest], Expected, Seen, Labels, Conte
         value -> [<<"rt.equalExact(value, ">>, operand(Choice, Context, Index), <<")">>];
         arity -> [<<"value === ">>, integer_to_list(Key)]
     end,
-    [<<"if (">>, Condition, <<") { pc = ">>, target(Label, Labels, Context, Index),
+    [<<"if (">>, Condition, <<") { pc = ">>, branch_target(Label, Labels, Context, Index),
      <<"; break; } ">>,
      selection_cases(Kind, Rest, ChoiceKind, Seen#{Key => true}, Labels, Context, Index)];
 selection_cases(_, _, _, _, _, Context, Index) ->
@@ -1077,7 +1092,7 @@ comparison(Op, Left, Right) ->
 
 branch(Condition, Target, Index, Labels, Context) ->
     [<<"pc = ">>, Condition, <<" ? ">>, integer_to_list(Index + 1), <<" : ">>,
-     target(Target, Labels, Context, Index), <<"; break;">>].
+     branch_target(Target, Labels, Context, Index), <<"; break;">>].
 
 tail_call(Module, Name, Arity, External) ->
     [<<"return {type: 'tail', module: ">>, string(Module), <<", name: ">>, string(Name),
@@ -1237,6 +1252,16 @@ target(Label, Labels, Context, Index) ->
     case maps:find(Label, Labels) of
         {ok, Target} when Label =/= 0 -> integer_to_list(Target);
         _ -> unsupported(Context, Index, io_lib:format("invalid branch label ~tp", [Label]))
+    end.
+
+branch_target(Label, Labels, Context, Index) ->
+    Target = target(Label, Labels, Context, Index),
+    case maps:get(Label, Labels) =< Index of
+        true ->
+            %% Charge after the branch so a yield does not replay its side effects.
+            put(beam2js_backwards, true),
+            [<<"(backwards = true, ">>, Target, <<")">>];
+        false -> Target
     end.
 
 unsupported({Name, Arity}, Index, Reason) ->

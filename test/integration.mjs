@@ -22,6 +22,8 @@ try {
   run(compiler, [join(dir, 'unsupported.beam'), arithmeticOutput]);
   const firstOutput = readFileSync(output, 'utf8');
   assert.match(firstOutput, /runtime\.registerModule\(26,/);
+  assert.doesNotMatch(firstOutput, /budget\.line = \d+;\n\s*budget\.line = \d+;/,
+    'no-op labels and line markers must not emit redundant line updates');
   run(compiler, [slice, output]);
   assert.equal(readFileSync(output, 'utf8'), firstOutput, 'emission must be deterministic');
 
@@ -41,34 +43,84 @@ try {
   const chain = definitions.find(fn => fn.name === 'chain');
   assert.equal([...chain.run.toString().matchAll(/case \d+:/g)].length, 2,
     'straight-line instructions must share a case, rather than redispatching each instruction');
-  for (const limit of [1, 2, 3, 4, 5, 6, 7, 8]) {
-    let registers = [42n], state, action, reductions = 0, reads = 0;
-    const rt = {read(x, index) { reads++; return runtime.read(x, index); }};
-    do {
-      const budget = {remaining: limit};
-      action = chain.run(rt, registers, state, budget);
-      reductions += limit - budget.remaining;
-      assert.ok(budget.remaining >= 0, 'a grouped block must not overrun its scheduler budget');
-      if (action.type === 'yield') {
-        registers = action.registers;
-        state = action.state;
-        const paused = chain.run(rt, registers, state, {remaining: 0});
-        assert.deepEqual(paused.state, state, 'zero-budget resumption must preserve the block offset');
-      }
-    } while (action.type === 'yield' && reductions < 20);
-    assert.equal(action.type, 'return');
-    assert.equal(action.value, 42n, 'resuming a block must not replay register writes');
-    assert.equal(reads, 4, 'each register read must execute exactly once');
-    assert.equal(reductions, 7, 'grouping must preserve instruction-level reduction accounting, including no-ops');
-  }
-  const failure = new Error('register read failed');
-  const budget = {remaining: 20};
+  const budget = {remaining: 1};
   let reads = 0;
+  const action = chain.run({read(x, index) { reads++; return runtime.read(x, index); }},
+    [42n], undefined, budget);
+  assert.equal(action.type, 'return');
+  assert.equal(action.value, 42n);
+  assert.equal(reads, 4, 'each register read must execute exactly once');
+  assert.equal(budget.remaining, 1, 'straight-line instructions must not consume reductions');
+  const failure = new Error('register read failed');
+  reads = 0;
   assert.throws(() => chain.run({read(x, index) {
     if (++reads === 2) throw failure;
     return runtime.read(x, index);
   }}, [42n], undefined, budget), error => error === failure);
-  assert.equal(budget.remaining, 15, 'a failed instruction must not charge for the rest of its block');
+  assert.equal(budget.remaining, 1, 'a failed instruction must not consume a reduction');
+
+  const conditional = definitions.find(fn => fn.name === 'conditional');
+  const loopBudget = {remaining: 1};
+  const paused = conditional.run(runtime, [3n], undefined, loopBudget);
+  assert.equal(paused.type, 'yield', 'a backward conditional branch must yield when its budget is exhausted');
+  assert.equal(loopBudget.remaining, 0);
+  assert.equal(paused.registers[0], 1n);
+  const stillPaused = conditional.run(runtime, paused.registers, paused.state, {remaining: 0});
+  assert.deepEqual(stillPaused.state, paused.state, 'a pending backward branch must survive a zero-budget resume');
+  assert.deepEqual(stillPaused.registers, paused.registers);
+  const resumedBudget = {remaining: 1};
+  const resumed = conditional.run(runtime, paused.registers, paused.state, resumedBudget);
+  assert.equal(resumed.type, 'return');
+  assert.equal(resumed.value, runtime.atom('done'));
+  assert.equal(resumedBudget.remaining, 0, 'the pending backward branch must be charged exactly once');
+
+  for (const limit of [1, 8]) {
+    const scheduled = new Runtime({reductionLimit: limit});
+    const entries = [];
+    scheduled.registerModule(26, 'raw_blocks', definitions.map(fn => ({
+      ...fn,
+      run(rt, args, state, slice, pid) {
+        entries.push([fn.name, state === undefined, slice.remaining]);
+        return fn.run(rt, args, state, slice, pid);
+      },
+    })));
+    const snapshots = [];
+    scheduled.registerModule(26, 'reduction_probe', [{
+      name: 'snapshot', arity: 0, exported: true,
+      run(rt, args, state, slice) {
+        snapshots.push(slice.remaining);
+        return {type: 'return', value: rt.atom('ok')};
+      },
+    }]);
+    const processes = [42n, 43n].map(value => scheduled.spawnProcess('raw_blocks', 'calls', [value]));
+    assert.deepEqual(await Promise.all(processes.map(process => process.result)), [42n, 43n]);
+    assert.deepEqual(snapshots, limit === 1 ? [1, 1] : [6, 6],
+      'calls consume one reduction each and caller continuations consume none');
+    if (limit === 1) {
+      assert.deepEqual(entries.slice(0, 4).map(([name]) => name), ['calls', 'calls', 'chain', 'chain'],
+        'a new function must wait for a fresh slice when the budget is exhausted');
+      assert.ok(entries.filter(([, entry]) => entry).every(([, , remaining]) => remaining === 0),
+        'each function entry must consume one reduction');
+    }
+  }
+  const measured = new Runtime({reductionLimit: 8});
+  measured.registerModule(26, 'raw_blocks', definitions);
+  const info = await measured.spawnProcess('raw_blocks', 'reductions', []).result;
+  assert.equal(measured.tupleElement(info, 1), measured.atom('reductions'));
+  assert.equal(measured.tupleElement(info, 2), 1n, 'process_info must report function-call reductions');
+
+  const legacy = new Runtime({reductionLimit: 1});
+  legacy.registerModule(26, 'legacy', [{
+    name: 'run', arity: 0, exported: true,
+    run(rt, args, state, slice) {
+      if (slice.remaining === 0) return {type: 'yield', state, registers: args};
+      slice.remaining--;
+      return state ? {type: 'return', value: rt.atom('ok')}
+        : {type: 'yield', state: {resume: true}, registers: args};
+    },
+  }]);
+  assert.equal(await legacy.spawnProcess('legacy', 'run', []).result, legacy.atom('ok'),
+    'previously compiled ABI 26 modules must remain schedulable');
   const yes = runtime.atom('yes');
   const no = runtime.atom('no');
   const large = 123456789012345678901234567890n;

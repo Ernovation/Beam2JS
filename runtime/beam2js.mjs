@@ -4004,11 +4004,15 @@ export class Runtime {
       }
       const previous = budget.remaining;
       budget.line = process.line;
+      // Older ABI 26 modules account for instructions themselves.
+      if (process.fn.callReductions && process.state === undefined && process.resumedAction === undefined) {
+        budget.remaining--;
+      }
       let action = process.resumedAction ?? process.fn.run(this, process.args.slice(), process.state, budget, process.pid);
       process.line = budget.line;
       process.resumedAction = undefined;
       if (action.type === 'load_nif') action = {...action, name: this.#nifName(action.name)};
-      if (budget.remaining === previous) budget.remaining--;
+      if (!process.fn.callReductions && budget.remaining === previous) budget.remaining--;
       if (action.type === 'load_nif') {
         if (!process.scheduled) throw new Error('synchronous invocation cannot load a NIF; use invokeAsync');
         return this.#suspendForLoad(process,

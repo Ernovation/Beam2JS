@@ -9,4742 +9,2599 @@ export function register(runtime) {
   const literals = new Array(4);
   const literal = (rt, i) => literals[i] ??= literalBuilders[i](rt);
   runtime.registerModule(26, "maps", [
-    {name: "get", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "get", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 1;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 1; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 1;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 1; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "find", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "find", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 2;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 2; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 2;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 2; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "from_list", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "from_list", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 3;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 3; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 3;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 3; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "from_keys", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "from_keys", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 4;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 4; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 4;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 4; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "intersect", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "intersect", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 5;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 5; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 5;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 20; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 5; pc = rt.isType("is_map", rt.read(x, 1)) ? 6 : 20; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 6;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const result = rt.isType('is_map', rt.read(x, 0)) ? rt.mapSize(rt.read(x, 0)) : null; if (result !== null) { x[2] = result; pc = 8; } else { rt.callBif("map_size", [rt.read(x, 0)], pid); } break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 8: budget.remaining--; budget.line = 6; { const result = rt.isType('is_map', rt.read(x, 1)) ? rt.mapSize(rt.read(x, 1)) : null; if (result !== null) { x[3] = result; pc = 9; } else { rt.callBif("map_size", [rt.read(x, 1)], pid); } break; }
-          case 9: budget.remaining--; budget.line = 6; pc = rt.compare(rt.read(x, 3), rt.read(x, 2)) >= 0 ? 10 : 15; break;
-          case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 6;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.read(x, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.makeFun("maps", "intersect_combiner_v2", 3, []);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
-          }
-          case 15: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 6;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = rt.read(x, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.makeFun("maps", "intersect_combiner_v1", 3, []);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 15, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 6;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 7;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type_two_maps", args: rt.args(x, 2), external: false, state: {pc: 26, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 26: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 7;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 8;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 26, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "intersect_combiner_v1", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 9;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 9;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "intersect_combiner_v2", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 10;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 10;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.read(x, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "intersect_with", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 11;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 11;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 17; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 11; pc = rt.isType("is_map", rt.read(x, 2)) ? 6 : 17; break;
-          case 6: budget.remaining--; budget.line = 11; pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 7 : 17; break;
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 12;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const result = rt.isType('is_map', rt.read(x, 1)) ? rt.mapSize(rt.read(x, 1)) : null; if (result !== null) { x[3] = result; pc = 9; } else { rt.callBif("map_size", [rt.read(x, 1)], pid); } break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          case 9: budget.remaining--; budget.line = 12; { const result = rt.isType('is_map', rt.read(x, 2)) ? rt.mapSize(rt.read(x, 2)) : null; if (result !== null) { x[4] = result; pc = 10; } else { rt.callBif("map_size", [rt.read(x, 2)], pid); } break; }
-          case 10: budget.remaining--; budget.line = 12; pc = rt.compare(rt.read(x, 4), rt.read(x, 3)) >= 0 ? 11 : 12; break;
-          case 11: budget.remaining--; budget.line = 12; return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false};
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 12;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.makeFun("maps", "-intersect_with/3-fun-0-", 4, [rt.read(x, 0)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); { const left = rt.read(x, 1); const right = rt.read(x, 2); x[1] = right; x[2] = left; }  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 12;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); { const left = rt.read(x, 2); const right = rt.read(x, 1); x[2] = right; x[1] = left; }  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); { const left = rt.read(x, 0); const right = rt.read(x, 2); x[0] = right; x[2] = left; }  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); budget.line = 13;  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type_merge_intersect", args: rt.args(x, 3), external: false, state: {pc: 26, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
-          }
-          case 26: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 13;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 8;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 26, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "intersect_with_small_map_first", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 14;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 14;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 15;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: true, state: {pc: 10, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 10: budget.remaining--; budget.line = 15; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 11, y}};
-          case 11: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 15; x[2] = rt.readY(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[3] = rt.readY(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.nil();  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "intersect_with_iterate", args: rt.args(x, 4), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 11, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "intersect_with_iterate", arity: 4, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 16;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 4)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 16;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 37; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 16; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : 0; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 16; y = rt.allocate(y, 6);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.initYregs(y, [0, 1]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 2, rt.read(x, 3));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 3, rt.read(x, 2));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 4, rt.read(x, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 5, rt.read(x, 0));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[0] = rt.tupleElement(rt.read(x, 0), 3);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); budget.line = 17;  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 15, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 15: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 17; rt.writeY(y, 1, rt.tupleElement(rt.readY(y, 5), 1));  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); { const mapValue0 = rt.mapGet(rt.readY(y, 3), rt.readY(y, 1)); if (mapValue0 !== null) { x[2] = mapValue0; pc = 18; } else { pc = 32; } break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 15, offset: end, y, f}, registers: x};
-          }
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 17; x[1] = rt.tupleElement(rt.readY(y, 5), 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[3] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 5, rt.readY(y, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 1, 5);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 18;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 25, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 18;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.readY(y, 0), rt.read(x, 0)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 0), rt.readY(y, 3));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[3] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = rt.readY(y, 2);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.readY(y, 4);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 5); return {type: 'tail', module: "maps", name: "intersect_with_iterate", args: rt.args(x, 4), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 32: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 18;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[3] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = rt.readY(y, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.readY(y, 4);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); y = rt.deallocate(y, 6); return {type: 'tail', module: "maps", name: "intersect_with_iterate", args: rt.args(x, 4), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 32, offset: end, y, f}, registers: x};
-          }
-          case 37: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 18;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 39 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 37, offset: end, y, f}, registers: x};
-          }
-          case 39: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 18; x[0] = rt.read(x, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 19;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 39, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "is_key", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 20;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 20;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "keys", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 21;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 21;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "merge", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 22;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 22;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "merge_with", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 23;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 23;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 35; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 23; pc = rt.isType("is_map", rt.read(x, 2)) ? 6 : 35; break;
-          case 6: budget.remaining--; budget.line = 23; pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 7 : 35; break;
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 24;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const result = rt.isType('is_map', rt.read(x, 1)) ? rt.mapSize(rt.read(x, 1)) : null; if (result !== null) { x[3] = result; pc = 9; } else { rt.callBif("map_size", [rt.read(x, 1)], pid); } break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          case 9: budget.remaining--; budget.line = 24; { const result = rt.isType('is_map', rt.read(x, 2)) ? rt.mapSize(rt.read(x, 2)) : null; if (result !== null) { x[4] = result; pc = 10; } else { rt.callBif("map_size", [rt.read(x, 2)], pid); } break; }
-          case 10: budget.remaining--; budget.line = 24; pc = rt.compare(rt.read(x, 3), rt.read(x, 4)) >= 0 ? 11 : 22; break;
-          case 11: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 24; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.read(x, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 25;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: true, state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 11, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 26;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 19, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
-          }
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 26; x[1] = rt.readY(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          case 22: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 26;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 27;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: true, state: {pc: 29, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 22, offset: end, y, f}, registers: x};
-          }
-          case 29: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 28;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 31, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 29, offset: end, y, f}, registers: x};
-          }
-          case 31: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 28;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.makeFun("maps", "-merge_with/3-fun-0-", 4, [rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.readY(y, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 31, offset: end, y, f}, registers: x};
-          }
-          case 35: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 28;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); { const left = rt.read(x, 2); const right = rt.read(x, 1); x[2] = right; x[1] = left; }  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); { const left = rt.read(x, 0); const right = rt.read(x, 2); x[0] = right; x[2] = left; }  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); budget.line = 29;  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type_merge_intersect", args: rt.args(x, 3), external: false, state: {pc: 44, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 35, offset: end, y, f}, registers: x};
-          }
-          case 44: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 29;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 8;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 44, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "merge_with_1", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 30;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 30;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 40; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 30; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : 0; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 30; x[3] = rt.tupleElement(rt.read(x, 0), 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[4] = rt.tupleElement(rt.read(x, 0), 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.tupleElement(rt.read(x, 0), 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); { const mapValue0 = rt.mapGet(rt.read(x, 1), rt.read(x, 3)); if (mapValue0 !== null) { x[5] = mapValue0; pc = 10; } else { pc = 29; } break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 11;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 30; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 3));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.read(x, 2));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 3, rt.read(x, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[1] = rt.read(x, 5);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[0] = rt.read(x, 3);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); x[3] = rt.read(x, 2);  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); x[2] = rt.read(x, 4);  }
-            if (full || start <= 9 && end > 9) { budget.remaining = remaining - (10 - start); budget.line = 31;  }
-            if (full || start <= 10 && end > 10) { budget.remaining = remaining - (11 - start); return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 21, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
-          }
-          case 21: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 31; { const source = rt.readY(y, 3); const entries = [[rt.readY(y, 0), rt.read(x, 0)]]; rt.writeY(y, 3, rt.mapPutExact(source, entries));  }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.trim(y, 2, 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 32;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 26, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 21, offset: end, y, f}, registers: x};
-          }
-          case 26: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 32; x[2] = rt.readY(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 26, offset: end, y, f}, registers: x};
-          }
-          case 29: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 32;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 4);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 3));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 4));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.read(x, 2));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 3, rt.read(x, 1));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 33;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 37, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 29, offset: end, y, f}, registers: x};
-          }
-          case 37: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 33; { const source = rt.readY(y, 3); const entries = [[rt.readY(y, 0), rt.readY(y, 1)]]; x[1] = rt.mapPut(source, entries);  }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 37, offset: end, y, f}, registers: x};
-          }
-          case 40: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 33;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 42 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 40, offset: end, y, f}, registers: x};
-          }
-          case 42: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 33; x[0] = rt.read(x, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 42, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "put", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 34;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 34;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "remove", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 35;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 35;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "take", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 36;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 36;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "to_list", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 37;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 37;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 12; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 5; pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 20; break;
           }
           case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 37; y = rt.allocate(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = rt.nil();  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = 0n;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 38;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "map_next", args: rt.args(x, 3), external: true, state: {pc: 11, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
+            budget.line = 5; pc = rt.isType("is_map", rt.read(x, 1)) ? 6 : 20; break;
           }
-          case 11: budget.remaining--; budget.line = 38; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "to_list_internal", args: rt.args(x, 1), external: false};
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 38;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.pushExceptionHandler(pid, {pc: 22, kind: 'try', y}); rt.writeY(y, 1, rt.atom('try'));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 39;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 18, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 18: budget.remaining--; budget.line = 39; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "to_list_from_iterator", args: rt.args(x, 1), external: false, state: {pc: 19, y}};
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 39; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          case 22: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 39;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 25 : 31; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 22, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 39;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 0)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 8;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 31: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 31, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "to_list_from_iterator", arity: 1, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 40;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 40;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 19; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 40; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : 0; break;
           case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 40; y = rt.allocate(y, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.tupleElement(rt.read(x, 0), 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 41;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 11, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
+            budget.line = 6; { const result = rt.isType('is_map', rt.read(x, 0)) ? rt.mapSize(rt.read(x, 0)) : null; if (result !== null) { x[2] = result; pc = 8; } else { rt.callBif("map_size", [rt.read(x, 0)], pid); } break; }
           }
-          case 11: budget.remaining--; budget.line = 41; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "to_list_from_iterator", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 41;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.tupleElement(rt.readY(y, 0), 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = rt.tupleElement(rt.readY(y, 0), 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.tuple([rt.read(x, 1), rt.read(x, 2)]);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.deallocate(y, 1);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 41;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 21 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          case 21: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 41; x[0] = rt.nil();  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 21, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "to_list_internal", arity: 1, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 42;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 42;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_nonempty_list", rt.read(x, 0)) ? 5 : 15; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 42; { const list = rt.read(x, 0); x[1] = rt.listHead(list); x[2] = rt.listTail(list); }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_nonempty_list", rt.read(x, 2)) ? 7 : 15; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 42; { const list = rt.read(x, 2); x[3] = rt.listHead(list); x[2] = rt.listTail(list); }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_integer", rt.read(x, 1)) ? 9 : 15; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
+          case 8: {
+            budget.line = 6; { const result = rt.isType('is_map', rt.read(x, 1)) ? rt.mapSize(rt.read(x, 1)) : null; if (result !== null) { x[3] = result; pc = 9; } else { rt.callBif("map_size", [rt.read(x, 1)], pid); } break; }
           }
           case 9: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 42; y = rt.allocate(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.read(x, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 43;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "map_next", args: rt.args(x, 3), external: true, state: {pc: 14, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 9, offset: end, y, f}, registers: x};
-          }
-          case 14: budget.remaining--; budget.line = 43; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "to_list_internal", args: rt.args(x, 1), external: false};
-          case 15: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 43;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 15, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "update", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 44;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 44;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "values", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 45;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 45;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("undef");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "new", arity: 0, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 46;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 0)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 46;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = literal(rt, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "update_with", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 47;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 47;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 1), 1n) === true ? 5 : 25; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 47; pc = rt.isType("is_map", rt.read(x, 2)) ? 6 : 25; break;
-          case 6: budget.remaining--; budget.line = 47; { const mapValue0 = rt.mapGet(rt.read(x, 2), rt.read(x, 0)); if (mapValue0 !== null) { x[3] = mapValue0; pc = 7; } else { pc = 16; } break; }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 47; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 2));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.read(x, 3);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 48;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 13, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          case 13: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 48; { const source = rt.readY(y, 0); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[0] = rt.mapPutExact(source, entries);  }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 13, offset: end, y, f}, registers: x};
-          }
-          case 16: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 48;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[3] = rt.tuple([rt.atom("badkey"), rt.read(x, 0)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = rt.cons(rt.read(x, 2), rt.nil());  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[0] = rt.read(x, 3);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); budget.line = 49;  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 2), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 16, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 49;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.read(x, 2);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 50;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 33, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 33: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 50;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 8;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 33, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "update_with", arity: 4, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 51;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 4)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 51;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 1), 1n) === true ? 5 : 19; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 51; pc = rt.isType("is_map", rt.read(x, 3)) ? 6 : 19; break;
-          case 6: budget.remaining--; budget.line = 51; { const mapValue0 = rt.mapGet(rt.read(x, 3), rt.read(x, 0)); if (mapValue0 !== null) { x[4] = mapValue0; pc = 7; } else { pc = 16; } break; }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 51; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 3));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.read(x, 4);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 52;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 13, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          case 13: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 52; { const source = rt.readY(y, 0); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[0] = rt.mapPutExact(source, entries);  }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 13, offset: end, y, f}, registers: x};
-          }
-          case 16: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 52;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const source = rt.read(x, 3); const entries = [[rt.read(x, 0), rt.read(x, 2)]]; x[0] = rt.mapPut(source, entries);  }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 16, offset: end, y, f}, registers: x};
-          }
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 52;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 4);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 3));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 2));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.read(x, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 3, rt.read(x, 0));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[0] = rt.read(x, 3);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); budget.line = 53;  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 28, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          case 28: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 53;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.cons(rt.readY(y, 3), rt.read(x, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 8;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 28, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "get", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 54;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 54;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 10; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 54; { const mapValue0 = rt.mapGet(rt.read(x, 1), rt.read(x, 0)); if (mapValue0 !== null) { x[0] = mapValue0; pc = 6; } else { pc = 7; } break; }
-          case 6: budget.remaining--; budget.line = 54; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 54;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.read(x, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
+            budget.line = 6; pc = rt.compare(rt.read(x, 3), rt.read(x, 2)) >= 0 ? 10 : 15; break;
           }
           case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 10;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 54;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[3] = rt.tuple([rt.atom("badmap"), rt.read(x, 1)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = rt.cons(rt.read(x, 2), rt.nil());  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); x[0] = rt.read(x, 3);  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); budget.line = 8;  }
-            if (full || start <= 9 && end > 9) { budget.remaining = remaining - (10 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
+            budget.line = 6; x[2] = rt.read(x, 1);
+            x[1] = rt.read(x, 0);
+            x[0] = rt.makeFun("maps", "intersect_combiner_v2", 3, []);
+            return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false};
           }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "filter", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 55;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 55;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 18; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 55; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 18; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 55; y = rt.allocate(y, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 56;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 11: budget.remaining--; budget.line = 56; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 56; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.atom("undefined");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 1, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false, state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 17: budget.remaining--; budget.line = 56; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 56;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 20 : 51; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
+          case 15: {
+            budget.line = 6; x[2] = rt.read(x, 0);
+            x[0] = rt.makeFun("maps", "intersect_combiner_v1", 3, []);
+            return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false};
           }
           case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 56; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.initYregs(y, [0, 3]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 25, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 56; rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.pushExceptionHandler(pid, {pc: 38, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 57;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 31, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 31: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 57; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false, state: {pc: 35, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 31, offset: end, y, f}, registers: x};
-          }
-          case 35: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 57; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 58;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 35, offset: end, y, f}, registers: x};
-          }
-          case 38: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 58;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 41 : 49; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 38, offset: end, y, f}, registers: x};
-          }
-          case 41: budget.remaining--; budget.line = 58; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 42 : 49; break;
-          case 42: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 58;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 8;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 42, offset: end, y, f}, registers: x};
-          }
-          case 49: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 49, offset: end, y, f}, registers: x};
-          }
-          case 51: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 59;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 51, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "filter_1", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 60;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 60;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 46; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 60; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : 0; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 11;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 60; y = rt.allocate(y, 5);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 3, rt.read(x, 2));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 4, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.tupleElement(rt.read(x, 1), 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 1, rt.tupleElement(rt.read(x, 1), 2));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 0, rt.tupleElement(rt.read(x, 1), 3));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[1] = rt.readY(y, 1);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); x[2] = rt.read(x, 0);  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); x[0] = rt.readY(y, 2);  }
-            if (full || start <= 9 && end > 9) { budget.remaining = remaining - (10 - start); budget.line = 61;  }
-            if (full || start <= 10 && end > 10) { budget.remaining = remaining - (11 - start); return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 17: budget.remaining--; budget.line = 61; { const value = rt.read(x, 0); if (rt.equalExact(value, rt.atom("false"))) { pc = 36; break; } if (rt.equalExact(value, rt.atom("true"))) { pc = 18; break; } pc = 50; break; }
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 61;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 1, 4);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 62;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 24, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          case 24: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 62; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 3, rt.readY(y, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.readY(y, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.trim(y, 2, 2);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false, state: {pc: 31, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 24, offset: end, y, f}, registers: x};
-          }
-          case 31: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 62;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.tuple([rt.readY(y, 0), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 31, offset: end, y, f}, registers: x};
-          }
-          case 36: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 62;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 3, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 63;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 42, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 36, offset: end, y, f}, registers: x};
-          }
-          case 42: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 63; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 42, offset: end, y, f}, registers: x};
-          }
-          case 46: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 63;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 48 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 46, offset: end, y, f}, registers: x};
-          }
-          case 48: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 63; x[0] = rt.nil();  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 48, offset: end, y, f}, registers: x};
-          }
-          case 50: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 63;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 61;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseError(rt.tuple([rt.atom("case_clause"), rt.read(x, 0)])); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 50, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "filtermap", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 64;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 64;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 18; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 64; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 18; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 64; y = rt.allocate(y, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 65;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 11: budget.remaining--; budget.line = 65; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 65; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.atom("undefined");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 1, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 17: budget.remaining--; budget.line = 65; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 65;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 20 : 51; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 65; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.initYregs(y, [0, 3]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 25, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 65; rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.pushExceptionHandler(pid, {pc: 38, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 66;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 31, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 31: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 66; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 35, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 31, offset: end, y, f}, registers: x};
-          }
-          case 35: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 66; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 67;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 35, offset: end, y, f}, registers: x};
-          }
-          case 38: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 67;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 41 : 49; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 38, offset: end, y, f}, registers: x};
-          }
-          case 41: budget.remaining--; budget.line = 67; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 42 : 49; break;
-          case 42: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 67;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 8;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 42, offset: end, y, f}, registers: x};
-          }
-          case 49: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 49, offset: end, y, f}, registers: x};
-          }
-          case 51: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 59;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 51, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "filtermap_1", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 68;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 68;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 70; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 68; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : 0; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 12;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 68; y = rt.allocate(y, 6);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.initYregs(y, [0]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 4, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 5, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 3, rt.tupleElement(rt.read(x, 1), 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 2, rt.tupleElement(rt.read(x, 1), 2));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); rt.writeY(y, 1, rt.tupleElement(rt.read(x, 1), 3));  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); x[1] = rt.readY(y, 2);  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); x[2] = rt.read(x, 0);  }
-            if (full || start <= 9 && end > 9) { budget.remaining = remaining - (10 - start); x[0] = rt.readY(y, 3);  }
-            if (full || start <= 10 && end > 10) { budget.remaining = remaining - (11 - start); budget.line = 69;  }
-            if (full || start <= 11 && end > 11) { budget.remaining = remaining - (12 - start); return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 18, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 69; rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 0)) ? 20 : 40; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          case 20: budget.remaining--; budget.line = 69; pc = (value => rt.isType('is_tuple', value) && rt.tupleSize(value) === 2 && rt.equalExact(rt.tupleElement(value, 1), rt.atom("true")))(rt.read(x, 0)) ? 21 : 74; break;
-          case 21: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 69; x[1] = rt.readY(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 2, rt.readY(y, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 2, 4);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 70;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 27, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 21, offset: end, y, f}, registers: x};
-          }
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 70; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 3, rt.readY(y, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.readY(y, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.trim(y, 2, 2);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 34, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          case 34: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 70;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.tupleElement(rt.readY(y, 1), 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.tuple([rt.readY(y, 0), rt.read(x, 1)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 34, offset: end, y, f}, registers: x};
-          }
-          case 40: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 70;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const value = rt.read(x, 0); if (rt.equalExact(value, rt.atom("false"))) { pc = 60; break; } if (rt.equalExact(value, rt.atom("true"))) { pc = 42; break; } pc = 74; break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 40, offset: end, y, f}, registers: x};
-          }
-          case 42: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 70;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 4);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 2, 4);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 71;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 48, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 42, offset: end, y, f}, registers: x};
-          }
-          case 48: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 71; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 3, rt.readY(y, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.readY(y, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.trim(y, 2, 2);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 55, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 48, offset: end, y, f}, registers: x};
-          }
-          case 55: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 71;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.tuple([rt.readY(y, 0), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 55, offset: end, y, f}, registers: x};
-          }
-          case 60: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 71;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 4);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 4, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 72;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 66, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 60, offset: end, y, f}, registers: x};
-          }
-          case 66: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 72; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 66, offset: end, y, f}, registers: x};
-          }
-          case 70: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 72;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 72 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 70, offset: end, y, f}, registers: x};
-          }
-          case 72: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 72; x[0] = rt.nil();  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 72, offset: end, y, f}, registers: x};
-          }
-          case 74: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 72;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 69;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseError(rt.tuple([rt.atom("case_clause"), rt.read(x, 0)])); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 74, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "foreach", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 73;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 73;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 16; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 73; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 16; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 73; y = rt.allocate(y, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 74;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 11: budget.remaining--; budget.line = 74; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 74; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.atom("undefined");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 1); return {type: 'tail', module: "maps", name: "foreach_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 16: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 74;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 18 : 49; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 16, offset: end, y, f}, registers: x};
-          }
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 74; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.initYregs(y, [0, 3]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 23, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          case 23: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 74; rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.pushExceptionHandler(pid, {pc: 36, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 75;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 29, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 23, offset: end, y, f}, registers: x};
-          }
-          case 29: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 75; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "foreach_1", args: rt.args(x, 3), external: false, state: {pc: 33, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 29, offset: end, y, f}, registers: x};
-          }
-          case 33: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 75; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 4);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 33, offset: end, y, f}, registers: x};
-          }
-          case 36: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 75;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 39 : 47; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 36, offset: end, y, f}, registers: x};
-          }
-          case 39: budget.remaining--; budget.line = 75; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 40 : 47; break;
-          case 40: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 75;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 8;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 40, offset: end, y, f}, registers: x};
-          }
-          case 47: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 47, offset: end, y, f}, registers: x};
-          }
-          case 49: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 59;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 49, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "foreach_1", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 76;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 76;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 25; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 76; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : 0; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 10;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 76; y = rt.allocate(y, 3);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 1, rt.read(x, 2));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.tupleElement(rt.read(x, 1), 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = rt.tupleElement(rt.read(x, 1), 2);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 0, rt.tupleElement(rt.read(x, 1), 3));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[1] = rt.read(x, 2);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); x[2] = rt.readY(y, 2);  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); budget.line = 77;  }
-            if (full || start <= 9 && end > 9) { budget.remaining = remaining - (10 - start); return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 16, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 16: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 77; x[1] = rt.readY(y, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.trim(y, 1, 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 78;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 21, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 16, offset: end, y, f}, registers: x};
-          }
-          case 21: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 78; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "foreach_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 21, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 78;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 27 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 78; x[0] = rt.atom("ok");  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "fold", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 79;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 79;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 2)) ? 5 : 18; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 79; pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 6 : 18; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 79; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.read(x, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 80;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 12, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 12: budget.remaining--; budget.line = 80; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 13, y}};
-          case 13: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 80; x[2] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[3] = rt.atom("undefined");  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "fold_1", args: rt.args(x, 4), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 13, offset: end, y, f}, registers: x};
-          }
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 80;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 20 : 54; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 80; y = rt.allocate(y, 5);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.initYregs(y, [0, 4]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 3, rt.read(x, 0));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 26, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
+            budget.line = 6; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.writeY(y, 1, rt.read(x, 0));
+            budget.line = 7; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type_two_maps", args: rt.args(x, 2), external: false, state: {pc: 26, y}};
           }
           case 26: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 80; rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.pushExceptionHandler(pid, {pc: 40, kind: 'try', y}); rt.writeY(y, 4, rt.atom('try'));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 81;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 32, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 26, offset: end, y, f}, registers: x};
+            budget.line = 7; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "intersect_combiner_v1", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 9; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 9; x[0] = rt.read(x, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "intersect_combiner_v2", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 10; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 10; x[0] = rt.read(x, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "intersect_with", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 11; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 11; pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 17; break;
+          }
+          case 5: {
+            budget.line = 11; pc = rt.isType("is_map", rt.read(x, 2)) ? 6 : 17; break;
+          }
+          case 6: {
+            budget.line = 11; pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 7 : 17; break;
+          }
+          case 7: {
+            budget.line = 12; { const result = rt.isType('is_map', rt.read(x, 1)) ? rt.mapSize(rt.read(x, 1)) : null; if (result !== null) { x[3] = result; pc = 9; } else { rt.callBif("map_size", [rt.read(x, 1)], pid); } break; }
+          }
+          case 9: {
+            budget.line = 12; { const result = rt.isType('is_map', rt.read(x, 2)) ? rt.mapSize(rt.read(x, 2)) : null; if (result !== null) { x[4] = result; pc = 10; } else { rt.callBif("map_size", [rt.read(x, 2)], pid); } break; }
+          }
+          case 10: {
+            budget.line = 12; pc = rt.compare(rt.read(x, 4), rt.read(x, 3)) >= 0 ? 11 : 12; break;
+          }
+          case 11: {
+            budget.line = 12; return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false};
+          }
+          case 12: {
+            budget.line = 12; x[0] = rt.makeFun("maps", "-intersect_with/3-fun-0-", 4, [rt.read(x, 0)]);
+            { const left = rt.read(x, 1); const right = rt.read(x, 2); x[1] = right; x[2] = left; }
+            return {type: 'tail', module: "maps", name: "intersect_with_small_map_first", args: rt.args(x, 3), external: false};
+          }
+          case 17: {
+            budget.line = 12; y = rt.allocate(y, 3);
+            rt.writeY(y, 0, rt.read(x, 2));
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            { const left = rt.read(x, 2); const right = rt.read(x, 1); x[2] = right; x[1] = left; }
+            { const left = rt.read(x, 0); const right = rt.read(x, 2); x[0] = right; x[2] = left; }
+            budget.line = 13; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type_merge_intersect", args: rt.args(x, 3), external: false, state: {pc: 26, y}};
+          }
+          case 26: {
+            budget.line = 13; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "intersect_with_small_map_first", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 14; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 14; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 2));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 15; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: true, state: {pc: 10, y}};
+          }
+          case 10: {
+            budget.line = 15; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 11, y}};
+          }
+          case 11: {
+            budget.line = 15; x[2] = rt.readY(y, 0);
+            x[3] = rt.readY(y, 1);
+            x[1] = rt.nil();
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "intersect_with_iterate", args: rt.args(x, 4), external: false};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "intersect_with_iterate", arity: 4, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 16; rt.raiseFunctionClause(rt.args(x, 4));
+          }
+          case 3: {
+            budget.line = 16; pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 37; break;
+          }
+          case 5: {
+            budget.line = 16; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : (backwards = true, 0); break;
+          }
+          case 6: {
+            budget.line = 16; y = rt.allocate(y, 6);
+            rt.initYregs(y, [0, 1]);
+            rt.writeY(y, 2, rt.read(x, 3));
+            rt.writeY(y, 3, rt.read(x, 2));
+            rt.writeY(y, 4, rt.read(x, 1));
+            rt.writeY(y, 5, rt.read(x, 0));
+            x[0] = rt.tupleElement(rt.read(x, 0), 3);
+            budget.line = 17; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 15, y}};
+          }
+          case 15: {
+            budget.line = 17; rt.writeY(y, 1, rt.tupleElement(rt.readY(y, 5), 1));
+            rt.writeY(y, 0, rt.read(x, 0));
+            { const mapValue0 = rt.mapGet(rt.readY(y, 3), rt.readY(y, 1)); if (mapValue0 !== null) { x[2] = mapValue0; pc = 18; } else { pc = 32; } break; }
+          }
+          case 18: {
+            budget.line = 17; x[1] = rt.tupleElement(rt.readY(y, 5), 2);
+            x[3] = rt.readY(y, 2);
+            rt.writeY(y, 5, rt.readY(y, 0));
+            y = rt.trim(y, 1, 5);
+            x[0] = rt.readY(y, 0);
+            budget.line = 18; return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 25, y}};
+          }
+          case 25: {
+            budget.line = 18; x[0] = rt.tuple([rt.readY(y, 0), rt.read(x, 0)]);
+            x[1] = rt.cons(rt.read(x, 0), rt.readY(y, 3));
+            x[3] = rt.readY(y, 1);
+            x[2] = rt.readY(y, 2);
+            x[0] = rt.readY(y, 4);
+            y = rt.deallocate(y, 5); return {type: 'tail', module: "maps", name: "intersect_with_iterate", args: rt.args(x, 4), external: false};
           }
           case 32: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 81; x[2] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[3] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.readY(y, 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 3);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "fold_1", args: rt.args(x, 4), external: false, state: {pc: 37, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 32, offset: end, y, f}, registers: x};
+            budget.line = 18; x[3] = rt.readY(y, 2);
+            x[2] = rt.readY(y, 3);
+            x[1] = rt.readY(y, 4);
+            y = rt.deallocate(y, 6); return {type: 'tail', module: "maps", name: "intersect_with_iterate", args: rt.args(x, 4), external: false};
           }
           case 37: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 81; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 5);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 37, offset: end, y, f}, registers: x};
+            budget.line = 18; pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 39 : (backwards = true, 0); break;
           }
-          case 40: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 81;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 43 : 52; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 40, offset: end, y, f}, registers: x};
-          }
-          case 43: budget.remaining--; budget.line = 81; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 44 : 52; break;
-          case 44: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 81;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.cons(rt.readY(y, 3), rt.read(x, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 8;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); y = rt.deallocate(y, 5); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 44, offset: end, y, f}, registers: x};
-          }
-          case 52: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 52, offset: end, y, f}, registers: x};
-          }
-          case 54: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = rt.cons(rt.read(x, 2), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); budget.line = 59;  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 54, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "fold_1", arity: 4, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 82;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 4)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 82;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 2)) ? 5 : 25; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 82; pc = rt.tupleSize(rt.read(x, 2)) === 3 ? 6 : 0; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 11;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 82; y = rt.allocate(y, 3);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 1, rt.read(x, 3));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.tupleElement(rt.read(x, 2), 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[3] = rt.tupleElement(rt.read(x, 2), 2);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 0, rt.tupleElement(rt.read(x, 2), 3));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[2] = rt.read(x, 1);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); x[1] = rt.read(x, 3);  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); x[3] = rt.readY(y, 2);  }
-            if (full || start <= 9 && end > 9) { budget.remaining = remaining - (10 - start); budget.line = 83;  }
-            if (full || start <= 10 && end > 10) { budget.remaining = remaining - (11 - start); return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 83; { const left = rt.readY(y, 0); const right = rt.read(x, 0); rt.writeY(y, 0, right); x[0] = left; }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 20, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 83; x[2] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[3] = rt.readY(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); y = rt.deallocate(y, 3); return {type: 'tail', module: "maps", name: "fold_1", args: rt.args(x, 4), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 83;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 2), rt.atom("none")) ? 27 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 83; x[0] = rt.read(x, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "map", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 84;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 84;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 18; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 84; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 18; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 84; y = rt.allocate(y, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 85;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 11: budget.remaining--; budget.line = 85; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 85; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.atom("undefined");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.trim(y, 1, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "map_1", args: rt.args(x, 3), external: false, state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 17: budget.remaining--; budget.line = 85; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 85;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 20 : 51; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 85; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.initYregs(y, [0, 3]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 25, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 85; rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.pushExceptionHandler(pid, {pc: 38, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 86;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 31, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 31: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 86; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 2);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "map_1", args: rt.args(x, 3), external: false, state: {pc: 35, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 31, offset: end, y, f}, registers: x};
-          }
-          case 35: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 86; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 87;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 35, offset: end, y, f}, registers: x};
-          }
-          case 38: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 87;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 41 : 49; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 38, offset: end, y, f}, registers: x};
-          }
-          case 41: budget.remaining--; budget.line = 87; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 42 : 49; break;
-          case 42: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 87;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 8;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 42, offset: end, y, f}, registers: x};
-          }
-          case 49: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 49, offset: end, y, f}, registers: x};
-          }
-          case 51: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 8;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 59;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 51, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "map_1", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 88;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 88;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 32; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 88; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : 0; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 11;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 88; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 2, rt.read(x, 2));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 3, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.tupleElement(rt.read(x, 1), 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.tupleElement(rt.read(x, 1), 2);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); rt.writeY(y, 0, rt.tupleElement(rt.read(x, 1), 3));  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); x[2] = rt.readY(y, 3);  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 9 && end > 9) { budget.remaining = remaining - (10 - start); budget.line = 89;  }
-            if (full || start <= 10 && end > 10) { budget.remaining = remaining - (11 - start); return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 89; { const left = rt.readY(y, 0); const right = rt.read(x, 0); rt.writeY(y, 0, right); x[0] = left; }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 20, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 89; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 3, rt.readY(y, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.writeY(y, 2, rt.readY(y, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.trim(y, 2, 2);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "map_1", args: rt.args(x, 3), external: false, state: {pc: 27, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 89;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.tuple([rt.readY(y, 0), rt.readY(y, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          case 32: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 89;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 34 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 32, offset: end, y, f}, registers: x};
-          }
-          case 34: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 89; x[0] = rt.nil();  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 34, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "size", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 90;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 90;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const result = rt.isType('is_map', rt.read(x, 0)) ? rt.mapSize(rt.read(x, 0)) : null; if (result !== null) { x[1] = result; pc = 5; } else { pc = 7; } break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 90; x[0] = rt.read(x, 1);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 90;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.cons(rt.read(x, 0), rt.nil());  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); { const left = rt.read(x, 0); const right = rt.read(x, 1); x[0] = right; x[1] = left; }  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 8;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "iterator", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 91;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 91;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 7; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 91; x[1] = rt.atom("undefined");  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); return {type: 'tail', module: "maps", name: "iterator", args: rt.args(x, 2), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 91;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.cons(rt.read(x, 0), rt.nil());  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); { const left = rt.read(x, 0); const right = rt.read(x, 1); x[0] = right; x[1] = left; }  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 8;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "iterator", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 92;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 92;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const value = rt.read(x, 1); if (rt.equalExact(value, rt.atom("ordered"))) { pc = 25; break; } if (rt.equalExact(value, rt.atom("reversed"))) { pc = 10; break; } if (rt.equalExact(value, rt.atom("undefined"))) { pc = 5; break; } pc = 40; break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 92;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 7 : 56; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 92;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.cons(0n, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 92;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 12 : 56; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
-          }
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 92; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.makeFun("maps", "-iterator/2-fun-1-", 2, []));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 93;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "keys", args: rt.args(x, 1), external: true, state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 93; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.trim(y, 1, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "sort", args: rt.args(x, 2), external: true, state: {pc: 21, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
-          }
-          case 21: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 93;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.cons(rt.read(x, 0), rt.readY(y, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 21, offset: end, y, f}, registers: x};
-          }
-          case 25: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 93;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 27 : 56; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 25, offset: end, y, f}, registers: x};
-          }
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 93; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.makeFun("maps", "-iterator/2-fun-0-", 2, []));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 94;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "keys", args: rt.args(x, 1), external: true, state: {pc: 32, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          case 32: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 94; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.trim(y, 1, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "sort", args: rt.args(x, 2), external: true, state: {pc: 36, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 32, offset: end, y, f}, registers: x};
-          }
-          case 36: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 94;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.cons(rt.read(x, 0), rt.readY(y, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 36, offset: end, y, f}, registers: x};
-          }
-          case 40: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 94;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 42 : 56; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 40, offset: end, y, f}, registers: x};
-          }
-          case 42: budget.remaining--; budget.line = 94; pc = rt.isFunctionArity(rt.read(x, 1), 2n) === true ? 43 : 56; break;
-          case 43: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 94; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 95;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "keys", args: rt.args(x, 1), external: true, state: {pc: 48, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 43, offset: end, y, f}, registers: x};
-          }
-          case 48: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 95; x[1] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.trim(y, 1, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "sort", args: rt.args(x, 2), external: true, state: {pc: 52, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 48, offset: end, y, f}, registers: x};
-          }
-          case 52: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 95;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.cons(rt.read(x, 0), rt.readY(y, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 52, offset: end, y, f}, registers: x};
-          }
-          case 56: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 95;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 59;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 56, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "next", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 96;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 96;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_nonempty_list", rt.read(x, 0)) ? 5 : 35; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 96; { const list = rt.read(x, 0); x[1] = rt.listHead(list); x[2] = rt.listTail(list); }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_integer", rt.read(x, 1)) ? 7 : 8; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 7: budget.remaining--; budget.line = 96; pc = 10; break;
-          case 8: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 96;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_list", rt.read(x, 1)) ? 10 : 42; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 8, offset: end, y, f}, registers: x};
-          }
-          case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 96;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 2)) ? 12 : 42; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
-          }
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 96; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 0));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.pushExceptionHandler(pid, {pc: 23, kind: 'try', y}); rt.writeY(y, 1, rt.atom('try'));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.read(x, 2);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[2] = rt.atom("iterator");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 97;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "map_next", args: rt.args(x, 3), external: true, state: {pc: 20, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 97; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 23: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 97;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 26 : 33; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 23, offset: end, y, f}, registers: x};
-          }
-          case 26: budget.remaining--; budget.line = 97; pc = rt.equalExact(rt.read(x, 1), rt.atom("badarg")) ? 27 : 33; break;
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 97;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 59;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          case 33: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 33, offset: end, y, f}, registers: x};
-          }
-          case 35: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 0)) ? 37 : 39; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 35, offset: end, y, f}, registers: x};
-          }
-          case 37: budget.remaining--; budget.line = 59; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 38 : 42; break;
-          case 38: budget.remaining--; budget.line = 59; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
           case 39: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 41 : 42; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 39, offset: end, y, f}, registers: x};
-          }
-          case 41: budget.remaining--; budget.line = 59; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
-          case 42: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 0), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 42, offset: end, y, f}, registers: x};
+            budget.line = 18; x[0] = rt.read(x, 1);
+            budget.line = 19; return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "without", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "is_key", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 98;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 20; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 98;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_list", rt.read(x, 0)) ? 5 : 10; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 98; pc = rt.isType("is_map", rt.read(x, 1)) ? 6 : 10; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 98; x[2] = rt.read(x, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = literal(rt, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); budget.line = 99;  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); return {type: 'tail', module: "lists", name: "foldl", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 99;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 100;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 100;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 8;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
+            budget.line = 20; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "with", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "keys", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 101;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 21; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 101;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_list", rt.read(x, 0)) ? 5 : 10; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 101; pc = rt.isType("is_map", rt.read(x, 1)) ? 6 : 10; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 101; y = rt.allocate(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 102;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "with_1", args: rt.args(x, 2), external: false, state: {pc: 9, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 9: budget.remaining--; budget.line = 102; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
-          case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 102;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 103;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 17, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 103;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 8;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
+            budget.line = 21; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "with_1", arity: 2, exported: false, run: (rt, x, state, budget, pid) => {
+    {name: "merge", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 104;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 22; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 104;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_nonempty_list", rt.read(x, 0)) ? 5 : 19; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 22; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "merge_with", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 23; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 23; pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 35; break;
           }
           case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 104; { const list = rt.read(x, 0); x[2] = rt.listHead(list); x[0] = rt.listTail(list); }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const mapValue0 = rt.mapGet(rt.read(x, 1), rt.read(x, 2)); if (mapValue0 !== null) { x[3] = mapValue0; pc = 7; } else { pc = 17; } break; } }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
+            budget.line = 23; pc = rt.isType("is_map", rt.read(x, 2)) ? 6 : 35; break;
+          }
+          case 6: {
+            budget.line = 23; pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 7 : 35; break;
           }
           case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 104; y = rt.allocate(y, 2);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 3));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 2));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 105;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "with_1", args: rt.args(x, 2), external: false, state: {pc: 12, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
+            budget.line = 24; { const result = rt.isType('is_map', rt.read(x, 1)) ? rt.mapSize(rt.read(x, 1)) : null; if (result !== null) { x[3] = result; pc = 9; } else { rt.callBif("map_size", [rt.read(x, 1)], pid); } break; }
           }
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 105;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.tuple([rt.readY(y, 1), rt.readY(y, 0)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
+          case 9: {
+            budget.line = 24; { const result = rt.isType('is_map', rt.read(x, 2)) ? rt.mapSize(rt.read(x, 2)) : null; if (result !== null) { x[4] = result; pc = 10; } else { rt.callBif("map_size", [rt.read(x, 2)], pid); } break; }
           }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 105;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); return {type: 'tail', module: "maps", name: "with_1", args: rt.args(x, 2), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
-          }
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 105;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_nil", rt.read(x, 0)) ? 21 : 0; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          case 21: budget.remaining--; budget.line = 105; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "groups_from_list", arity: 2, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 106;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 106;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 0), 1n) === true ? 5 : 29; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 106; y = rt.allocate(y, 3);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.pushExceptionHandler(pid, {pc: 17, kind: 'try', y}); rt.writeY(y, 2, rt.atom('try'));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.read(x, 1);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 107;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "reverse", args: rt.args(x, 1), external: true, state: {pc: 12, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 12: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 107; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = literal(rt, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); y = rt.deallocate(y, 3); return {type: 'tail', module: "maps", name: "groups_from_list_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 12, offset: end, y, f}, registers: x};
-          }
-          case 17: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 107;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 20 : 27; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 17, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 7;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 107;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); budget.line = 59;  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          case 29: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.read(x, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 29, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "groups_from_list_1", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 108;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 108;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_nonempty_list", rt.read(x, 1)) ? 5 : 27; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 108; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 2, rt.read(x, 2));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 3, rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); { const list = rt.read(x, 1); rt.writeY(y, 1, rt.listHead(list)); rt.writeY(y, 0, rt.listTail(list)); }  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 109;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 13, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 13: budget.remaining--; budget.line = 109; { const mapValue0 = rt.mapGet(rt.readY(y, 2), rt.read(x, 0)); if (mapValue0 !== null) { x[1] = mapValue0; pc = 14; } else { pc = 19; } break; }
-          case 14: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 109;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); budget.line = 110;  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); { const source = rt.readY(y, 2); const entries = [[rt.read(x, 0), rt.read(x, 1)]]; x[2] = rt.mapPutExact(source, entries);  }  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); pc = 23; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 14, offset: end, y, f}, registers: x};
-          }
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 110;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.cons(rt.readY(y, 1), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); { const source = rt.readY(y, 2); const entries = [[rt.read(x, 0), rt.read(x, 1)]]; x[2] = rt.mapPut(source, entries);  } pc = 23; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          case 23: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 110;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.readY(y, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "groups_from_list_1", args: rt.args(x, 3), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 23, offset: end, y, f}, registers: x};
-          }
-          case 27: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 110;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.read(x, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 27, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "groups_from_list", arity: 3, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 111;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 111;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 0), 1n) === true ? 5 : 33; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 111; pc = rt.isFunctionArity(rt.read(x, 1), 1n) === true ? 6 : 33; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 111; y = rt.allocate(y, 4);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 0, rt.read(x, 2));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 1, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 2, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); rt.pushExceptionHandler(pid, {pc: 20, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.read(x, 2);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 112;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "reverse", args: rt.args(x, 1), external: true, state: {pc: 14, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 14: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 112; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.read(x, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.readY(y, 1);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[3] = literal(rt, 1);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[0] = rt.readY(y, 2);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "groups_from_list_2", args: rt.args(x, 4), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 14, offset: end, y, f}, registers: x};
-          }
-          case 20: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 112;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 23 : 31; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 20, offset: end, y, f}, registers: x};
-          }
-          case 23: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 8;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 112;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.cons(rt.readY(y, 0), rt.nil());  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.cons(rt.readY(y, 1), rt.read(x, 0));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); budget.line = 59;  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 23, offset: end, y, f}, registers: x};
-          }
-          case 31: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 31, offset: end, y, f}, registers: x};
-          }
-          case 33: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 59;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[2] = rt.cons(rt.read(x, 2), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[2] = literal(rt, 0);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 33, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "groups_from_list_2", arity: 4, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 113;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 4)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 113;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_nonempty_list", rt.read(x, 2)) ? 5 : 33; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 9;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 113; y = rt.allocate(y, 5);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.writeY(y, 2, rt.read(x, 3));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 3, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.writeY(y, 4, rt.read(x, 0));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); { const list = rt.read(x, 2); rt.writeY(y, 1, rt.listHead(list)); rt.writeY(y, 0, rt.listTail(list)); }  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 6 && end > 6) { budget.remaining = remaining - (7 - start); x[0] = rt.readY(y, 1);  }
-            if (full || start <= 7 && end > 7) { budget.remaining = remaining - (8 - start); budget.line = 114;  }
-            if (full || start <= 8 && end > 8) { budget.remaining = remaining - (9 - start); return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 14, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 14: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 114; { const left = rt.readY(y, 1); const right = rt.read(x, 0); rt.writeY(y, 1, right); x[0] = left; }  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.readY(y, 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); budget.line = 115;  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 18, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 14, offset: end, y, f}, registers: x};
-          }
-          case 18: budget.remaining--; budget.line = 115; { const mapValue0 = rt.mapGet(rt.readY(y, 2), rt.readY(y, 1)); if (mapValue0 !== null) { x[1] = mapValue0; pc = 19; } else { pc = 24; } break; }
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 115;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.cons(rt.read(x, 0), rt.read(x, 1));  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); budget.line = 116;  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); { const source = rt.readY(y, 2); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[3] = rt.mapPutExact(source, entries);  }  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); pc = 28; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          case 24: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 116;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.cons(rt.read(x, 0), rt.nil());  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); { const source = rt.readY(y, 2); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[3] = rt.mapPut(source, entries);  } pc = 28; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 24, offset: end, y, f}, registers: x};
-          }
-          case 28: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 116;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[2] = rt.readY(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[1] = rt.readY(y, 3);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); x[0] = rt.readY(y, 4);  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); y = rt.deallocate(y, 5); return {type: 'tail', module: "maps", name: "groups_from_list_2", args: rt.args(x, 4), external: false}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 28, offset: end, y, f}, registers: x};
-          }
-          case 33: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 116;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.read(x, 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 33, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "error_type", arity: 1, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 117;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 117;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 7; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 117; x[0] = rt.atom("badarg");  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 117;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "error_type_two_maps", arity: 2, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 118;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 118;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 8; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 118;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.read(x, 1)]);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 5, offset: end, y, f}, registers: x};
-          }
-          case 8: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 118;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 8, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "error_type_merge_intersect", arity: 3, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 119;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 3)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 119;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isFunctionArity(rt.read(x, 2), 3n) === true ? 5 : 6; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 119; return {type: 'tail', module: "maps", name: "error_type_two_maps", args: rt.args(x, 2), external: false};
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 119;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("badarg");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "is_iterator_valid", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 120;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 5;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 120;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.pushExceptionHandler(pid, {pc: 11, kind: 'try', y}); rt.writeY(y, 0, rt.atom('try'));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); budget.line = 121;  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "is_iterator_valid_1", args: rt.args(x, 1), external: false, state: {pc: 8, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 8: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 121; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 8, offset: end, y, f}, registers: x};
+          case 10: {
+            budget.line = 24; pc = rt.compare(rt.read(x, 3), rt.read(x, 4)) >= 0 ? 11 : 22; break;
           }
           case 11: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 121;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 14 : 18; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 11, offset: end, y, f}, registers: x};
+            budget.line = 24; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 2);
+            budget.line = 25; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: true, state: {pc: 17, y}};
           }
-          case 14: budget.remaining--; budget.line = 121; pc = rt.equalExact(rt.read(x, 1), rt.atom("badarg")) ? 15 : 18; break;
-          case 15: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 121; x[0] = rt.atom("false");  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 1);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 15, offset: end, y, f}, registers: x};
-          }
-          case 18: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 121;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 18, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "is_iterator_valid_1", arity: 1, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 122;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 122;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 11; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 122; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : 15; break;
-          case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 122; y = rt.allocate(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.tupleElement(rt.read(x, 0), 3);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); budget.line = 123;  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 10, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
-          }
-          case 10: budget.remaining--; budget.line = 123; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "is_iterator_valid_1", args: rt.args(x, 1), external: false};
-          case 11: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 123;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 13 : 15; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 11, offset: end, y, f}, registers: x};
-          }
-          case 13: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 123; x[0] = rt.atom("true");  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 13, offset: end, y, f}, registers: x};
-          }
-          case 15: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 123;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); budget.line = 124;  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 19, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 15, offset: end, y, f}, registers: x};
+          case 17: {
+            budget.line = 26; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 19, y}};
           }
           case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 124; x[0] = rt.atom("true");  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "try_next", arity: 2, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 125;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 125;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 7; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 5: budget.remaining--; budget.line = 125; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : 10; break;
-          case 6: budget.remaining--; budget.line = 125; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 125;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 9 : 10; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
-          }
-          case 9: budget.remaining--; budget.line = 125; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
-          case 10: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 125;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); pc = rt.equalExact(rt.read(x, 1), rt.atom("undefined")) ? 12 : 13; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 10, offset: end, y, f}, registers: x};
-          }
-          case 12: budget.remaining--; budget.line = 125; return {type: 'tail', module: "maps", name: "next", args: rt.args(x, 1), external: false};
-          case 13: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 6;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 125;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.writeY(y, 0, rt.read(x, 1));  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); rt.pushExceptionHandler(pid, {pc: 22, kind: 'try', y}); rt.writeY(y, 1, rt.atom('try'));  }
-            if (full || start <= 4 && end > 4) { budget.remaining = remaining - (5 - start); budget.line = 126;  }
-            if (full || start <= 5 && end > 5) { budget.remaining = remaining - (6 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 19, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 13, offset: end, y, f}, registers: x};
-          }
-          case 19: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 126; rt.popExceptionHandler(pid);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 2);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 19, offset: end, y, f}, registers: x};
+            budget.line = 26; x[1] = rt.readY(y, 0);
+            x[2] = rt.readY(y, 1);
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false};
           }
           case 22: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 126;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 25 : 29; break; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 22, offset: end, y, f}, registers: x};
-          }
-          case 25: budget.remaining--; budget.line = 126; pc = rt.equalExact(rt.read(x, 1), rt.atom("badarg")) ? 26 : 29; break;
-          case 26: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 126; x[0] = rt.readY(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 127;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 26, offset: end, y, f}, registers: x};
+            budget.line = 26; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 2));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 27; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: true, state: {pc: 29, y}};
           }
           case 29: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 127;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); rt.raiseRaw(rt.read(x, 2), rt.read(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 29, offset: end, y, f}, registers: x};
+            budget.line = 28; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 31, y}};
+          }
+          case 31: {
+            budget.line = 28; x[2] = rt.makeFun("maps", "-merge_with/3-fun-0-", 4, [rt.readY(y, 1)]);
+            x[1] = rt.readY(y, 0);
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false};
+          }
+          case 35: {
+            budget.line = 28; y = rt.allocate(y, 3);
+            rt.writeY(y, 0, rt.read(x, 2));
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            { const left = rt.read(x, 2); const right = rt.read(x, 1); x[2] = right; x[1] = left; }
+            { const left = rt.read(x, 0); const right = rt.read(x, 2); x[0] = right; x[2] = left; }
+            budget.line = 29; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type_merge_intersect", args: rt.args(x, 3), external: false, state: {pc: 44, y}};
+          }
+          case 44: {
+            budget.line = 29; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "module_info", arity: 0, exported: true, run: (rt, x, state, budget, pid) => {
+    {name: "merge_with_1", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 0)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[0] = rt.atom("maps");  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); return {type: 'tail', module: "erlang", name: "get_module_info", args: rt.args(x, 1), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          default: throw new Error('invalid BEAM program counter');
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
         }
-      }
-    }},
-    {name: "module_info", arity: 1, exported: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 1)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 30; rt.raiseFunctionClause(rt.args(x, 3));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); x[1] = rt.read(x, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); x[0] = rt.atom("maps");  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); return {type: 'tail', module: "erlang", name: "get_module_info", args: rt.args(x, 2), external: true}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 30; pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 40; break;
           }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
-    {name: "-iterator/2-fun-0-", arity: 2, exported: false, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
-        switch (pc) {
-          case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 128;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
-          }
-          case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 128;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "cmp_term", args: rt.args(x, 2), external: true, state: {pc: 6, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+          case 5: {
+            budget.line = 30; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : (backwards = true, 0); break;
           }
           case 6: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 128; x[0] = rt.atom(rt.compare(0n, rt.read(x, 0)) >= 0 ? 'true' : 'false');  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 6, offset: end, y, f}, registers: x};
+            budget.line = 30; x[3] = rt.tupleElement(rt.read(x, 0), 1);
+            x[4] = rt.tupleElement(rt.read(x, 0), 2);
+            x[0] = rt.tupleElement(rt.read(x, 0), 3);
+            { const mapValue0 = rt.mapGet(rt.read(x, 1), rt.read(x, 3)); if (mapValue0 !== null) { x[5] = mapValue0; pc = 10; } else { pc = 29; } break; }
+          }
+          case 10: {
+            budget.line = 30; y = rt.allocate(y, 4);
+            rt.writeY(y, 0, rt.read(x, 3));
+            rt.writeY(y, 1, rt.read(x, 0));
+            rt.writeY(y, 2, rt.read(x, 2));
+            rt.writeY(y, 3, rt.read(x, 1));
+            x[1] = rt.read(x, 5);
+            x[0] = rt.read(x, 3);
+            x[3] = rt.read(x, 2);
+            x[2] = rt.read(x, 4);
+            budget.line = 31; return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 21, y}};
+          }
+          case 21: {
+            budget.line = 31; { const source = rt.readY(y, 3); const entries = [[rt.readY(y, 0), rt.read(x, 0)]]; rt.writeY(y, 3, rt.mapPutExact(source, entries));  }
+            x[0] = rt.readY(y, 1);
+            y = rt.trim(y, 2, 2);
+            budget.line = 32; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 26, y}};
+          }
+          case 26: {
+            budget.line = 32; x[2] = rt.readY(y, 0);
+            x[1] = rt.readY(y, 1);
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false};
+          }
+          case 29: {
+            budget.line = 32; y = rt.allocate(y, 4);
+            rt.writeY(y, 0, rt.read(x, 3));
+            rt.writeY(y, 1, rt.read(x, 4));
+            rt.writeY(y, 2, rt.read(x, 2));
+            rt.writeY(y, 3, rt.read(x, 1));
+            budget.line = 33; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: true, state: {pc: 37, y}};
+          }
+          case 37: {
+            budget.line = 33; { const source = rt.readY(y, 3); const entries = [[rt.readY(y, 0), rt.readY(y, 1)]]; x[1] = rt.mapPut(source, entries);  }
+            x[2] = rt.readY(y, 2);
+            y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "merge_with_1", args: rt.args(x, 3), external: false};
+          }
+          case 40: {
+            budget.line = 33; pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 42 : (backwards = true, 0); break;
+          }
+          case 42: {
+            budget.line = 33; x[0] = rt.read(x, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "-iterator/2-fun-1-", arity: 2, exported: false, run: (rt, x, state, budget, pid) => {
+    {name: "put", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 129;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 2)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 34; rt.raiseFunctionClause(rt.args(x, 3));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 129;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); { const left = rt.read(x, 0); const right = rt.read(x, 1); x[0] = right; x[1] = left; }  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "cmp_term", args: rt.args(x, 2), external: true, state: {pc: 7, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 129; x[0] = rt.atom(rt.compare(0n, rt.read(x, 0)) >= 0 ? 'true' : 'false');  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.deallocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
+            budget.line = 34; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "-merge_with/3-fun-0-", arity: 4, exported: false, run: (rt, x, state, budget, pid) => {
+    {name: "remove", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 130;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 4)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 35; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 130;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); { const left = rt.read(x, 1); const right = rt.read(x, 2); x[1] = right; x[2] = left; }  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 7, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
-          }
-          case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 130; y = rt.deallocate(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
+            budget.line = 35; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "-intersect_with/3-fun-0-", arity: 4, exported: false, run: (rt, x, state, budget, pid) => {
+    {name: "take", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
-      let offset = state?.offset ?? 0;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
-        if (budget.remaining === 0) return {type: 'yield', state: {pc, offset, y, f}, registers: x};
         switch (pc) {
           case 0: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 3;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 0;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); budget.line = 131;  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); rt.raiseFunctionClause(rt.args(x, 4)); }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 0, offset: end, y, f}, registers: x};
+            budget.line = 36; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 4;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 131;  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); y = rt.allocate(y, 0);  }
-            if (full || start <= 2 && end > 2) { budget.remaining = remaining - (3 - start); { const left = rt.read(x, 1); const right = rt.read(x, 2); x[1] = right; x[2] = left; }  }
-            if (full || start <= 3 && end > 3) { budget.remaining = remaining - (4 - start); return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 7, y}}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 3, offset: end, y, f}, registers: x};
+            budget.line = 36; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "to_list", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 37; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 37; pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 12; break;
+          }
+          case 5: {
+            budget.line = 37; y = rt.allocate(y, 0);
+            x[1] = rt.read(x, 0);
+            x[2] = rt.nil();
+            x[0] = 0n;
+            budget.line = 38; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "map_next", args: rt.args(x, 3), external: true, state: {pc: 11, y}};
+          }
+          case 11: {
+            budget.line = 38; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "to_list_internal", args: rt.args(x, 1), external: false};
+          }
+          case 12: {
+            budget.line = 38; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 22, kind: 'try', y}); rt.writeY(y, 1, rt.atom('try'));
+            budget.line = 39; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 18, y}};
+          }
+          case 18: {
+            budget.line = 39; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "to_list_from_iterator", args: rt.args(x, 1), external: false, state: {pc: 19, y}};
+          }
+          case 19: {
+            budget.line = 39; rt.popExceptionHandler(pid);
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 22: {
+            budget.line = 39; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 25 : 31; break;
+          }
+          case 25: {
+            budget.line = 39; x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 0)]);
+            x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 31: {
+            budget.line = 8; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "to_list_from_iterator", arity: 1, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 40; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 40; pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 19; break;
+          }
+          case 5: {
+            budget.line = 40; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : (backwards = true, 0); break;
+          }
+          case 6: {
+            budget.line = 40; y = rt.allocate(y, 1);
+            rt.writeY(y, 0, rt.read(x, 0));
+            x[0] = rt.tupleElement(rt.read(x, 0), 3);
+            budget.line = 41; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 11, y}};
+          }
+          case 11: {
+            budget.line = 41; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "to_list_from_iterator", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 41; x[1] = rt.tupleElement(rt.readY(y, 0), 1);
+            x[2] = rt.tupleElement(rt.readY(y, 0), 2);
+            x[1] = rt.tuple([rt.read(x, 1), rt.read(x, 2)]);
+            x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));
+            y = rt.deallocate(y, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 19: {
+            budget.line = 41; pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 21 : (backwards = true, 0); break;
+          }
+          case 21: {
+            budget.line = 41; x[0] = rt.nil();
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "to_list_internal", arity: 1, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 42; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 42; pc = rt.isType("is_nonempty_list", rt.read(x, 0)) ? 5 : 15; break;
+          }
+          case 5: {
+            budget.line = 42; { const list = rt.read(x, 0); x[1] = rt.listHead(list); x[2] = rt.listTail(list); }
+            pc = rt.isType("is_nonempty_list", rt.read(x, 2)) ? 7 : 15; break;
           }
           case 7: {
-            const start = offset, remaining = budget.remaining, end = start + remaining;
-            offset = 0;
-            const full = start === 0 && end >= 2;
-            if (full || start <= 0 && end > 0) { budget.remaining = remaining - (1 - start); budget.line = 131; y = rt.deallocate(y, 0);  }
-            if (full || start <= 1 && end > 1) { budget.remaining = remaining - (2 - start); if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)}; }
-            budget.remaining = 0;
-            return {type: 'yield', state: {pc: 7, offset: end, y, f}, registers: x};
+            budget.line = 42; { const list = rt.read(x, 2); x[3] = rt.listHead(list); x[2] = rt.listTail(list); }
+            pc = rt.isType("is_integer", rt.read(x, 1)) ? 9 : 15; break;
+          }
+          case 9: {
+            budget.line = 42; y = rt.allocate(y, 0);
+            x[0] = rt.read(x, 1);
+            x[1] = rt.read(x, 3);
+            budget.line = 43; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "map_next", args: rt.args(x, 3), external: true, state: {pc: 14, y}};
+          }
+          case 14: {
+            budget.line = 43; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "to_list_internal", args: rt.args(x, 1), external: false};
+          }
+          case 15: {
+            budget.line = 43; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "update", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 44; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 44; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "values", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 45; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 45; x[0] = rt.atom("undef");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "new", arity: 0, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 46; rt.raiseFunctionClause(rt.args(x, 0));
+          }
+          case 3: {
+            budget.line = 46; x[0] = literal(rt, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "update_with", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 47; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 47; pc = rt.isFunctionArity(rt.read(x, 1), 1n) === true ? 5 : 25; break;
+          }
+          case 5: {
+            budget.line = 47; pc = rt.isType("is_map", rt.read(x, 2)) ? 6 : 25; break;
+          }
+          case 6: {
+            budget.line = 47; { const mapValue0 = rt.mapGet(rt.read(x, 2), rt.read(x, 0)); if (mapValue0 !== null) { x[3] = mapValue0; pc = 7; } else { pc = 16; } break; }
+          }
+          case 7: {
+            budget.line = 47; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 2));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 3);
+            budget.line = 48; return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 13, y}};
+          }
+          case 13: {
+            budget.line = 48; { const source = rt.readY(y, 0); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[0] = rt.mapPutExact(source, entries);  }
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 16: {
+            budget.line = 48; x[3] = rt.tuple([rt.atom("badkey"), rt.read(x, 0)]);
+            x[2] = rt.cons(rt.read(x, 2), rt.nil());
+            x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[0] = rt.read(x, 3);
+            budget.line = 49; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 2), external: true};
+          }
+          case 25: {
+            budget.line = 49; y = rt.allocate(y, 3);
+            rt.writeY(y, 0, rt.read(x, 2));
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            x[0] = rt.read(x, 2);
+            budget.line = 50; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 33, y}};
+          }
+          case 33: {
+            budget.line = 50; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "update_with", arity: 4, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 51; rt.raiseFunctionClause(rt.args(x, 4));
+          }
+          case 3: {
+            budget.line = 51; pc = rt.isFunctionArity(rt.read(x, 1), 1n) === true ? 5 : 19; break;
+          }
+          case 5: {
+            budget.line = 51; pc = rt.isType("is_map", rt.read(x, 3)) ? 6 : 19; break;
+          }
+          case 6: {
+            budget.line = 51; { const mapValue0 = rt.mapGet(rt.read(x, 3), rt.read(x, 0)); if (mapValue0 !== null) { x[4] = mapValue0; pc = 7; } else { pc = 16; } break; }
+          }
+          case 7: {
+            budget.line = 51; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 3));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 4);
+            budget.line = 52; return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 13, y}};
+          }
+          case 13: {
+            budget.line = 52; { const source = rt.readY(y, 0); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[0] = rt.mapPutExact(source, entries);  }
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 16: {
+            budget.line = 52; { const source = rt.read(x, 3); const entries = [[rt.read(x, 0), rt.read(x, 2)]]; x[0] = rt.mapPut(source, entries);  }
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 19: {
+            budget.line = 52; y = rt.allocate(y, 4);
+            rt.writeY(y, 0, rt.read(x, 3));
+            rt.writeY(y, 1, rt.read(x, 2));
+            rt.writeY(y, 2, rt.read(x, 1));
+            rt.writeY(y, 3, rt.read(x, 0));
+            x[0] = rt.read(x, 3);
+            budget.line = 53; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 28, y}};
+          }
+          case 28: {
+            budget.line = 53; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[1] = rt.cons(rt.readY(y, 3), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "get", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 54; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 54; pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 10; break;
+          }
+          case 5: {
+            budget.line = 54; { const mapValue0 = rt.mapGet(rt.read(x, 1), rt.read(x, 0)); if (mapValue0 !== null) { x[0] = mapValue0; pc = 6; } else { pc = 7; } break; }
+          }
+          case 6: {
+            budget.line = 54; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 7: {
+            budget.line = 54; x[0] = rt.read(x, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 10: {
+            budget.line = 54; x[3] = rt.tuple([rt.atom("badmap"), rt.read(x, 1)]);
+            x[2] = rt.cons(rt.read(x, 2), rt.nil());
+            x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.read(x, 3);
+            budget.line = 8; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "filter", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 55; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 55; pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 18; break;
+          }
+          case 5: {
+            budget.line = 55; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 18; break;
+          }
+          case 6: {
+            budget.line = 55; y = rt.allocate(y, 1);
+            rt.writeY(y, 0, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 56; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}};
+          }
+          case 11: {
+            budget.line = 56; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 56; x[1] = rt.read(x, 0);
+            x[2] = rt.atom("undefined");
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 0);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false, state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 56; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
+          }
+          case 18: {
+            budget.line = 56; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 20 : 51; break;
+          }
+          case 20: {
+            budget.line = 56; y = rt.allocate(y, 4);
+            rt.initYregs(y, [0, 3]);
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 25, y}};
+          }
+          case 25: {
+            budget.line = 56; rt.writeY(y, 0, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 38, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));
+            x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 1);
+            budget.line = 57; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 31, y}};
+          }
+          case 31: {
+            budget.line = 57; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false, state: {pc: 35, y}};
+          }
+          case 35: {
+            budget.line = 57; rt.popExceptionHandler(pid);
+            budget.line = 58; y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
+          }
+          case 38: {
+            budget.line = 58; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 41 : 49; break;
+          }
+          case 41: {
+            budget.line = 58; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 42 : 49; break;
+          }
+          case 42: {
+            budget.line = 58; x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);
+            x[1] = rt.cons(rt.readY(y, 1), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 49: {
+            budget.line = 8; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 51: {
+            budget.line = 8; x[1] = rt.cons(rt.read(x, 1), rt.nil());
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "filter_1", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 60; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 60; pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 46; break;
+          }
+          case 5: {
+            budget.line = 60; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : (backwards = true, 0); break;
+          }
+          case 6: {
+            budget.line = 60; y = rt.allocate(y, 5);
+            rt.writeY(y, 3, rt.read(x, 2));
+            rt.writeY(y, 4, rt.read(x, 0));
+            rt.writeY(y, 2, rt.tupleElement(rt.read(x, 1), 1));
+            rt.writeY(y, 1, rt.tupleElement(rt.read(x, 1), 2));
+            rt.writeY(y, 0, rt.tupleElement(rt.read(x, 1), 3));
+            x[1] = rt.readY(y, 1);
+            x[2] = rt.read(x, 0);
+            x[0] = rt.readY(y, 2);
+            budget.line = 61; return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 61; { const value = rt.read(x, 0); if (rt.equalExact(value, rt.atom("false"))) { pc = 36; break; } if (rt.equalExact(value, rt.atom("true"))) { pc = 18; break; } pc = 50; break; }
+          }
+          case 18: {
+            budget.line = 61; x[1] = rt.readY(y, 3);
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 4);
+            budget.line = 62; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 24, y}};
+          }
+          case 24: {
+            budget.line = 62; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 2);
+            x[0] = rt.readY(y, 3);
+            rt.writeY(y, 3, rt.readY(y, 0));
+            rt.writeY(y, 2, rt.readY(y, 1));
+            y = rt.trim(y, 2, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false, state: {pc: 31, y}};
+          }
+          case 31: {
+            budget.line = 62; x[1] = rt.tuple([rt.readY(y, 0), rt.readY(y, 1)]);
+            x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 36: {
+            budget.line = 62; x[1] = rt.readY(y, 3);
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 3, 2);
+            budget.line = 63; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 42, y}};
+          }
+          case 42: {
+            budget.line = 63; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 1);
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "filter_1", args: rt.args(x, 3), external: false};
+          }
+          case 46: {
+            budget.line = 63; pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 48 : (backwards = true, 0); break;
+          }
+          case 48: {
+            budget.line = 63; x[0] = rt.nil();
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 50: {
+            budget.line = 61; rt.raiseError(rt.tuple([rt.atom("case_clause"), rt.read(x, 0)]));
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "filtermap", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 64; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 64; pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 18; break;
+          }
+          case 5: {
+            budget.line = 64; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 18; break;
+          }
+          case 6: {
+            budget.line = 64; y = rt.allocate(y, 1);
+            rt.writeY(y, 0, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 65; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}};
+          }
+          case 11: {
+            budget.line = 65; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 65; x[1] = rt.read(x, 0);
+            x[2] = rt.atom("undefined");
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 0);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 65; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
+          }
+          case 18: {
+            budget.line = 65; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 20 : 51; break;
+          }
+          case 20: {
+            budget.line = 65; y = rt.allocate(y, 4);
+            rt.initYregs(y, [0, 3]);
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 25, y}};
+          }
+          case 25: {
+            budget.line = 65; rt.writeY(y, 0, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 38, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));
+            x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 1);
+            budget.line = 66; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 31, y}};
+          }
+          case 31: {
+            budget.line = 66; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 35, y}};
+          }
+          case 35: {
+            budget.line = 66; rt.popExceptionHandler(pid);
+            budget.line = 67; y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
+          }
+          case 38: {
+            budget.line = 67; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 41 : 49; break;
+          }
+          case 41: {
+            budget.line = 67; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 42 : 49; break;
+          }
+          case 42: {
+            budget.line = 67; x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);
+            x[1] = rt.cons(rt.readY(y, 1), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 49: {
+            budget.line = 8; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 51: {
+            budget.line = 8; x[1] = rt.cons(rt.read(x, 1), rt.nil());
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "filtermap_1", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 68; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 68; pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 70; break;
+          }
+          case 5: {
+            budget.line = 68; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : (backwards = true, 0); break;
+          }
+          case 6: {
+            budget.line = 68; y = rt.allocate(y, 6);
+            rt.initYregs(y, [0]);
+            rt.writeY(y, 4, rt.read(x, 2));
+            rt.writeY(y, 5, rt.read(x, 0));
+            rt.writeY(y, 3, rt.tupleElement(rt.read(x, 1), 1));
+            rt.writeY(y, 2, rt.tupleElement(rt.read(x, 1), 2));
+            rt.writeY(y, 1, rt.tupleElement(rt.read(x, 1), 3));
+            x[1] = rt.readY(y, 2);
+            x[2] = rt.read(x, 0);
+            x[0] = rt.readY(y, 3);
+            budget.line = 69; return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 18, y}};
+          }
+          case 18: {
+            budget.line = 69; rt.writeY(y, 0, rt.read(x, 0));
+            pc = rt.isType("is_tuple", rt.read(x, 0)) ? 20 : 40; break;
+          }
+          case 20: {
+            budget.line = 69; pc = (value => rt.isType('is_tuple', value) && rt.tupleSize(value) === 2 && rt.equalExact(rt.tupleElement(value, 1), rt.atom("true")))(rt.read(x, 0)) ? 21 : 74; break;
+          }
+          case 21: {
+            budget.line = 69; x[1] = rt.readY(y, 4);
+            x[0] = rt.readY(y, 1);
+            rt.writeY(y, 2, rt.readY(y, 0));
+            y = rt.trim(y, 2, 4);
+            budget.line = 70; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 27, y}};
+          }
+          case 27: {
+            budget.line = 70; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 2);
+            x[0] = rt.readY(y, 3);
+            rt.writeY(y, 3, rt.readY(y, 0));
+            rt.writeY(y, 2, rt.readY(y, 1));
+            y = rt.trim(y, 2, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 34, y}};
+          }
+          case 34: {
+            budget.line = 70; x[1] = rt.tupleElement(rt.readY(y, 1), 2);
+            x[1] = rt.tuple([rt.readY(y, 0), rt.read(x, 1)]);
+            x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 40: {
+            budget.line = 70; { const value = rt.read(x, 0); if (rt.equalExact(value, rt.atom("false"))) { pc = 60; break; } if (rt.equalExact(value, rt.atom("true"))) { pc = 42; break; } pc = 74; break; }
+          }
+          case 42: {
+            budget.line = 70; x[1] = rt.readY(y, 4);
+            x[0] = rt.readY(y, 1);
+            y = rt.trim(y, 2, 4);
+            budget.line = 71; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 48, y}};
+          }
+          case 48: {
+            budget.line = 71; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 2);
+            x[0] = rt.readY(y, 3);
+            rt.writeY(y, 3, rt.readY(y, 0));
+            rt.writeY(y, 2, rt.readY(y, 1));
+            y = rt.trim(y, 2, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false, state: {pc: 55, y}};
+          }
+          case 55: {
+            budget.line = 71; x[1] = rt.tuple([rt.readY(y, 0), rt.readY(y, 1)]);
+            x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 60: {
+            budget.line = 71; x[1] = rt.readY(y, 4);
+            x[0] = rt.readY(y, 1);
+            y = rt.trim(y, 4, 2);
+            budget.line = 72; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 66, y}};
+          }
+          case 66: {
+            budget.line = 72; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 1);
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "filtermap_1", args: rt.args(x, 3), external: false};
+          }
+          case 70: {
+            budget.line = 72; pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 72 : (backwards = true, 0); break;
+          }
+          case 72: {
+            budget.line = 72; x[0] = rt.nil();
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 74: {
+            budget.line = 69; rt.raiseError(rt.tuple([rt.atom("case_clause"), rt.read(x, 0)]));
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "foreach", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 73; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 73; pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 16; break;
+          }
+          case 5: {
+            budget.line = 73; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 16; break;
+          }
+          case 6: {
+            budget.line = 73; y = rt.allocate(y, 1);
+            rt.writeY(y, 0, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 74; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}};
+          }
+          case 11: {
+            budget.line = 74; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 74; x[1] = rt.read(x, 0);
+            x[2] = rt.atom("undefined");
+            x[0] = rt.readY(y, 0);
+            y = rt.deallocate(y, 1); return {type: 'tail', module: "maps", name: "foreach_1", args: rt.args(x, 3), external: false};
+          }
+          case 16: {
+            budget.line = 74; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 18 : 49; break;
+          }
+          case 18: {
+            budget.line = 74; y = rt.allocate(y, 4);
+            rt.initYregs(y, [0, 3]);
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 23, y}};
+          }
+          case 23: {
+            budget.line = 74; rt.writeY(y, 0, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 36, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));
+            x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 1);
+            budget.line = 75; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 29, y}};
+          }
+          case 29: {
+            budget.line = 75; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "foreach_1", args: rt.args(x, 3), external: false, state: {pc: 33, y}};
+          }
+          case 33: {
+            budget.line = 75; rt.popExceptionHandler(pid);
+            y = rt.deallocate(y, 4);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 36: {
+            budget.line = 75; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 39 : 47; break;
+          }
+          case 39: {
+            budget.line = 75; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 40 : 47; break;
+          }
+          case 40: {
+            budget.line = 75; x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);
+            x[1] = rt.cons(rt.readY(y, 1), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 47: {
+            budget.line = 8; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 49: {
+            budget.line = 8; x[1] = rt.cons(rt.read(x, 1), rt.nil());
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "foreach_1", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 76; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 76; pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 25; break;
+          }
+          case 5: {
+            budget.line = 76; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : (backwards = true, 0); break;
+          }
+          case 6: {
+            budget.line = 76; y = rt.allocate(y, 3);
+            rt.writeY(y, 1, rt.read(x, 2));
+            rt.writeY(y, 2, rt.read(x, 0));
+            x[0] = rt.tupleElement(rt.read(x, 1), 1);
+            x[2] = rt.tupleElement(rt.read(x, 1), 2);
+            rt.writeY(y, 0, rt.tupleElement(rt.read(x, 1), 3));
+            x[1] = rt.read(x, 2);
+            x[2] = rt.readY(y, 2);
+            budget.line = 77; return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 16, y}};
+          }
+          case 16: {
+            budget.line = 77; x[1] = rt.readY(y, 1);
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 2);
+            budget.line = 78; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 21, y}};
+          }
+          case 21: {
+            budget.line = 78; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 1);
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "foreach_1", args: rt.args(x, 3), external: false};
+          }
+          case 25: {
+            budget.line = 78; pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 27 : (backwards = true, 0); break;
+          }
+          case 27: {
+            budget.line = 78; x[0] = rt.atom("ok");
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "fold", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 79; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 79; pc = rt.isType("is_map", rt.read(x, 2)) ? 5 : 18; break;
+          }
+          case 5: {
+            budget.line = 79; pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 6 : 18; break;
+          }
+          case 6: {
+            budget.line = 79; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 2);
+            budget.line = 80; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 80; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 13, y}};
+          }
+          case 13: {
+            budget.line = 80; x[2] = rt.read(x, 0);
+            x[1] = rt.readY(y, 0);
+            x[3] = rt.atom("undefined");
+            x[0] = rt.readY(y, 1);
+            y = rt.deallocate(y, 2); return {type: 'tail', module: "maps", name: "fold_1", args: rt.args(x, 4), external: false};
+          }
+          case 18: {
+            budget.line = 80; pc = rt.isFunctionArity(rt.read(x, 0), 3n) === true ? 20 : 54; break;
+          }
+          case 20: {
+            budget.line = 80; y = rt.allocate(y, 5);
+            rt.initYregs(y, [0, 4]);
+            rt.writeY(y, 1, rt.read(x, 2));
+            rt.writeY(y, 2, rt.read(x, 1));
+            rt.writeY(y, 3, rt.read(x, 0));
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 26, y}};
+          }
+          case 26: {
+            budget.line = 80; rt.writeY(y, 0, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 40, kind: 'try', y}); rt.writeY(y, 4, rt.atom('try'));
+            x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 1);
+            budget.line = 81; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 32, y}};
+          }
+          case 32: {
+            budget.line = 81; x[2] = rt.read(x, 0);
+            x[3] = rt.readY(y, 0);
+            x[1] = rt.readY(y, 2);
+            x[0] = rt.readY(y, 3);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "fold_1", args: rt.args(x, 4), external: false, state: {pc: 37, y}};
+          }
+          case 37: {
+            budget.line = 81; rt.popExceptionHandler(pid);
+            y = rt.deallocate(y, 5);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 40: {
+            budget.line = 81; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 43 : 52; break;
+          }
+          case 43: {
+            budget.line = 81; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 44 : 52; break;
+          }
+          case 44: {
+            budget.line = 81; x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);
+            x[1] = rt.cons(rt.readY(y, 1), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[1] = rt.cons(rt.readY(y, 3), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 5); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 52: {
+            budget.line = 8; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 54: {
+            budget.line = 8; x[2] = rt.cons(rt.read(x, 2), rt.nil());
+            x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "fold_1", arity: 4, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 82; rt.raiseFunctionClause(rt.args(x, 4));
+          }
+          case 3: {
+            budget.line = 82; pc = rt.isType("is_tuple", rt.read(x, 2)) ? 5 : 25; break;
+          }
+          case 5: {
+            budget.line = 82; pc = rt.tupleSize(rt.read(x, 2)) === 3 ? 6 : (backwards = true, 0); break;
+          }
+          case 6: {
+            budget.line = 82; y = rt.allocate(y, 3);
+            rt.writeY(y, 1, rt.read(x, 3));
+            rt.writeY(y, 2, rt.read(x, 0));
+            x[0] = rt.tupleElement(rt.read(x, 2), 1);
+            x[3] = rt.tupleElement(rt.read(x, 2), 2);
+            rt.writeY(y, 0, rt.tupleElement(rt.read(x, 2), 3));
+            x[2] = rt.read(x, 1);
+            x[1] = rt.read(x, 3);
+            x[3] = rt.readY(y, 2);
+            budget.line = 83; return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 83; { const left = rt.readY(y, 0); const right = rt.read(x, 0); rt.writeY(y, 0, right); x[0] = left; }
+            x[1] = rt.readY(y, 1);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 20, y}};
+          }
+          case 20: {
+            budget.line = 83; x[2] = rt.read(x, 0);
+            x[1] = rt.readY(y, 0);
+            x[3] = rt.readY(y, 1);
+            x[0] = rt.readY(y, 2);
+            y = rt.deallocate(y, 3); return {type: 'tail', module: "maps", name: "fold_1", args: rt.args(x, 4), external: false};
+          }
+          case 25: {
+            budget.line = 83; pc = rt.equalExact(rt.read(x, 2), rt.atom("none")) ? 27 : (backwards = true, 0); break;
+          }
+          case 27: {
+            budget.line = 83; x[0] = rt.read(x, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "map", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 84; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 84; pc = rt.isType("is_map", rt.read(x, 1)) ? 5 : 18; break;
+          }
+          case 5: {
+            budget.line = 84; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 6 : 18; break;
+          }
+          case 6: {
+            budget.line = 84; y = rt.allocate(y, 1);
+            rt.writeY(y, 0, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 85; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "iterator", args: rt.args(x, 1), external: false, state: {pc: 11, y}};
+          }
+          case 11: {
+            budget.line = 85; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 85; x[1] = rt.read(x, 0);
+            x[2] = rt.atom("undefined");
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 0);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "map_1", args: rt.args(x, 3), external: false, state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 85; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
+          }
+          case 18: {
+            budget.line = 85; pc = rt.isFunctionArity(rt.read(x, 0), 2n) === true ? 20 : 51; break;
+          }
+          case 20: {
+            budget.line = 85; y = rt.allocate(y, 4);
+            rt.initYregs(y, [0, 3]);
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erlang", name: "make_ref", args: rt.args(x, 0), external: true, state: {pc: 25, y}};
+          }
+          case 25: {
+            budget.line = 85; rt.writeY(y, 0, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 38, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));
+            x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 1);
+            budget.line = 86; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 31, y}};
+          }
+          case 31: {
+            budget.line = 86; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "map_1", args: rt.args(x, 3), external: false, state: {pc: 35, y}};
+          }
+          case 35: {
+            budget.line = 86; rt.popExceptionHandler(pid);
+            budget.line = 87; y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
+          }
+          case 38: {
+            budget.line = 87; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 41 : 49; break;
+          }
+          case 41: {
+            budget.line = 87; pc = rt.equalExact(rt.read(x, 1), rt.readY(y, 0)) ? 42 : 49; break;
+          }
+          case 42: {
+            budget.line = 87; x[0] = rt.tuple([rt.atom("badmap"), rt.readY(y, 1)]);
+            x[1] = rt.cons(rt.readY(y, 1), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 49: {
+            budget.line = 8; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 51: {
+            budget.line = 8; x[1] = rt.cons(rt.read(x, 1), rt.nil());
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "map_1", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 88; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 88; pc = rt.isType("is_tuple", rt.read(x, 1)) ? 5 : 32; break;
+          }
+          case 5: {
+            budget.line = 88; pc = rt.tupleSize(rt.read(x, 1)) === 3 ? 6 : (backwards = true, 0); break;
+          }
+          case 6: {
+            budget.line = 88; y = rt.allocate(y, 4);
+            rt.writeY(y, 2, rt.read(x, 2));
+            rt.writeY(y, 3, rt.read(x, 0));
+            rt.writeY(y, 1, rt.tupleElement(rt.read(x, 1), 1));
+            x[0] = rt.tupleElement(rt.read(x, 1), 2);
+            rt.writeY(y, 0, rt.tupleElement(rt.read(x, 1), 3));
+            x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 3);
+            x[0] = rt.readY(y, 1);
+            budget.line = 89; return {type: 'fun_call', fun: rt.read(x, 2), args: rt.args(x, 2), state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 89; { const left = rt.readY(y, 0); const right = rt.read(x, 0); rt.writeY(y, 0, right); x[0] = left; }
+            x[1] = rt.readY(y, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "try_next", args: rt.args(x, 2), external: false, state: {pc: 20, y}};
+          }
+          case 20: {
+            budget.line = 89; x[1] = rt.read(x, 0);
+            x[2] = rt.readY(y, 2);
+            x[0] = rt.readY(y, 3);
+            rt.writeY(y, 3, rt.readY(y, 0));
+            rt.writeY(y, 2, rt.readY(y, 1));
+            y = rt.trim(y, 2, 2);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "map_1", args: rt.args(x, 3), external: false, state: {pc: 27, y}};
+          }
+          case 27: {
+            budget.line = 89; x[1] = rt.tuple([rt.readY(y, 0), rt.readY(y, 1)]);
+            x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 32: {
+            budget.line = 89; pc = rt.equalExact(rt.read(x, 1), rt.atom("none")) ? 34 : (backwards = true, 0); break;
+          }
+          case 34: {
+            budget.line = 89; x[0] = rt.nil();
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "size", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 90; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 90; { const result = rt.isType('is_map', rt.read(x, 0)) ? rt.mapSize(rt.read(x, 0)) : null; if (result !== null) { x[1] = result; pc = 5; } else { pc = 7; } break; }
+          }
+          case 5: {
+            budget.line = 90; x[0] = rt.read(x, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 7: {
+            budget.line = 90; x[1] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);
+            x[0] = rt.cons(rt.read(x, 0), rt.nil());
+            x[2] = literal(rt, 0);
+            { const left = rt.read(x, 0); const right = rt.read(x, 1); x[0] = right; x[1] = left; }
+            budget.line = 8; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "iterator", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 91; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 91; pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 7; break;
+          }
+          case 5: {
+            budget.line = 91; x[1] = rt.atom("undefined");
+            return {type: 'tail', module: "maps", name: "iterator", args: rt.args(x, 2), external: false};
+          }
+          case 7: {
+            budget.line = 91; x[1] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);
+            x[0] = rt.cons(rt.read(x, 0), rt.nil());
+            x[2] = literal(rt, 0);
+            { const left = rt.read(x, 0); const right = rt.read(x, 1); x[0] = right; x[1] = left; }
+            budget.line = 8; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "iterator", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 92; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 92; { const value = rt.read(x, 1); if (rt.equalExact(value, rt.atom("ordered"))) { pc = 25; break; } if (rt.equalExact(value, rt.atom("reversed"))) { pc = 10; break; } if (rt.equalExact(value, rt.atom("undefined"))) { pc = 5; break; } pc = 40; break; }
+          }
+          case 5: {
+            budget.line = 92; pc = rt.isType("is_map", rt.read(x, 0)) ? 7 : 56; break;
+          }
+          case 7: {
+            budget.line = 92; x[0] = rt.cons(0n, rt.read(x, 0));
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 10: {
+            budget.line = 92; pc = rt.isType("is_map", rt.read(x, 0)) ? 12 : 56; break;
+          }
+          case 12: {
+            budget.line = 92; y = rt.allocate(y, 2);
+            rt.writeY(y, 1, rt.read(x, 0));
+            rt.writeY(y, 0, rt.makeFun("maps", "-iterator/2-fun-1-", 2, []));
+            budget.line = 93; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "keys", args: rt.args(x, 1), external: true, state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 93; x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 1);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "sort", args: rt.args(x, 2), external: true, state: {pc: 21, y}};
+          }
+          case 21: {
+            budget.line = 93; x[0] = rt.cons(rt.read(x, 0), rt.readY(y, 0));
+            y = rt.deallocate(y, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 25: {
+            budget.line = 93; pc = rt.isType("is_map", rt.read(x, 0)) ? 27 : 56; break;
+          }
+          case 27: {
+            budget.line = 93; y = rt.allocate(y, 2);
+            rt.writeY(y, 1, rt.read(x, 0));
+            rt.writeY(y, 0, rt.makeFun("maps", "-iterator/2-fun-0-", 2, []));
+            budget.line = 94; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "keys", args: rt.args(x, 1), external: true, state: {pc: 32, y}};
+          }
+          case 32: {
+            budget.line = 94; x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 1);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "sort", args: rt.args(x, 2), external: true, state: {pc: 36, y}};
+          }
+          case 36: {
+            budget.line = 94; x[0] = rt.cons(rt.read(x, 0), rt.readY(y, 0));
+            y = rt.deallocate(y, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 40: {
+            budget.line = 94; pc = rt.isType("is_map", rt.read(x, 0)) ? 42 : 56; break;
+          }
+          case 42: {
+            budget.line = 94; pc = rt.isFunctionArity(rt.read(x, 1), 2n) === true ? 43 : 56; break;
+          }
+          case 43: {
+            budget.line = 94; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.writeY(y, 1, rt.read(x, 0));
+            budget.line = 95; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "keys", args: rt.args(x, 1), external: true, state: {pc: 48, y}};
+          }
+          case 48: {
+            budget.line = 95; x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 0);
+            y = rt.trim(y, 1, 1);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "sort", args: rt.args(x, 2), external: true, state: {pc: 52, y}};
+          }
+          case 52: {
+            budget.line = 95; x[0] = rt.cons(rt.read(x, 0), rt.readY(y, 0));
+            y = rt.deallocate(y, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 56: {
+            budget.line = 95; x[1] = rt.cons(rt.read(x, 1), rt.nil());
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "next", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 96; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 96; pc = rt.isType("is_nonempty_list", rt.read(x, 0)) ? 5 : 35; break;
+          }
+          case 5: {
+            budget.line = 96; { const list = rt.read(x, 0); x[1] = rt.listHead(list); x[2] = rt.listTail(list); }
+            pc = rt.isType("is_integer", rt.read(x, 1)) ? 7 : 8; break;
+          }
+          case 7: {
+            budget.line = 96; pc = 10; break;
+          }
+          case 8: {
+            budget.line = 96; pc = rt.isType("is_list", rt.read(x, 1)) ? 10 : 42; break;
+          }
+          case 10: {
+            budget.line = 96; pc = rt.isType("is_map", rt.read(x, 2)) ? 12 : 42; break;
+          }
+          case 12: {
+            budget.line = 96; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 23, kind: 'try', y}); rt.writeY(y, 1, rt.atom('try'));
+            x[0] = rt.read(x, 1);
+            x[1] = rt.read(x, 2);
+            x[2] = rt.atom("iterator");
+            budget.line = 97; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "map_next", args: rt.args(x, 3), external: true, state: {pc: 20, y}};
+          }
+          case 20: {
+            budget.line = 97; rt.popExceptionHandler(pid);
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 23: {
+            budget.line = 97; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 26 : 33; break;
+          }
+          case 26: {
+            budget.line = 97; pc = rt.equalExact(rt.read(x, 1), rt.atom("badarg")) ? 27 : 33; break;
+          }
+          case 27: {
+            budget.line = 97; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 33: {
+            budget.line = 59; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 35: {
+            budget.line = 59; pc = rt.isType("is_tuple", rt.read(x, 0)) ? 37 : 39; break;
+          }
+          case 37: {
+            budget.line = 59; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 38 : 42; break;
+          }
+          case 38: {
+            budget.line = 59; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 39: {
+            budget.line = 59; pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 41 : 42; break;
+          }
+          case 41: {
+            budget.line = 59; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 42: {
+            budget.line = 59; x[1] = rt.cons(rt.read(x, 0), rt.nil());
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "without", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 98; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 98; pc = rt.isType("is_list", rt.read(x, 0)) ? 5 : 10; break;
+          }
+          case 5: {
+            budget.line = 98; pc = rt.isType("is_map", rt.read(x, 1)) ? 6 : 10; break;
+          }
+          case 6: {
+            budget.line = 98; x[2] = rt.read(x, 0);
+            x[0] = literal(rt, 2);
+            budget.line = 99; return {type: 'tail', module: "lists", name: "foldl", args: rt.args(x, 3), external: true};
+          }
+          case 10: {
+            budget.line = 99; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 100; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 100; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "with", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 101; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 101; pc = rt.isType("is_list", rt.read(x, 0)) ? 5 : 10; break;
+          }
+          case 5: {
+            budget.line = 101; pc = rt.isType("is_map", rt.read(x, 1)) ? 6 : 10; break;
+          }
+          case 6: {
+            budget.line = 101; y = rt.allocate(y, 0);
+            budget.line = 102; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "with_1", args: rt.args(x, 2), external: false, state: {pc: 9, y}};
+          }
+          case 9: {
+            budget.line = 102; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "from_list", args: rt.args(x, 1), external: true};
+          }
+          case 10: {
+            budget.line = 102; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.writeY(y, 1, rt.read(x, 0));
+            x[0] = rt.read(x, 1);
+            budget.line = 103; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "error_type", args: rt.args(x, 1), external: false, state: {pc: 17, y}};
+          }
+          case 17: {
+            budget.line = 103; x[1] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            budget.line = 8; y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "with_1", arity: 2, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      let backwards = state?.backwards ?? false;
+      while (true) {
+        if (backwards) {
+          if (budget.remaining <= 0) return {type: 'yield', state: {pc, y, f, backwards}, registers: x};
+          budget.remaining--; backwards = false;
+        }
+        switch (pc) {
+          case 0: {
+            budget.line = 104; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 104; pc = rt.isType("is_nonempty_list", rt.read(x, 0)) ? 5 : 19; break;
+          }
+          case 5: {
+            budget.line = 104; { const list = rt.read(x, 0); x[2] = rt.listHead(list); x[0] = rt.listTail(list); }
+            { const mapValue0 = rt.mapGet(rt.read(x, 1), rt.read(x, 2)); if (mapValue0 !== null) { x[3] = mapValue0; pc = 7; } else { pc = 17; } break; }
+          }
+          case 7: {
+            budget.line = 104; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 3));
+            rt.writeY(y, 1, rt.read(x, 2));
+            budget.line = 105; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "with_1", args: rt.args(x, 2), external: false, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 105; x[1] = rt.tuple([rt.readY(y, 1), rt.readY(y, 0)]);
+            x[0] = rt.cons(rt.read(x, 1), rt.read(x, 0));
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 17: {
+            budget.line = 105; return {type: 'tail', module: "maps", name: "with_1", args: rt.args(x, 2), external: false};
+          }
+          case 19: {
+            budget.line = 105; pc = rt.isType("is_nil", rt.read(x, 0)) ? 21 : (backwards = true, 0); break;
+          }
+          case 21: {
+            budget.line = 105; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "groups_from_list", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 106; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 106; pc = rt.isFunctionArity(rt.read(x, 0), 1n) === true ? 5 : 29; break;
+          }
+          case 5: {
+            budget.line = 106; y = rt.allocate(y, 3);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.writeY(y, 1, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 17, kind: 'try', y}); rt.writeY(y, 2, rt.atom('try'));
+            x[0] = rt.read(x, 1);
+            budget.line = 107; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "reverse", args: rt.args(x, 1), external: true, state: {pc: 12, y}};
+          }
+          case 12: {
+            budget.line = 107; rt.popExceptionHandler(pid);
+            x[1] = rt.read(x, 0);
+            x[2] = literal(rt, 1);
+            x[0] = rt.readY(y, 1);
+            y = rt.deallocate(y, 3); return {type: 'tail', module: "maps", name: "groups_from_list_1", args: rt.args(x, 3), external: false};
+          }
+          case 17: {
+            budget.line = 107; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 20 : 27; break;
+          }
+          case 20: {
+            budget.line = 107; x[0] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 0));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; y = rt.deallocate(y, 3); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 27: {
+            budget.line = 59; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 29: {
+            budget.line = 59; x[1] = rt.cons(rt.read(x, 1), rt.nil());
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "groups_from_list_1", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 108; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 108; pc = rt.isType("is_nonempty_list", rt.read(x, 1)) ? 5 : 27; break;
+          }
+          case 5: {
+            budget.line = 108; y = rt.allocate(y, 4);
+            rt.writeY(y, 2, rt.read(x, 2));
+            rt.writeY(y, 3, rt.read(x, 0));
+            { const list = rt.read(x, 1); rt.writeY(y, 1, rt.listHead(list)); rt.writeY(y, 0, rt.listTail(list)); }
+            x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 1);
+            budget.line = 109; return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 13, y}};
+          }
+          case 13: {
+            budget.line = 109; { const mapValue0 = rt.mapGet(rt.readY(y, 2), rt.read(x, 0)); if (mapValue0 !== null) { x[1] = mapValue0; pc = 14; } else { pc = 19; } break; }
+          }
+          case 14: {
+            budget.line = 109; x[1] = rt.cons(rt.readY(y, 1), rt.read(x, 1));
+            budget.line = 110; { const source = rt.readY(y, 2); const entries = [[rt.read(x, 0), rt.read(x, 1)]]; x[2] = rt.mapPutExact(source, entries);  }
+            pc = 23; break;
+          }
+          case 19: {
+            budget.line = 110; x[1] = rt.cons(rt.readY(y, 1), rt.nil());
+            { const source = rt.readY(y, 2); const entries = [[rt.read(x, 0), rt.read(x, 1)]]; x[2] = rt.mapPut(source, entries);  } pc = 23; break;
+          }
+          case 23: {
+            budget.line = 110; x[1] = rt.readY(y, 0);
+            x[0] = rt.readY(y, 3);
+            y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "groups_from_list_1", args: rt.args(x, 3), external: false};
+          }
+          case 27: {
+            budget.line = 110; x[0] = rt.read(x, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "groups_from_list", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 111; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 111; pc = rt.isFunctionArity(rt.read(x, 0), 1n) === true ? 5 : 33; break;
+          }
+          case 5: {
+            budget.line = 111; pc = rt.isFunctionArity(rt.read(x, 1), 1n) === true ? 6 : 33; break;
+          }
+          case 6: {
+            budget.line = 111; y = rt.allocate(y, 4);
+            rt.writeY(y, 0, rt.read(x, 2));
+            rt.writeY(y, 1, rt.read(x, 1));
+            rt.writeY(y, 2, rt.read(x, 0));
+            rt.pushExceptionHandler(pid, {pc: 20, kind: 'try', y}); rt.writeY(y, 3, rt.atom('try'));
+            x[0] = rt.read(x, 2);
+            budget.line = 112; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "lists", name: "reverse", args: rt.args(x, 1), external: true, state: {pc: 14, y}};
+          }
+          case 14: {
+            budget.line = 112; rt.popExceptionHandler(pid);
+            x[2] = rt.read(x, 0);
+            x[1] = rt.readY(y, 1);
+            x[3] = literal(rt, 1);
+            x[0] = rt.readY(y, 2);
+            y = rt.deallocate(y, 4); return {type: 'tail', module: "maps", name: "groups_from_list_2", args: rt.args(x, 4), external: false};
+          }
+          case 20: {
+            budget.line = 112; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 23 : 31; break;
+          }
+          case 23: {
+            budget.line = 112; x[0] = rt.cons(rt.readY(y, 0), rt.nil());
+            x[0] = rt.cons(rt.readY(y, 1), rt.read(x, 0));
+            x[1] = rt.cons(rt.readY(y, 2), rt.read(x, 0));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            budget.line = 59; y = rt.deallocate(y, 4); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          case 31: {
+            budget.line = 59; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          case 33: {
+            budget.line = 59; x[2] = rt.cons(rt.read(x, 2), rt.nil());
+            x[1] = rt.cons(rt.read(x, 1), rt.read(x, 2));
+            x[1] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            x[2] = literal(rt, 0);
+            x[0] = rt.atom("badarg");
+            return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 3), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "groups_from_list_2", arity: 4, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 113; rt.raiseFunctionClause(rt.args(x, 4));
+          }
+          case 3: {
+            budget.line = 113; pc = rt.isType("is_nonempty_list", rt.read(x, 2)) ? 5 : 33; break;
+          }
+          case 5: {
+            budget.line = 113; y = rt.allocate(y, 5);
+            rt.writeY(y, 2, rt.read(x, 3));
+            rt.writeY(y, 3, rt.read(x, 1));
+            rt.writeY(y, 4, rt.read(x, 0));
+            { const list = rt.read(x, 2); rt.writeY(y, 1, rt.listHead(list)); rt.writeY(y, 0, rt.listTail(list)); }
+            x[1] = rt.read(x, 0);
+            x[0] = rt.readY(y, 1);
+            budget.line = 114; return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 14, y}};
+          }
+          case 14: {
+            budget.line = 114; { const left = rt.readY(y, 1); const right = rt.read(x, 0); rt.writeY(y, 1, right); x[0] = left; }
+            x[1] = rt.readY(y, 3);
+            budget.line = 115; return {type: 'fun_call', fun: rt.read(x, 1), args: rt.args(x, 1), state: {pc: 18, y}};
+          }
+          case 18: {
+            budget.line = 115; { const mapValue0 = rt.mapGet(rt.readY(y, 2), rt.readY(y, 1)); if (mapValue0 !== null) { x[1] = mapValue0; pc = 19; } else { pc = 24; } break; }
+          }
+          case 19: {
+            budget.line = 115; x[0] = rt.cons(rt.read(x, 0), rt.read(x, 1));
+            budget.line = 116; { const source = rt.readY(y, 2); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[3] = rt.mapPutExact(source, entries);  }
+            pc = 28; break;
+          }
+          case 24: {
+            budget.line = 116; x[0] = rt.cons(rt.read(x, 0), rt.nil());
+            { const source = rt.readY(y, 2); const entries = [[rt.readY(y, 1), rt.read(x, 0)]]; x[3] = rt.mapPut(source, entries);  } pc = 28; break;
+          }
+          case 28: {
+            budget.line = 116; x[2] = rt.readY(y, 0);
+            x[1] = rt.readY(y, 3);
+            x[0] = rt.readY(y, 4);
+            y = rt.deallocate(y, 5); return {type: 'tail', module: "maps", name: "groups_from_list_2", args: rt.args(x, 4), external: false};
+          }
+          case 33: {
+            budget.line = 116; x[0] = rt.read(x, 3);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "error_type", arity: 1, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 117; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 117; pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 7; break;
+          }
+          case 5: {
+            budget.line = 117; x[0] = rt.atom("badarg");
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 7: {
+            budget.line = 117; x[0] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "error_type_two_maps", arity: 2, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 118; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 118; pc = rt.isType("is_map", rt.read(x, 0)) ? 5 : 8; break;
+          }
+          case 5: {
+            budget.line = 118; x[0] = rt.tuple([rt.atom("badmap"), rt.read(x, 1)]);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 8: {
+            budget.line = 118; x[0] = rt.tuple([rt.atom("badmap"), rt.read(x, 0)]);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "error_type_merge_intersect", arity: 3, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 119; rt.raiseFunctionClause(rt.args(x, 3));
+          }
+          case 3: {
+            budget.line = 119; pc = rt.isFunctionArity(rt.read(x, 2), 3n) === true ? 5 : 6; break;
+          }
+          case 5: {
+            budget.line = 119; return {type: 'tail', module: "maps", name: "error_type_two_maps", args: rt.args(x, 2), external: false};
+          }
+          case 6: {
+            budget.line = 119; x[0] = rt.atom("badarg");
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "is_iterator_valid", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 120; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 120; y = rt.allocate(y, 1);
+            rt.pushExceptionHandler(pid, {pc: 11, kind: 'try', y}); rt.writeY(y, 0, rt.atom('try'));
+            budget.line = 121; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "is_iterator_valid_1", args: rt.args(x, 1), external: false, state: {pc: 8, y}};
+          }
+          case 8: {
+            budget.line = 121; rt.popExceptionHandler(pid);
+            y = rt.deallocate(y, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 11: {
+            budget.line = 121; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 14 : 18; break;
+          }
+          case 14: {
+            budget.line = 121; pc = rt.equalExact(rt.read(x, 1), rt.atom("badarg")) ? 15 : 18; break;
+          }
+          case 15: {
+            budget.line = 121; x[0] = rt.atom("false");
+            y = rt.deallocate(y, 1);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 18: {
+            budget.line = 121; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "is_iterator_valid_1", arity: 1, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 122; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 122; pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 11; break;
+          }
+          case 5: {
+            budget.line = 122; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : 15; break;
+          }
+          case 6: {
+            budget.line = 122; y = rt.allocate(y, 0);
+            x[0] = rt.tupleElement(rt.read(x, 0), 3);
+            budget.line = 123; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 10, y}};
+          }
+          case 10: {
+            budget.line = 123; y = rt.deallocate(y, 0); return {type: 'tail', module: "maps", name: "is_iterator_valid_1", args: rt.args(x, 1), external: false};
+          }
+          case 11: {
+            budget.line = 123; pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 13 : 15; break;
+          }
+          case 13: {
+            budget.line = 123; x[0] = rt.atom("true");
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 15: {
+            budget.line = 123; y = rt.allocate(y, 0);
+            budget.line = 124; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 19, y}};
+          }
+          case 19: {
+            budget.line = 124; x[0] = rt.atom("true");
+            y = rt.deallocate(y, 0);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "try_next", arity: 2, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 125; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 125; pc = rt.isType("is_tuple", rt.read(x, 0)) ? 5 : 7; break;
+          }
+          case 5: {
+            budget.line = 125; pc = rt.tupleSize(rt.read(x, 0)) === 3 ? 6 : 10; break;
+          }
+          case 6: {
+            budget.line = 125; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 7: {
+            budget.line = 125; pc = rt.equalExact(rt.read(x, 0), rt.atom("none")) ? 9 : 10; break;
+          }
+          case 9: {
+            budget.line = 125; if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 10: {
+            budget.line = 125; pc = rt.equalExact(rt.read(x, 1), rt.atom("undefined")) ? 12 : 13; break;
+          }
+          case 12: {
+            budget.line = 125; return {type: 'tail', module: "maps", name: "next", args: rt.args(x, 1), external: false};
+          }
+          case 13: {
+            budget.line = 125; y = rt.allocate(y, 2);
+            rt.writeY(y, 0, rt.read(x, 1));
+            rt.pushExceptionHandler(pid, {pc: 22, kind: 'try', y}); rt.writeY(y, 1, rt.atom('try'));
+            budget.line = 126; if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "maps", name: "next", args: rt.args(x, 1), external: false, state: {pc: 19, y}};
+          }
+          case 19: {
+            budget.line = 126; rt.popExceptionHandler(pid);
+            y = rt.deallocate(y, 2);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          case 22: {
+            budget.line = 126; { const exception = rt.takeException(pid); x[0] = exception[0]; x[1] = exception[1]; x[2] = exception[2]; }
+            pc = rt.equalExact(rt.read(x, 0), rt.atom("error")) ? 25 : 29; break;
+          }
+          case 25: {
+            budget.line = 126; pc = rt.equalExact(rt.read(x, 1), rt.atom("badarg")) ? 26 : 29; break;
+          }
+          case 26: {
+            budget.line = 126; x[0] = rt.readY(y, 0);
+            budget.line = 127; y = rt.deallocate(y, 2); return {type: 'tail', module: "erlang", name: "error", args: rt.args(x, 1), external: true};
+          }
+          case 29: {
+            budget.line = 127; rt.raiseRaw(rt.read(x, 2), rt.read(x, 1));
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "module_info", arity: 0, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            rt.raiseFunctionClause(rt.args(x, 0));
+          }
+          case 3: {
+            x[0] = rt.atom("maps");
+            return {type: 'tail', module: "erlang", name: "get_module_info", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "module_info", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            x[1] = rt.read(x, 0);
+            x[0] = rt.atom("maps");
+            return {type: 'tail', module: "erlang", name: "get_module_info", args: rt.args(x, 2), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "-iterator/2-fun-0-", arity: 2, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 128; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 128; y = rt.allocate(y, 0);
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "cmp_term", args: rt.args(x, 2), external: true, state: {pc: 6, y}};
+          }
+          case 6: {
+            budget.line = 128; x[0] = rt.atom(rt.compare(0n, rt.read(x, 0)) >= 0 ? 'true' : 'false');
+            y = rt.deallocate(y, 0);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "-iterator/2-fun-1-", arity: 2, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 129; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 129; y = rt.allocate(y, 0);
+            { const left = rt.read(x, 0); const right = rt.read(x, 1); x[0] = right; x[1] = left; }
+            if (y === null) throw new Error('call without allocated stack frame'); return {type: 'call', module: "erts_internal", name: "cmp_term", args: rt.args(x, 2), external: true, state: {pc: 7, y}};
+          }
+          case 7: {
+            budget.line = 129; x[0] = rt.atom(rt.compare(0n, rt.read(x, 0)) >= 0 ? 'true' : 'false');
+            y = rt.deallocate(y, 0);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "-merge_with/3-fun-0-", arity: 4, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 130; rt.raiseFunctionClause(rt.args(x, 4));
+          }
+          case 3: {
+            budget.line = 130; y = rt.allocate(y, 0);
+            { const left = rt.read(x, 1); const right = rt.read(x, 2); x[1] = right; x[2] = left; }
+            return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 7, y}};
+          }
+          case 7: {
+            budget.line = 130; y = rt.deallocate(y, 0);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "-intersect_with/3-fun-0-", arity: 4, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 131; rt.raiseFunctionClause(rt.args(x, 4));
+          }
+          case 3: {
+            budget.line = 131; y = rt.allocate(y, 0);
+            { const left = rt.read(x, 1); const right = rt.read(x, 2); x[1] = right; x[2] = left; }
+            return {type: 'fun_call', fun: rt.read(x, 3), args: rt.args(x, 3), state: {pc: 7, y}};
+          }
+          case 7: {
+            budget.line = 131; y = rt.deallocate(y, 0);
+            if (y !== null) throw new Error('return with allocated stack frame'); return {type: 'return', value: rt.read(x, 0)};
           }
           default: throw new Error('invalid BEAM program counter');
         }
