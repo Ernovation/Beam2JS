@@ -208,8 +208,9 @@ beam2js_server:stop(Server).
 
 The map keys match the command-line options (`ip`, `port`, `module_root`,
 `beam_dirs`, `nif_dirs`, `document_root`); `start/1` defaults to no document
-root. The server uses OTP `inets` and listens on the loopback address unless
-told otherwise. In the default mode it exposes the compiled code of every
+root. The server uses Cowboy 2.21.0 and listens on the loopback address unless
+told otherwise. Cowboy also supports WebSocket handlers for future server
+routes. In the default mode the server exposes the compiled code of every
 module on the code path, so restrict it with `--beam-dir` before making it
 reachable from other machines.
 

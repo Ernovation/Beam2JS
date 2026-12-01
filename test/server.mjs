@@ -68,6 +68,8 @@ try {
   assert.equal((await get(base, '/modules/server_demo.mjs')).status, 200);
   const head = await get(base, '/modules/ordsets.mjs', 'HEAD');
   assert.deepEqual([head.status, head.type, head.body], [200, 'text/javascript; charset=utf-8', '']);
+  const missingHead = await get(base, '/missing-static-file', 'HEAD');
+  assert.deepEqual([missingHead.status, missingHead.body], [404, '']);
 
   assert.equal((await get(base, '/modules/lists.mjs')).status, 200);
   const unsupported = await get(base, '/modules/unsupported_demo.mjs');

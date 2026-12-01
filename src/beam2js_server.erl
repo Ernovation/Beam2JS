@@ -7,9 +7,8 @@
 
 -export([start/1, start_link/1, stop/1, port/1, main/1]).
 -export([init/1, handle_call/3, handle_cast/2, handle_info/2, terminate/2]).
--export([do/1]).
+-export([init/2, static_mimetype/1]).
 
--include_lib("inets/include/httpd.hrl").
 -include_lib("kernel/include/file.hrl").
 
 -define(JS, "text/javascript; charset=utf-8").
@@ -110,60 +109,67 @@ normalize(Options) when is_map(Options) ->
 
 %% gen_server
 
-init(#{port := Port, ip := Ip, document_root := DocRoot} = Options) ->
+init(#{port := Port, ip := Ip} = Options) ->
     process_flag(trap_exit, true),
-    case inets:start() of
-        ok -> ok;
-        {error, {already_started, inets}} -> ok
-    end,
-    Cache = ets:new(?MODULE, [set, public, {read_concurrency, true}]),
-    State = Options#{cache => Cache},
-    Static = DocRoot =/= undefined,
-    Config = [{port, Port}, {bind_address, Ip},
-              {server_name, "beam2js"},
-              {server_root, element(2, file:get_cwd())},
-              {document_root, case Static of true -> DocRoot; false -> element(2, file:get_cwd()) end},
-              {directory_index, ["index.html"]},
-              {mime_types, [{"html", "text/html; charset=utf-8"}, {"mjs", ?JS}, {"js", ?JS},
-                            {"css", "text/css"}, {"json", "application/json"},
-                            {"svg", "image/svg+xml"}, {"png", "image/png"},
-                            {"wasm", "application/wasm"}, {"txt", "text/plain; charset=utf-8"}]},
-              {modules, [?MODULE | case Static of true -> [mod_alias, mod_get, mod_head]; false -> [] end]},
-              {beam2js_server, State}],
-    case inets:start(httpd, Config) of
-        {ok, Httpd} ->
-            monitor(process, Httpd),
-            {ok, State#{httpd => Httpd}};
+    case application:ensure_all_started(cowboy) of
+        {ok, _} ->
+            Cache = ets:new(?MODULE, [set, public, {read_concurrency, true}]),
+            State = Options#{cache => Cache},
+            Dispatch = cowboy_router:compile(
+                [{'_',[{"/[...]", ?MODULE, State}]}]),
+            Ref = make_ref(),
+            Transport = [{port, Port}, {ip, Ip}],
+            Protocol = #{env => #{dispatch => Dispatch}},
+            case cowboy:start_clear(Ref, Transport, Protocol) of
+                {ok, Listener} ->
+                    monitor(process, Listener),
+                    {ok, State#{listener => Listener, listener_ref => Ref}};
+                {error, Reason} -> {stop, Reason}
+            end;
         {error, Reason} -> {stop, Reason}
     end.
 
-handle_call(port, _From, #{httpd := Httpd} = State) ->
-    [{port, Port}] = httpd:info(Httpd, [port]),
-    {reply, Port, State}.
+handle_call(port, _From, #{listener_ref := Ref} = State) ->
+    {reply, ranch:get_port(Ref), State}.
 
 handle_cast(_Message, State) -> {noreply, State}.
 
-handle_info({'DOWN', _, process, Httpd, Reason}, #{httpd := Httpd} = State) ->
-    {stop, Reason, maps:remove(httpd, State)};
+handle_info({'DOWN', _, process, Listener, Reason}, #{listener := Listener} = State) ->
+    {stop, Reason, maps:remove(listener, State)};
 handle_info(_Message, State) -> {noreply, State}.
 
-terminate(_Reason, #{httpd := Httpd}) -> inets:stop(httpd, Httpd);
+terminate(_Reason, #{listener_ref := Ref}) -> cowboy:stop_listener(Ref);
 terminate(_Reason, _State) -> ok.
 
-%% httpd module callback
+%% Cowboy handler callback
 
-do(#mod{method = Method, request_uri = Uri, config_db = Db, data = Data}) ->
-    State = httpd_util:lookup(Db, beam2js_server),
-    case proplists:get_value(response, Data) of
-        undefined when Method =:= "GET"; Method =:= "HEAD" ->
-            Path = lists:takewhile(fun(C) -> C =/= $? andalso C =/= $# end, Uri),
-            case metadata_request(Uri) of
-                none -> route(Method, Path, State, Data);
-                Operation ->
-                    Result = file_metadata(Operation, Path, State),
-                    {break, [{response, response(Method, Result)} | Data]}
+init(Req, State) ->
+    Method = binary_to_list(cowboy_req:method(Req)),
+    Path = binary_to_list(cowboy_req:path(Req)),
+    Uri = case cowboy_req:qs(Req) of
+        <<>> -> Path;
+        Query -> Path ++ "?" ++ binary_to_list(Query)
+    end,
+    case Method of
+        "GET" -> handle_request(Req, Method, Path, Uri, State);
+        "HEAD" -> handle_request(Req, Method, Path, Uri, State);
+        _ ->
+            case maps:get(document_root, State) of
+                undefined -> reply(Req, Method, not_found(), State);
+                _ -> serve_static(Req, Method, Path, State)
+            end
+    end.
+
+handle_request(Req, Method, Path, Uri, State) ->
+    case metadata_request(Uri) of
+        none ->
+            case route(Path, State) of
+                {response, Result} -> reply(Req, Method, Result, State);
+                static -> serve_static(Req, Method, Path, State)
             end;
-        _ -> {proceed, Data}
+        Operation ->
+            Result = file_metadata(Operation, Path, State),
+            reply(Req, Method, Result, State)
     end.
 
 %% Optional filesystem metadata for browser prim_file. Ordinary file content
@@ -201,20 +207,6 @@ static_file("/" ++ Encoded, Root) ->
 static_file(_, _) ->
     error.
 
-%% inets sends an HTML body with its own HEAD error responses, which corrupts
-%% keep-alive connections; answer HEAD for missing static files here instead.
-static(Method = "HEAD", Path, #{document_root := Root}, Data) ->
-    case static_file(Path, Root) of
-        {ok, File} ->
-            case filelib:is_file(File) of
-                true -> {proceed, Data};
-                false -> {break, [{response, response(Method, not_found())} | Data]}
-            end;
-        error -> {break, [{response, response(Method, not_found())} | Data]}
-    end;
-static(_Method, _Path, _State, Data) ->
-    {proceed, Data}.
-
 metadata_result(stat, File) ->
     case file:read_file_info(File, [{time, posix}]) of
         {ok, Info} ->
@@ -238,7 +230,7 @@ metadata_error(Reason) ->
     {Code, "application/vnd.beam2js.file+json",
      iolist_to_binary(json:encode(#{error => Reason}))}.
 
-route(Method, Path, #{module_root := Root, document_root := DocRoot} = State, Data) ->
+route(Path, #{module_root := Root, document_root := DocRoot} = State) ->
     case lists:prefix(Root, Path) of
         true ->
             Response = case decode(lists:nthtail(length(Root), Path)) of
@@ -248,19 +240,18 @@ route(Method, Path, #{module_root := Root, document_root := DocRoot} = State, Da
             case Response of
                 %% Other files under the module root, such as precompiled
                 %% modules or page assets, may come from the document root.
-                {404, _, _} when DocRoot =/= undefined -> static(Method, Path, State, Data);
-                _ -> {break, [{response, response(Method, Response)} | Data]}
+                {404, _, _} when DocRoot =/= undefined -> static;
+                _ -> {response, Response}
             end;
         false when Path =:= "/" ->
             case DocRoot =/= undefined andalso
                  filelib:is_regular(filename:join(DocRoot, "index.html")) of
-                true -> {proceed, Data};
-                false -> {break, [{response, response(Method, welcome(Root))} | Data]}
+                true -> static;
+                false -> {response, welcome(Root)}
             end;
         false when DocRoot =:= undefined ->
-            Response = not_found(),
-            {break, [{response, response(Method, Response)} | Data]};
-        false -> static(Method, Path, State, Data)
+            {response, not_found()};
+        false -> static
     end.
 
 %% Shown at "/" when the document root has no index.html of its own, so
@@ -274,11 +265,66 @@ welcome(Root) ->
        "Open the HTML page of your application, for example "
        "<code>", Href/binary, "index.html</code>.</p>\n">>}.
 
-response(Method, {Code, Type, Body}) ->
-    Headers = [{code, Code}, {content_type, Type},
-               {content_length, integer_to_list(byte_size(Body))},
-               {cache_control, "no-cache"}],
-    {response, Headers, case Method of "HEAD" -> nobody; _ -> Body end}.
+reply(Req, Method, {Code, Type, Body}, State) ->
+    Headers = #{<<"content-type">> => Type,
+                <<"content-length">> => integer_to_binary(byte_size(Body)),
+                <<"cache-control">> => <<"no-cache">>},
+    RespBody = case Method of "HEAD" -> <<>>; _ -> Body end,
+    {ok, cowboy_req:reply(Code, Headers, RespBody, Req), State}.
+
+serve_static(Req, Method, Path, #{document_root := Root} = State)
+        when Method =:= "GET"; Method =:= "HEAD" ->
+    case static_file(Path, Root) of
+        {ok, File} -> static_response(Req, Method, File, State);
+        error -> reply(Req, Method, not_found(), State)
+    end;
+serve_static(Req, Method, _Path, #{document_root := undefined} = State) ->
+    reply(Req, Method, not_found(), State);
+serve_static(Req, Method, _Path, State) ->
+    reply(Req, Method, {405, "text/plain; charset=utf-8", <<"Method not allowed\n">>}, State).
+
+static_response(Req, Method, File, State) ->
+    case file:read_file_info(File) of
+        {ok, #file_info{type = directory}} ->
+            Index = filename:join(File, "index.html"),
+            case filelib:is_regular(Index) of
+                true -> static_response(Req, Method, Index, State);
+                false -> reply(Req, Method, not_found(), State)
+            end;
+        {ok, #file_info{type = regular, size = Size}} ->
+            ContentType = static_content_type(File),
+            Headers = #{<<"content-type">> => ContentType,
+                        <<"content-length">> => integer_to_binary(Size)},
+            Body = case Method of
+                "HEAD" -> <<>>;
+                _ -> {sendfile, 0, Size, File}
+            end,
+            {ok, cowboy_req:reply(200, Headers, Body, Req), State};
+        {ok, _} -> reply(Req, Method, not_found(), State);
+        {error, Reason} ->
+            Code = case Reason of eacces -> 403; _ -> 404 end,
+            reply(Req, Method,
+                  {Code, "text/plain; charset=utf-8", <<"Not found\n">>}, State)
+    end.
+
+static_content_type(Path) ->
+    {Type, SubType, Params} = static_mimetype(unicode:characters_to_binary(Path)),
+    iolist_to_binary([Type, "/", SubType,
+                      [[<<"; ">>, Key, "=", Value] || {Key, Value} <- Params]]).
+
+static_mimetype(Path) ->
+    case filename:extension(Path) of
+        <<".html">> -> {<<"text">>, <<"html">>, [{<<"charset">>, <<"utf-8">>}]};
+        <<".mjs">> -> {<<"text">>, <<"javascript">>, [{<<"charset">>, <<"utf-8">>}]};
+        <<".js">> -> {<<"text">>, <<"javascript">>, [{<<"charset">>, <<"utf-8">>}]};
+        <<".css">> -> {<<"text">>, <<"css">>, []};
+        <<".json">> -> {<<"application">>, <<"json">>, []};
+        <<".svg">> -> {<<"image">>, <<"svg+xml">>, []};
+        <<".png">> -> {<<"image">>, <<"png">>, []};
+        <<".wasm">> -> {<<"application">>, <<"wasm">>, []};
+        <<".txt">> -> {<<"text">>, <<"plain">>, [{<<"charset">>, <<"utf-8">>}]};
+        _ -> cow_mimetypes:all(Path)
+    end.
 
 decode(Encoded) ->
     try uri_string:percent_decode(Encoded) of
