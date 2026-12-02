@@ -48,6 +48,7 @@ try {
     const resources = new Map([
       ['/', '<!doctype html><title>Sudoku test</title>'],
       ['/runtime.mjs', source('runtime/beam2js.mjs')],
+      ['/distribution.mjs', source('runtime/distribution.mjs')],
       ...runtimeHelperResources('/'),
       ['/checks.mjs', source('test/sudoku-cases.mjs')],
       ['/sudoku.mjs', readFileSync(join(dir, 'sudoku.mjs'), 'utf8')],

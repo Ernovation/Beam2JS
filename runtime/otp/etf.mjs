@@ -1,6 +1,7 @@
 // The external term format: term_to_binary/1,2 and binary_to_term/1,2.
 import {
   CONS, FLOAT, TUPLE, BITSTRING, PID, REFERENCE, MAP, FUN, NIL,
+  pidNodeId, pidSerial,
   is, utf8, decodeUtf8, compareExact,
 } from './term.mjs';
 
@@ -38,6 +39,18 @@ class Writer {
   u32(value) {
     this.u16((value >>> 16) & 0xffff);
     this.u16(value & 0xffff);
+  }
+
+  u64(value) {
+    const word = BigInt.asUintN(64, BigInt(value));
+    this.u32(Number((word >> 32n) & 0xffffffffn));
+    this.u32(Number(word & 0xffffffffn));
+  }
+
+  u128(value) {
+    const word = BigInt.asUintN(128, BigInt(value));
+    this.u64(word >> 64n);
+    this.u64(word);
   }
 
   raw(bytes) {
@@ -101,7 +114,7 @@ function localFunIndex(data) {
 }
 
 // Returns the encoded bytes, or null when the term cannot be encoded.
-export function encodeTerm(rt, root) {
+export function encodeTerm(rt, root, {distributed = false} = {}) {
   const writer = new Writer();
   writer.u8(131);
   const stack = [root];
@@ -186,21 +199,36 @@ export function encodeTerm(rt, root) {
         break;
       }
       case PID:
-        writer.u8(88);
-        writeAtom(writer, NODE);
-        writer.u32(Number(BigInt.asUintN(32, BigInt(data))));
-        writer.u32(0);
-        writer.u32(0);
+        if (distributed) {
+          // Transport-only tags retain the opaque owner ID without an ETF node atom.
+          writer.u8(200);
+          writer.u128(pidNodeId(data));
+          writer.u64(pidSerial(data));
+        } else {
+          if (pidNodeId(data) !== rt.nodeId) return null;
+          writer.u8(88);
+          writeAtom(writer, NODE);
+          writer.u32(Number(BigInt.asUintN(32, pidSerial(data))));
+          writer.u32(0);
+          writer.u32(0);
+        }
         break;
       case REFERENCE: {
-        writer.u8(90);
-        writer.u16(3);
-        writeAtom(writer, NODE);
-        writer.u32(0);
-        const value = BigInt(data);
-        writer.u32(Number(value & 0x3ffffn));
-        writer.u32(Number((value >> 18n) & 0xffffffffn));
-        writer.u32(Number((value >> 50n) & 0xffffffffn));
+        if (distributed) {
+          writer.u8(201);
+          writer.u128(pidNodeId(data));
+          writer.u64(pidSerial(data));
+        } else {
+          if (pidNodeId(data) !== rt.nodeId) return null;
+          writer.u8(90);
+          writer.u16(3);
+          writeAtom(writer, NODE);
+          writer.u32(0);
+          const value = pidSerial(data);
+          writer.u32(Number(value & 0x3ffffn));
+          writer.u32(Number((value >> 18n) & 0xffffffffn));
+          writer.u32(Number((value >> 50n) & 0xffffffffn));
+        }
         break;
       }
       case FUN:
@@ -242,11 +270,13 @@ export function encodeTerm(rt, root) {
   return writer.result();
 }
 
+export const encodeDistributedTerm = (rt, term) => encodeTerm(rt, term, {distributed: true});
+
 class DecodeError extends Error {}
 
 // Decodes {term, used} from bytes; `existingAtom(name)` decides whether a
 // new atom may be created (the `safe` option). Throws DecodeError on bad input.
-export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true} = {}) {
+export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, distributed = false} = {}) {
   let offset = 0;
   const need = count => {
     if (offset + count > bytes.length) throw new DecodeError('truncated');
@@ -257,6 +287,8 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true} 
   };
   const u16 = () => (u8() << 8) | u8();
   const u32 = () => ((u16() << 16) >>> 0) + u16();
+  const u64 = () => (BigInt(u32()) << 32n) | BigInt(u32());
+  const u128 = () => (u64() << 64n) | u64();
   const take = count => {
     need(count);
     const out = bytes.subarray(offset, offset + count);
@@ -273,7 +305,7 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true} 
     }
     if ([...name].length > 255) throw new DecodeError('atom too long');
     if (safe && !existingAtom(name)) throw new DecodeError('unsafe atom');
-    return rt.atom(name);
+    return distributed ? rt.internDistributedAtom(name) : rt.atom(name);
   };
   if (u8() !== 131) throw new DecodeError('bad version');
 
@@ -363,6 +395,12 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true} 
         if (tag === 88) u32(); else u8();
         return rt.lookupPid(BigInt(id));
       }
+      case 200:
+        if (!distributed) throw new DecodeError('distributed pid outside distribution frame');
+        return rt.lookupPidNode(u128(), u64());
+      case 201:
+        if (!distributed) throw new DecodeError('distributed reference outside distribution frame');
+        return rt.lookupRefNode(u128(), u64());
       case 90:
       case 114: {
         const count = u16();
@@ -410,5 +448,8 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true} 
   const term = decode();
   return {term, used: offset};
 }
+
+export const decodeDistributedTerm = (rt, bytes, options = {}) =>
+  decodeTerm(rt, bytes, {...options, distributed: true});
 
 export {DecodeError};

@@ -2948,7 +2948,7 @@ export function register(runtime) {
             x[1] = rt.tuple([rt.atom("log"), rt.atom("warning"), literal(rt, 11), rt.read(x, 1), rt.read(x, 0)]);
             rt.initYregs(y, [0, 1, 3]);
             x[0] = rt.atom("logger");
-            budget.line = 187; x[0] = rt.sendPidMessage(rt.read(x, 0), rt.read(x, 1));
+            budget.line = 187; x[0] = rt.sendPidMessage(rt.read(x, 0), rt.read(x, 1), false, pid);
             rt.popExceptionHandler(pid);
             pc = 45; break;
           }

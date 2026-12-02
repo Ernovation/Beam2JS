@@ -7,6 +7,8 @@
 examples() ->
     [{sudoku, ["examples/sudoku/sudoku.erl"], [sudoku]},
      {browser, ["examples/browser/browser_demo.erl", "examples/browser/dom.erl"], []},
+     {distribution, ["examples/distribution/distribution_demo.erl",
+                     "examples/distribution/dom.erl"], []},
      {server, ["examples/server/server_demo.erl"], []}].
 
 init(State) ->
@@ -16,7 +18,8 @@ init(State) ->
         {example, "rebar3 examples"},
         {opts, []},
         {short_desc, "Build the example programs."},
-        {desc, "Compiles examples/*/*.erl into _build/sudoku, _build/browser and _build/server, "
+        {desc, "Compiles examples/*/*.erl into _build/sudoku, _build/browser, "
+               "_build/distribution and _build/server, "
                "and compiles the Sudoku solver to JavaScript."}]),
     {ok, rebar_state:add_provider(State, Provider)}.
 

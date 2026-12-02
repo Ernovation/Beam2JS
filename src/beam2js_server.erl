@@ -114,16 +114,25 @@ init(#{port := Port, ip := Ip} = Options) ->
     case application:ensure_all_started(cowboy) of
         {ok, _} ->
             Cache = ets:new(?MODULE, [set, public, {read_concurrency, true}]),
-            State = Options#{cache => Cache},
-            Dispatch = cowboy_router:compile(
-                [{'_',[{"/[...]", ?MODULE, State}]}]),
-            Ref = make_ref(),
-            Transport = [{port, Port}, {ip, Ip}],
-            Protocol = #{env => #{dispatch => Dispatch}},
-            case cowboy:start_clear(Ref, Transport, Protocol) of
-                {ok, Listener} ->
-                    monitor(process, Listener),
-                    {ok, State#{listener => Listener, listener_ref => Ref}};
+            case beam2js_dist_broker:start_link() of
+                {ok, Broker} ->
+                    BrokerRef = monitor(process, Broker),
+                    State = Options#{cache => Cache, broker => Broker},
+                    Dispatch = cowboy_router:compile(
+                        [{'_',[{"/dist", beam2js_dist_ws, State},
+                               {"/[...]", ?MODULE, State}]}]),
+                    Ref = make_ref(),
+                    Transport = [{port, Port}, {ip, Ip}],
+                    Protocol = #{env => #{dispatch => Dispatch}},
+                    case cowboy:start_clear(Ref, Transport, Protocol) of
+                        {ok, Listener} ->
+                            monitor(process, Listener),
+                            {ok, State#{listener => Listener, listener_ref => Ref,
+                                        broker_ref => BrokerRef}};
+                        {error, Reason} ->
+                            gen_server:stop(Broker),
+                            {stop, Reason}
+                    end;
                 {error, Reason} -> {stop, Reason}
             end;
         {error, Reason} -> {stop, Reason}
@@ -136,9 +145,17 @@ handle_cast(_Message, State) -> {noreply, State}.
 
 handle_info({'DOWN', _, process, Listener, Reason}, #{listener := Listener} = State) ->
     {stop, Reason, maps:remove(listener, State)};
+handle_info({'DOWN', Ref, process, Broker, Reason},
+            #{broker := Broker, broker_ref := Ref} = State) ->
+    {stop, Reason, State};
 handle_info(_Message, State) -> {noreply, State}.
 
-terminate(_Reason, #{listener_ref := Ref}) -> cowboy:stop_listener(Ref);
+terminate(_Reason, #{listener_ref := Ref, broker := Broker}) ->
+    cowboy:stop_listener(Ref),
+    case is_process_alive(Broker) of
+        true -> gen_server:stop(Broker);
+        false -> ok
+    end;
 terminate(_Reason, _State) -> ok.
 
 %% Cowboy handler callback

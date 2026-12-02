@@ -10,6 +10,8 @@ export const REFERENCE = 7;
 export const MAP = 8;
 export const FUN = 9;
 export const NIL = 10;
+export const PID_ID_BITS = 64n;
+export const PID_ID_MASK = (1n << PID_ID_BITS) - 1n;
 
 export const is = (term, tag) => Array.isArray(term) && term[0] === tag;
 export const isAtom = term => typeof term === 'symbol';
@@ -26,6 +28,10 @@ export const isMap = term => is(term, MAP);
 export const isFun = term => is(term, FUN);
 export const isPid = term => is(term, PID);
 export const isReference = term => is(term, REFERENCE);
+export const pidNodeId = value => BigInt(value) >> PID_ID_BITS;
+export const pidSerial = value => BigInt(value) & PID_ID_MASK;
+export const makePidId = (nodeId, serial) =>
+  (BigInt(nodeId) << PID_ID_BITS) | (BigInt(serial) & PID_ID_MASK);
 export const atomName = atom => Symbol.keyFor(atom);
 export const numberValue = term => typeof term === 'bigint' ? Number(term) : term[1];
 
@@ -463,9 +469,9 @@ export function phash2(root) {
           }
         }
       } else if (tag === PID) {
-        hash1(Number(data), HC(5));
+        hash1(Number(pidSerial(data)), HC(5));
       } else {
-        hash1(Number(tag === REFERENCE ? data : data?.id ?? 0), HC(7));
+        hash1(Number(pidSerial(data)), HC(7));
       }
     }
     if (!common) continue;
@@ -584,10 +590,10 @@ export function phash(root) {
           for (let i = data.environment.length - 1; i >= 0; i--) stack.push(data.environment[i]);
         }
       } else if (tag === PID) {
-        step(Number(data), F5);
+        step(Number(pidSerial(data)), F5);
         hash = mul(hash, F6);
       } else {
-        step(Number(tag === REFERENCE ? data : data?.id ?? 0), F9);
+        step(Number(pidSerial(data)), F9);
         hash = mul(hash, F10);
       }
     }

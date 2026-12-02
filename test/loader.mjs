@@ -52,8 +52,10 @@ try {
     const page = await browser.newPage();
     const resources = new Map([
       ['/runtime.mjs', source('runtime/beam2js.mjs')],
+      ['/distribution.mjs', source('runtime/distribution.mjs')],
       ['/checks.mjs', source('test/loader-cases.mjs')],
       ['/runtime/beam2js.mjs', source('runtime/beam2js.mjs')],
+      ['/runtime/distribution.mjs', source('runtime/distribution.mjs')],
       ...runtimeHelperResources('/'),
       ...runtimeHelperResources('/runtime/'),
       ['/examples/browser/main.mjs', source('examples/browser/main.mjs')],

@@ -4,6 +4,7 @@
 import {
   CONS, FLOAT, TUPLE, BITSTRING, PID, REFERENCE, FUN, NIL, HOST_HANDLE,
   is, isAtom, listToArray, arrayToList, bool, charlist, charlistText, bytesToList,
+  pidNodeId, pidSerial,
   binary, utf8, decodeUtf8, latin1Text, iolistBytes, bitlistBits, termKey,
   phash2, phash, crc32, adler32, md5, md5Init, md5Update, md5Final,
   floatToText, parseIntegerPrefix, MAX_INTEGER, MAX_INTEGER_BITS,
@@ -79,13 +80,15 @@ function floatText(rt, value, options) {
   return text;
 }
 
-function pidText(term) {
-  return `<0.${term[1]}.0>`;
+function pidText(rt, term) {
+  const owner = pidNodeId(term[1]);
+  return `<${owner === rt.nodeId ? 0n : owner}.${pidSerial(term[1])}.0>`;
 }
 
-function refText(term) {
-  const value = BigInt(term[1]);
-  return `#Ref<0.${(value >> 50n) & 0xffffffffn}.${(value >> 18n) & 0xffffffffn}.${value & 0x3ffffn}>`;
+function refText(rt, term) {
+  const owner = pidNodeId(term[1]);
+  const value = pidSerial(term[1]);
+  return `#Ref<${owner === rt.nodeId ? 0n : owner}.${(value >> 50n) & 0xffffffffn}.${(value >> 18n) & 0xffffffffn}.${value & 0x3ffffn}>`;
 }
 
 function funText(rt, term) {
@@ -390,11 +393,11 @@ export function erlangBifs() {
 
   def('pid_to_list', 1, (rt, [pid]) => {
     if (!is(pid, PID)) badarg(rt);
-    return charlist(rt, pidText(pid));
+    return charlist(rt, pidText(rt, pid));
   });
   def('ref_to_list', 1, (rt, [ref]) => {
     if (!is(ref, REFERENCE)) badarg(rt);
-    return charlist(rt, refText(ref));
+    return charlist(rt, refText(rt, ref));
   });
   def('port_to_list', 1, (rt, [port]) => {
     if (!is(port, HOST_HANDLE)) badarg(rt);
@@ -406,13 +409,16 @@ export function erlangBifs() {
   });
   def('list_to_pid', 1, (rt, [list]) => {
     const match = charlistText(list)?.match(/^<(\d+)\.(\d+)\.(\d+)>$/);
-    if (!match || match[1] !== '0') badarg(rt);
-    return rt.lookupPid(BigInt(match[2]));
+    if (!match) badarg(rt);
+    const nodeId = BigInt(match[1]);
+    return rt.lookupPidNode(nodeId === 0n ? rt.nodeId : nodeId, BigInt(match[2]));
   });
   def('list_to_ref', 1, (rt, [list]) => {
     const match = charlistText(list)?.match(/^#Ref<(\d+)\.(\d+)\.(\d+)\.(\d+)>$/);
     if (!match) badarg(rt);
-    return rt.lookupRef((BigInt(match[2]) << 50n) | (BigInt(match[3]) << 18n) | BigInt(match[4]));
+    const nodeId = BigInt(match[1]);
+    const serial = (BigInt(match[2]) << 50n) | (BigInt(match[3]) << 18n) | BigInt(match[4]);
+    return rt.lookupRefNode(nodeId === 0n ? rt.nodeId : nodeId, serial);
   });
   def('list_to_port', 1, rt => badarg(rt));
 

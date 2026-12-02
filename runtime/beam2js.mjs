@@ -6,7 +6,10 @@ import {kernelBifs, nativeModules} from './otp/kernel.mjs';
 import {reBifs} from './otp/re.mjs';
 import {fileBifs} from './otp/file.mjs';
 import {ttyBifs} from './otp/tty.mjs';
-import {compareExact, MAX_INTEGER_BITS} from './otp/term.mjs';
+import {DistributionConnection} from './distribution.mjs';
+import {
+  compareExact, MAX_INTEGER_BITS, makePidId, pidNodeId, pidSerial,
+} from './otp/term.mjs';
 
 const CONS = 1;
 const FLOAT = 2;
@@ -38,6 +41,18 @@ let nextFunId = 0n;
 let nextHostHandleId = 0n;
 let nextPidId = 0n;
 let nextReferenceId = 0n;
+let nextRuntimeId = 1n;
+const MAX_DISTRIBUTED_ATOMS = 1048576;
+function createRuntimeId() {
+  const crypto = globalThis.crypto;
+  if (crypto?.getRandomValues) {
+    const words = crypto.getRandomValues(new Uint32Array(4));
+    const id = (BigInt(words[0]) << 96n) | (BigInt(words[1]) << 64n) |
+      (BigInt(words[2]) << 32n) | BigInt(words[3]);
+    if (id !== 0n) return id;
+  }
+  return nextRuntimeId++;
+}
 const nil = Object.freeze([NIL, null]);
 const externalFuns = new Map();
 const processInfoItems = new Set([
@@ -386,7 +401,9 @@ for (const [name, arity] of [
 for (const name of ['send', '!']) {
   callableBifs.set(JSON.stringify([name, 2]), {
     exported: true,
-    run: (rt, args) => ({type: 'return', value: rt.sendPidMessage(...args)}),
+    run: (rt, args, state, budget, pid) => ({
+      type: 'return', value: rt.sendPidMessage(args[0], args[1], false, pid),
+    }),
   });
 }
 for (const name of ['send_after', 'start_timer']) {
@@ -1063,10 +1080,18 @@ export class Runtime {
   #localPids = new WeakSet();
   #livePids = new WeakSet();
   #pidsById = new Map();
+  #refsById = new Map();
   #aliases = new Map();
   #halted = false;
   #onHalt;
   #registered = new Map();
+  #knownAtoms = new Set();
+  #nodeId;
+  // The broker may replace the local placeholder only before terms use it.
+  #identityAllocated = false;
+  #distribution;
+  #distributionUsed = false;
+  #onDistributionError;
   #stdout;
   #ready = [];
   #waiting = new Set(); // Keep blocked processes alive even without an external PID reference.
@@ -1093,6 +1118,7 @@ export class Runtime {
   constructor({schedulers = 1, reductionLimit = 1000,
     moduleBaseURL = globalThis.document?.baseURI ?? new URL('../', import.meta.url),
     onProcessError = (pid, error) => console.error('Erlang-spawned process failed:', error),
+    onDistributionError = error => console.error('Beam2JS distribution failed:', error),
     onHalt = status => {
       if (globalThis.process?.exit) globalThis.process.exit(typeof status === 'number' ? status : 1);
     },
@@ -1110,6 +1136,9 @@ export class Runtime {
     if (!clock || typeof clock.now !== 'function' || typeof clock.setTimeout !== 'function' ||
         typeof clock.clearTimeout !== 'function') throw new TypeError('clock requires now, setTimeout and clearTimeout');
     this.#reductionLimit = reductionLimit;
+    this.#nodeId = createRuntimeId();
+    if (typeof onDistributionError !== 'function') throw new TypeError('onDistributionError must be a function');
+    this.#onDistributionError = onDistributionError;
     this.#onProcessError = onProcessError;
     if (typeof onHalt !== 'function') throw new TypeError('onHalt must be a function');
     this.#onHalt = onHalt;
@@ -1156,6 +1185,51 @@ export class Runtime {
     return this.#moduleBaseURL.href;
   }
 
+  get nodeId() {
+    return this.#nodeId;
+  }
+
+  assignDistributionNodeId(node) {
+    if (this.#identityAllocated || typeof node !== 'string' || !/^[0-9a-f]{32}$/.test(node)) {
+      throw new Error('invalid or late distribution node assignment');
+    }
+    this.#nodeId = BigInt(`0x${node}`);
+  }
+
+  get distributionConnected() {
+    return this.#distribution?.ready ?? false;
+  }
+
+  async connectDistribution(url) {
+    if (this.#distributionUsed) throw new Error('a runtime can connect to distribution only once');
+    if (this.#identityAllocated) {
+      throw new Error('connect distribution before creating processes or references');
+    }
+    const connection = new DistributionConnection(this, url, this.#onDistributionError);
+    this.#distribution = connection;
+    this.#distributionUsed = true;
+    try {
+      await connection.connect();
+    } catch (error) {
+      if (this.#distribution === connection) {
+        this.#distribution = undefined;
+        this.#distributionUsed = false;
+      }
+      throw error;
+    }
+    this.#registerDistributedProcesses();
+  }
+
+  disconnectDistribution() {
+    this.#distribution?.close();
+  }
+
+  waitForDistributionRegistration(pid) {
+    if (!isTerm(pid) || !this.#localPids.has(pid)) this.raiseError(this.atom('badarg'));
+    if (!this.#distribution) return Promise.reject(new Error('distribution is not connected'));
+    return this.#distribution.waitForRegistration(pid);
+  }
+
   hostHandle(value) {
     if ((typeof value !== 'object' || value === null) && typeof value !== 'function') {
       throw new TypeError('host handle requires a JavaScript object or function');
@@ -1176,7 +1250,17 @@ export class Runtime {
 
   atom(name) {
     if (typeof name !== 'string') throw new TypeError('atom name must be a string');
+    this.#knownAtoms.add(name);
     return Symbol.for(name);
+  }
+
+  internDistributedAtom(name) {
+    if ((!this.#knownAtoms.has(name) && this.#knownAtoms.size >= MAX_DISTRIBUTED_ATOMS) ||
+        (!existingAtoms.has(name) && existingAtoms.size >= MAX_DISTRIBUTED_ATOMS)) {
+      throw new RangeError('distributed atom table limit exceeded');
+    }
+    existingAtoms.add(name);
+    return this.atom(name);
   }
 
   makeFun(module, name, arity, environment = []) {
@@ -1255,10 +1339,16 @@ export class Runtime {
   // The pid term with the given serial number (as decoded from text or the
   // external term format). Unknown serials yield pids of no process.
   lookupPid(id) {
-    const pid = this.#pidsById.get(id)?.deref();
+    return this.lookupPidNode(this.#nodeId, id);
+  }
+
+  lookupPidNode(nodeId, id) {
+    if (BigInt(nodeId) === this.#nodeId) this.#identityAllocated = true;
+    const identity = makePidId(nodeId, id);
+    const pid = this.#pidsById.get(identity)?.deref();
     if (pid) return pid;
-    const fresh = Object.freeze([PID, id]);
-    this.#pidsById.set(id, new WeakRef(fresh));
+    const fresh = Object.freeze([PID, identity]);
+    this.#pidsById.set(identity, new WeakRef(fresh));
     return fresh;
   }
 
@@ -1267,11 +1357,22 @@ export class Runtime {
   }
 
   lookupRef(id) {
-    return Object.freeze([REFERENCE, id]);
+    return this.lookupRefNode(this.#nodeId, id);
+  }
+
+  lookupRefNode(nodeId, id) {
+    if (BigInt(nodeId) === this.#nodeId) this.#identityAllocated = true;
+    const identity = makePidId(nodeId, id);
+    const reference = this.#refsById.get(identity)?.deref();
+    if (reference) return reference;
+    const fresh = Object.freeze([REFERENCE, identity]);
+    this.#refsById.set(identity, new WeakRef(fresh));
+    return fresh;
   }
 
   makeRef() {
-    return Object.freeze([REFERENCE, nextReferenceId++]);
+    this.#identityAllocated = true;
+    return this.lookupRefNode(this.#nodeId, nextReferenceId++);
   }
 
   // Map entries are kept sorted by key in exact term order, like BEAM's flatmaps:
@@ -2653,8 +2754,122 @@ export class Runtime {
     const handle = Object.freeze({pid: process.pid, result});
     this.#processes.set(handle, process);
     this.#pidHandles.set(process.pid, handle);
+    if (this.#distribution?.ready) {
+      process.distributionRegistered = this.#distribution.registerProcess(process.pid);
+    }
     this.#enqueue(process);
     return handle;
+  }
+
+  #registerDistributedProcesses() {
+    for (const ref of this.#pidsById.values()) {
+      const pid = ref.deref();
+      if (!pid || !this.#localPids.has(pid) || !this.#livePids.has(pid)) continue;
+      const process = this.#pidProcesses.get(pid);
+      if (process?.scheduled) process.distributionRegistered = this.#distribution.registerProcess(pid);
+    }
+  }
+
+  receiveDistributedMessage(toAddress, fromPid, message) {
+    const toPid = this.#pidFromAddress(toAddress);
+    if (pidNodeId(toPid[1]) !== this.#nodeId) throw new Error('distributed message addressed to another runtime');
+    const process = this.#pidProcesses.get(toPid);
+    if (process && this.#livePids.has(toPid)) this.#deliverMessage(process, message);
+  }
+
+  receiveDistributedRegistered(pid) {
+    if (pidNodeId(pid[1]) !== this.#nodeId) throw new Error('registration acknowledgement for another runtime');
+    const process = this.#pidProcesses.get(pid);
+    if (process && this.#livePids.has(pid)) process.distributionRegistered = true;
+  }
+
+  receiveDistributedLink(toAddress, fromPid, linked) {
+    const toPid = this.#pidFromAddress(toAddress);
+    if (pidNodeId(toPid[1]) !== this.#nodeId) throw new Error('distributed link addressed to another runtime');
+    const process = this.#pidProcesses.get(toPid);
+    if (!process || !this.#livePids.has(toPid)) return;
+    if (linked) process.links.add(fromPid);
+    else process.links.delete(fromPid);
+  }
+
+  receiveDistributedMonitor(toAddress, fromPid, reference, active) {
+    const toPid = this.#pidFromAddress(toAddress);
+    if (pidNodeId(toPid[1]) !== this.#nodeId) throw new Error('distributed monitor addressed to another runtime');
+    const process = this.#pidProcesses.get(toPid);
+    if (!process || !this.#livePids.has(toPid)) return;
+    if (active) process.monitoredBy.set(reference, fromPid);
+    else process.monitoredBy.delete(reference);
+  }
+
+  receiveDistributedExit(toAddress, fromPid, reason) {
+    const toPid = this.#pidFromAddress(toAddress);
+    if (pidNodeId(toPid[1]) !== this.#nodeId) throw new Error('distributed exit addressed to another runtime');
+    const process = this.#pidProcesses.get(toPid);
+    if (!process || !this.#livePids.has(toPid)) return;
+    process.links.delete(fromPid);
+    this.#deliverExit(process, fromPid, reason);
+  }
+
+  receiveDistributedSignal(toAddress, fromPid, reason) {
+    const toPid = this.#pidFromAddress(toAddress);
+    if (pidNodeId(toPid[1]) !== this.#nodeId) throw new Error('distributed signal addressed to another runtime');
+    const process = this.#pidProcesses.get(toPid);
+    if (!process || !this.#livePids.has(toPid)) return;
+    if (reason === this.atom('kill')) this.#terminateProcess(process, this.atom('killed'));
+    else this.#deliverExit(process, fromPid, reason);
+  }
+
+  receiveDistributedDown(toAddress, reference, targetPid, reason) {
+    const toPid = this.#pidFromAddress(toAddress);
+    if (pidNodeId(toPid[1]) !== this.#nodeId) throw new Error('distributed monitor addressed to another runtime');
+    const process = this.#pidProcesses.get(toPid);
+    if (!process || !this.#livePids.has(toPid) || !process.monitors.has(reference)) return;
+    if (process.monitors.get(reference) !== targetPid) return;
+    process.monitors.delete(reference);
+    const tag = process.monitorTags?.get(reference) ?? this.atom('DOWN');
+    process.monitorTags?.delete(reference);
+    if (process.aliases?.get(reference[1]) !== 'explicit_unalias') this.#removeAlias(reference);
+    const priority = process.priorityAliases?.delete(reference[1]) ?? false;
+    this.#deliverMessage(process,
+      this.tuple([tag, reference, this.atom('process'), targetPid, reason]), priority);
+  }
+
+  distributionClosed() {
+    this.#distribution = undefined;
+    const reason = this.atom('noconnection');
+    for (const ref of this.#pidsById.values()) {
+      const pid = ref.deref();
+      if (!pid || !this.#localPids.has(pid) || !this.#livePids.has(pid)) continue;
+      const process = this.#pidProcesses.get(pid);
+      if (!process) continue;
+      for (const [reference, targetPid] of [...process.monitors]) {
+        if (pidNodeId(targetPid[1]) === this.#nodeId) continue;
+        process.monitors.delete(reference);
+        const tag = process.monitorTags?.get(reference) ?? this.atom('DOWN');
+        process.monitorTags?.delete(reference);
+        if (process.aliases?.get(reference[1]) !== 'explicit_unalias') this.#removeAlias(reference);
+        const priority = process.priorityAliases?.delete(reference[1]) ?? false;
+        this.#deliverMessage(process,
+          this.tuple([tag, reference, this.atom('process'), targetPid, reason]), priority);
+      }
+      for (const targetPid of [...process.links]) {
+        if (pidNodeId(targetPid[1]) !== this.#nodeId) {
+          process.links.delete(targetPid);
+          this.#deliverExit(process, targetPid, reason);
+        }
+      }
+    }
+  }
+
+  #pidFromAddress(address) {
+    if (!address || typeof address.node !== 'string' || !/^[0-9a-f]{32}$/.test(address.node) ||
+        typeof address.id !== 'string' || !/^(0|[1-9]\d*)$/.test(address.id)) {
+      throw new TypeError('invalid distributed PID address');
+    }
+    const nodeId = BigInt(`0x${address.node}`);
+    const serial = BigInt(address.id);
+    if (serial > (1n << 64n) - 1n) throw new RangeError('distributed PID exceeds identifier limit');
+    return this.lookupPidNode(nodeId, serial);
   }
 
   onProcessExit(pid, cleanup) {
@@ -2792,7 +3007,7 @@ export class Runtime {
     return previous;
   }
 
-  sendPidMessage(destination, message, priority = false) {
+  sendPidMessage(destination, message, priority = false, fromPid) {
     if (!isTerm(destination) || !isTerm(message)) throw new TypeError('expected supported Erlang terms');
     if (this.#localPids.has(destination)) {
       const process = this.#pidProcesses.get(destination);
@@ -2817,7 +3032,12 @@ export class Runtime {
       return message;
     }
     if (pids.has(destination)) {
-      if (this.#pidsById.get(destination[1])?.deref() === destination) return message;
+      if (pidNodeId(destination[1]) === this.#nodeId) {
+        if (this.#pidsById.get(destination[1])?.deref() === destination) return message;
+      } else if (this.#distribution?.ready) {
+        this.#distribution.sendMessage(fromPid, destination, message);
+        return message;
+      }
       throw new Error('sending to a non-local PID is unsupported');
     }
     const address = tuples.get(destination);
@@ -3078,7 +3298,8 @@ export class Runtime {
     if (!Array.isArray(args) || args.some(value => !isTerm(value))) {
       throw new TypeError('arguments must be supported Erlang terms');
     }
-    const pid = Object.freeze([PID, nextPidId++]);
+    this.#identityAllocated = true;
+    const pid = Object.freeze([PID, makePidId(this.#nodeId, nextPidId++)]);
     this.#localPids.add(pid);
     this.#pidsById.set(pid[1], new WeakRef(pid));
     this.#livePids.add(pid);
@@ -3322,7 +3543,11 @@ export class Runtime {
       cleanupError = error;
     }
     for (const [reference, targetPid] of process.monitors) {
-      this.#pidProcesses.get(targetPid)?.monitoredBy.delete(reference);
+      if (pidNodeId(targetPid[1]) === this.#nodeId) {
+        this.#pidProcesses.get(targetPid)?.monitoredBy.delete(reference);
+      } else {
+        this.#distribution?.demonitor(process.pid, reference);
+      }
     }
     process.monitors.clear();
     for (const [reference, monitorPid] of process.monitoredBy) {
@@ -3338,6 +3563,10 @@ export class Runtime {
     }
     process.monitoredBy.clear();
     process.monitorNames = undefined;
+    if (process.distributionRegistered && this.#distribution?.ready) {
+      this.#distribution.processDown(process.pid, reason);
+      process.distributionRegistered = false;
+    }
     const links = [...process.links];
     process.links.clear();
     for (const pid of links) {
@@ -3425,7 +3654,16 @@ export class Runtime {
   }
 
   #linkProcess(process, pid) {
-    if (!this.#localPids.has(pid)) this.raiseError(this.atom('badarg'));
+    if (!this.#localPids.has(pid)) {
+      if (!pids.has(pid) || pidNodeId(pid[1]) === this.#nodeId) this.raiseError(this.atom('badarg'));
+      if (!this.#distribution?.ready || !process.scheduled || !process.distributionRegistered) {
+        this.#deliverExit(process, pid, this.atom('noconnection'));
+        return this.atom('true');
+      }
+      process.links.add(pid);
+      if (!this.#distribution.link(process.pid, pid)) this.#deliverExit(process, pid, this.atom('noconnection'));
+      return this.atom('true');
+    }
     if (pid === process.pid) return this.atom('true');
     const target = this.#livePids.has(pid) ? this.#pidProcesses.get(pid) : undefined;
     if (!target) {
@@ -3439,7 +3677,12 @@ export class Runtime {
   }
 
   #unlinkProcess(process, pid) {
-    if (!this.#localPids.has(pid)) this.raiseError(this.atom('badarg'));
+    if (!this.#localPids.has(pid)) {
+      if (!pids.has(pid)) this.raiseError(this.atom('badarg'));
+      if (pidNodeId(pid[1]) !== this.#nodeId) this.#distribution?.unlink(process.pid, pid);
+      process.links.delete(pid);
+      return this.atom('true');
+    }
     process.links.delete(pid);
     const target = this.#pidProcesses.get(pid);
     target?.links.delete(process.pid);
@@ -3568,7 +3811,7 @@ export class Runtime {
             this.raiseError(this.atom('badarg'));
           }
         }
-        this.sendPidMessage(args[0], args[1], priority);
+        this.sendPidMessage(args[0], args[1], priority, process.pid);
         return value(this.atom('ok'));
       }
       case 'hibernate/3': {
@@ -3673,6 +3916,27 @@ export class Runtime {
       object = this.tuple([target, this.atom('nonode@nohost')]);
     } else if (this.#localPids.has(target)) {
       targetProcess = this.#pidProcesses.get(target);
+    } else if (pids.has(target) && pidNodeId(target[1]) !== this.#nodeId) {
+      const reference = this.makeRef();
+      if (aliasMode) this.#addAlias(process, reference, aliasMode);
+      if (priority) (process.priorityAliases ??= new Set()).add(reference[1]);
+      if (!this.#distribution?.ready || !process.scheduled || !process.distributionRegistered) {
+        if (aliasMode === 'demonitor' || aliasMode === 'reply_demonitor') this.#removeAlias(reference);
+        this.#deliverMessage(process, this.tuple([
+          tag ?? this.atom('DOWN'), reference, this.atom('process'), target, this.atom('noconnection'),
+        ]), priority);
+        return reference;
+      }
+      if (tag !== undefined) (process.monitorTags ??= new Map()).set(reference, tag);
+      process.monitors.set(reference, target);
+      if (!this.#distribution.monitor(process.pid, target, reference)) {
+        process.monitors.delete(reference);
+        process.monitorTags?.delete(reference);
+        this.#deliverMessage(process, this.tuple([
+          tag ?? this.atom('DOWN'), reference, this.atom('process'), target, this.atom('noconnection'),
+        ]), priority);
+      }
+      return reference;
     } else {
       this.raiseError(this.atom('badarg'));
     }
@@ -3712,9 +3976,13 @@ export class Runtime {
     }
     if (targetPid !== undefined) {
       process.monitors.delete(reference);
-      const target = this.#pidProcesses.get(targetPid);
-      target?.monitoredBy.delete(reference);
-      target?.monitorNames?.delete(reference);
+      if (pidNodeId(targetPid[1]) === this.#nodeId) {
+        const target = this.#pidProcesses.get(targetPid);
+        target?.monitoredBy.delete(reference);
+        target?.monitorNames?.delete(reference);
+      } else {
+        this.#distribution?.demonitor(process.pid, reference);
+      }
     }
     // An active monitor cannot have queued its DOWN message yet.
     if (flush && targetPid === undefined) {
@@ -3731,7 +3999,13 @@ export class Runtime {
   }
 
   #exitSignal(process, pid, reason) {
-    if (!this.#localPids.has(pid)) this.raiseError(this.atom('badarg'));
+    if (!this.#localPids.has(pid)) {
+      if (!pids.has(pid)) this.raiseError(this.atom('badarg'));
+      if (pidNodeId(pid[1]) !== this.#nodeId && this.#distribution?.ready) {
+        this.#distribution.exitSignal(process.pid, pid, reason);
+      }
+      return this.atom('true');
+    }
     const target = this.#pidProcesses.get(pid);
     if (!target || !this.#livePids.has(pid)) return this.atom('true');
     if (reason === this.atom('kill')) this.#terminateProcess(target, this.atom('killed'));

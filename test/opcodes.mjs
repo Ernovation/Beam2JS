@@ -1303,6 +1303,7 @@ try {
     const resources = new Map([
       ['/', '<!doctype html><title>Opcode tests</title>'],
       ['/runtime.mjs', readFileSync(resolve('runtime/beam2js.mjs'), 'utf8')],
+      ['/distribution.mjs', readFileSync(resolve('runtime/distribution.mjs'), 'utf8')],
       ...runtimeHelperResources('/'),
       ['/opcode_tests.mjs', readFileSync(join(dir, 'opcode_tests.mjs'), 'utf8')],
       ['/guards.mjs', readFileSync(join(dir, 'guards.mjs'), 'utf8')],

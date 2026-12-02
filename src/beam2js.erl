@@ -507,7 +507,7 @@ instruction(Instruction, Index, Labels, Module, Context, FunctionKeys) ->
                                    operand(Source, Context, Index), <<")">>],
                             Context, Index), next(Index)];
         send ->
-            [<<"x[0] = rt.sendPidMessage(rt.read(x, 0), rt.read(x, 1)); ">>, next(Index)];
+            [<<"x[0] = rt.sendPidMessage(rt.read(x, 0), rt.read(x, 1), false, pid); ">>, next(Index)];
         {loop_rec, {f, Target}, {x, Dest} = Register}
           when is_integer(Dest), Dest >= 0, Dest < 1024 ->
             [<<"{ const message = rt.receiveMessage(pid); if (message === null) { pc = ">>,

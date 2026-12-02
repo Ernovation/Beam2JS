@@ -80,6 +80,23 @@ its JavaScript implementation from `dom.nif.mjs` in its `-on_load` initializer;
 that file and the page itself are served as static files. The example uses
 browser APIs; it is not a general JavaScript interop layer.
 
+### Browser-to-browser distribution demo
+
+Build and run the two-tab messaging example:
+
+```sh
+rebar3 demo distribution
+```
+
+Open the printed `/examples/distribution/` URL in multiple browser tabs. Each
+tab connects a Beam2JS runtime to the server's `/dist` WebSocket endpoint,
+starts an Erlang process in `distribution_demo:receive_message/0`, and shows
+an encoded token for that process. Paste any tab's token into another tab to
+connect it as a peer; each peer is linked and monitored. The chat messages
+are Erlang terms routed by the Beam2JS distribution broker. Closing a tab
+reports `noconnection` for its link and monitor watchers in the remaining
+tabs. Stop the server with Ctrl-C.
+
 ### Server demo
 
 The [server demo](examples/server/server_demo.erl) calls OTP's own `ordsets`
@@ -209,10 +226,69 @@ beam2js_server:stop(Server).
 The map keys match the command-line options (`ip`, `port`, `module_root`,
 `beam_dirs`, `nif_dirs`, `document_root`); `start/1` defaults to no document
 root. The server uses Cowboy 2.21.0 and listens on the loopback address unless
-told otherwise. Cowboy also supports WebSocket handlers for future server
-routes. In the default mode the server exposes the compiled code of every
+told otherwise. In the default mode the server exposes the compiled code of every
 module on the code path, so restrict it with `--beam-dir` before making it
 reachable from other machines.
+
+### Browser-to-browser process distribution
+
+Beam2JS can route messages between browser runtimes through the server's
+`/dist` WebSocket endpoint. This is a Beam2JS protocol, not the OTP Erlang
+distribution protocol. Configure each runtime and connect it **before creating
+any processes or references**:
+
+```js
+import {Runtime} from './runtime/beam2js.mjs';
+
+const distributionURL = new URL('/dist', document.baseURI);
+distributionURL.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+const runtime = new Runtime({
+  moduleBaseURL: new URL('/modules/', document.baseURI),
+});
+await runtime.connectDistribution(distributionURL);
+```
+
+The server assigns a random 128-bit session identity during the WebSocket
+handshake. Runtime PIDs and references carry that opaque identity plus a local
+serial number; neither the client nor the server turns it into an Erlang atom.
+The assigned identity remains fixed for the runtime's lifetime. A runtime can
+connect once; after a disconnect, create a new `Runtime` and reconnect. If a
+process is created before `connectDistribution`, the connection attempt fails
+so existing PIDs cannot silently change identity.
+`await runtime.waitForDistributionRegistration(pid)` is available to JavaScript
+hosts that publish a PID outside normal Erlang message passing; actor code that
+sends the PID in a message needs no extra registration call.
+
+The existing Erlang process operations route transparently by PID:
+
+- `Pid ! Message`, `erlang:send/2,3`, and mailbox `receive` work between
+  connected browser runtimes. Terms, including nested PIDs and references, are
+  transported in order for frames sent on one connection.
+- `link/1`, `unlink/1`, and linked `EXIT` behavior are brokered. A process exit
+  sends its exit reason to linked processes; a lost runtime connection is
+  reported as `noconnection`.
+- `monitor(process, Pid)` and `demonitor/1,2` deliver the usual `DOWN` message.
+  Monitoring an absent PID on a live runtime reports `noproc`; a disconnected
+  runtime reports `noconnection`. `demonitor` cancels server-side monitoring
+  and prevents a later queued notification from being delivered.
+- Sending to an absent or stale PID is a no-op, as with Erlang PID sends. There
+  is no exactly-once guarantee for a WebSocket connection lost during delivery.
+
+Use PIDs for cross-runtime addressing. Remote registered names
+(`{Name, Node}`), remote spawn, RPC, `monitor_node/2`, and full `node/0`,
+`nodes/0`, and `node(Pid)` distribution semantics are not implemented.
+`node/0` retains the runtime's existing `nonode@nohost` compatibility value;
+it does not identify a browser. Standard `term_to_binary` remains standard ETF and returns `badarg` for a
+remote PID/reference rather than losing its session identity.
+The distribution transport uses versioned Beam2JS-specific ETF tags for those
+terms; only Beam2JS distribution peers understand them.
+
+Frames are limited to 1 MiB and encoded terms to 760 KiB. Incoming distributed
+terms may add atoms up to the runtime's 1,048,576-atom limit; opaque session
+identities never consume atoms. The endpoint currently has no authentication
+or tenant isolation. `beam2js serve` binds to loopback by default; do not expose
+`/dist` to untrusted clients without placing it behind an authenticated,
+appropriately isolated deployment.
 
 The server also answers `?beam2js=stat` and `?beam2js=list` on static file
 and directory URLs with `application/vnd.beam2js.file+json` metadata for the
@@ -220,9 +296,10 @@ browser filesystem. These queries are confined to the configured document
 root and are disabled by `--no-root`. Directory listings expose the names
 in that root, so choose `--root` accordingly when serving other machines.
 
-Compiling an OTP module does not supply OS services it depends on. For
-example, native shared libraries, distribution and server-side filesystem
-writes are not available in a browser.
+Compiling an OTP module does not supply OS services it depends on. Native
+shared libraries, the OTP distribution protocol, and server-side filesystem
+writes are not available in a browser. Beam2JS's WebSocket distribution is a
+separate, Beam2JS-only transport.
 
 ## Runtime API
 

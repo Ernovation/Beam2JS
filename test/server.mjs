@@ -37,10 +37,16 @@ async function get(base, path, method = 'GET') {
 try {
   const beams = join(dir, 'beams');
   const browserBeams = join(dir, 'browser');
+  const distributionBeams = join(dir, 'distribution');
   const nifs = join(dir, 'nifs');
-  for (const path of [beams, browserBeams, nifs, join(dir, 'v1'), join(dir, 'v2')]) mkdirSync(path);
+  for (const path of [beams, browserBeams, distributionBeams, nifs, join(dir, 'v1'), join(dir, 'v2')]) {
+    mkdirSync(path);
+  }
   execFileSync('erlc', ['-o', beams, 'examples/server/server_demo.erl']);
+  execFileSync('erlc', ['-o', beams, 'fixtures/distribution_cases.erl']);
   execFileSync('erlc', ['-o', browserBeams, 'examples/browser/browser_demo.erl', 'examples/browser/dom.erl']);
+  execFileSync('erlc', ['-o', distributionBeams,
+    'examples/distribution/distribution_demo.erl', 'examples/distribution/dom.erl']);
   writeFileSync(join(dir, 'v1', 'versioned.erl'), '-module(versioned).\n-export([v/0]).\nv() -> one.\n');
   writeFileSync(join(dir, 'v2', 'versioned.erl'),
     '-module(versioned).\n-export([v/0, w/0]).\nv() -> two.\nw() -> {two, 2}.\n');
@@ -128,6 +134,9 @@ try {
   // The browser demo is served from its own folder: modules are compiled,
   // while main.mjs and dom.nif.mjs fall through to the document root.
   const demo = await serve(['--beam-dir', browserBeams, '--module-root', '/examples/browser/']);
+  const distributionDemo = await serve([
+    '--beam-dir', distributionBeams, '--module-root', '/examples/distribution/',
+  ]);
   const demoModule = await get(demo, '/examples/browser/browser_demo.mjs');
   execFileSync(compiler, [join(browserBeams, 'browser_demo.beam'), join(dir, 'browser_demo.mjs')]);
   assert.equal(demoModule.body, readFileSync(join(dir, 'browser_demo.mjs'), 'utf8'));
@@ -164,6 +173,197 @@ try {
       null, {timeout: 30000});
     await demoPage.click('#stop');
     await demoPage.waitForFunction(() => document.getElementById('status').textContent === 'Stopped.');
+    assert.deepEqual(errors, []);
+
+    const distributionPageA = await browser.newPage();
+    const distributionPageB = await browser.newPage();
+    const distributionPageC = await browser.newPage();
+    for (const page of [distributionPageA, distributionPageB]) {
+      page.on('pageerror', error => errors.push(error));
+      await page.goto(`${distributionDemo}/examples/distribution/`);
+    }
+    distributionPageC.on('pageerror', error => errors.push(error));
+    await distributionPageC.goto(`${distributionDemo}/examples/distribution/`);
+    for (const page of [distributionPageA, distributionPageB, distributionPageC]) {
+      await page.waitForFunction(() => document.getElementById('local-pid').value !== 'Waiting...');
+    }
+    const distributionPidA = await distributionPageA.inputValue('#local-pid');
+    const distributionPidB = await distributionPageB.inputValue('#local-pid');
+    const distributionPidC = await distributionPageC.inputValue('#local-pid');
+    await distributionPageA.fill('#peer-pid', distributionPidB);
+    await distributionPageA.click('#connect-peer');
+    await distributionPageA.fill('#peer-pid', distributionPidC);
+    await distributionPageA.click('#connect-peer');
+    await distributionPageB.fill('#peer-pid', distributionPidA);
+    await distributionPageB.click('#connect-peer');
+    await distributionPageC.fill('#peer-pid', distributionPidA);
+    await distributionPageC.click('#connect-peer');
+    await distributionPageA.waitForFunction(() =>
+      [...document.querySelectorAll('#peers [data-peer-state]')].every(item =>
+        item.textContent === 'linked and monitored'));
+    await distributionPageA.locator('#peers li').nth(0).locator('button').click();
+    await distributionPageA.locator('#peers li').nth(1).locator('button').click();
+    await distributionPageB.waitForFunction(() =>
+      document.getElementById('messages').textContent?.includes('Hello from another browser!'));
+    await distributionPageA.close();
+    await distributionPageB.waitForFunction(() =>
+      [...document.querySelectorAll('#peers [data-peer-state]')].some(item =>
+        item.textContent?.includes('monitor: noconnection') &&
+        item.textContent?.includes('link: noconnection')));
+    await distributionPageC.waitForFunction(() =>
+      document.getElementById('messages').textContent?.includes('Hello from another browser!'));
+    await distributionPageB.close();
+    await distributionPageC.close();
+    assert.deepEqual(errors, []);
+
+    const distA = await browser.newPage();
+    const distB = await browser.newPage();
+    for (const distPage of [distA, distB]) {
+      distPage.on('pageerror', error => errors.push(error));
+      await distPage.goto(base);
+    }
+    const peerPid = await distB.evaluate(async () => {
+      const {Runtime} = await import('/runtime/beam2js.mjs');
+      const {encodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const toBase64 = bytes => btoa(String.fromCharCode(...bytes));
+      const endpoint = new URL('/dist', location.href);
+      endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const runtime = new Runtime({moduleBaseURL: new URL('/modules/', location.href)});
+      await runtime.connectDistribution(endpoint.href);
+      await runtime.invokeAsync('distribution_cases', 'ready', []);
+      const receiver = runtime.spawnProcess('distribution_cases', 'receive_one', []);
+      await runtime.waitForDistributionRegistration(receiver.pid);
+      window.__dist = {runtime, receiver};
+      receiver.result.then(term => {
+        window.__dist.received = term;
+        if (window.__dist.expected) {
+          window.__dist.receiveMatches =
+            runtime.equalExact(term, window.__dist.expected);
+        }
+      }, error => { window.__dist.receiveError = String(error); });
+      return toBase64(encodeDistributedTerm(runtime, receiver.pid));
+    });
+    const expectedMessage = await distA.evaluate(async remotePid => {
+      const {Runtime} = await import('/runtime/beam2js.mjs');
+      const {decodeDistributedTerm, encodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const fromBase64 = value => Uint8Array.from(atob(value), character => character.charCodeAt(0));
+      const toBase64 = bytes => btoa(String.fromCharCode(...bytes));
+      const endpoint = new URL('/dist', location.href);
+      endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const runtime = new Runtime({moduleBaseURL: new URL('/modules/', location.href)});
+      await runtime.connectDistribution(endpoint.href);
+      await runtime.invokeAsync('distribution_cases', 'ready', []);
+      const remote = decodeDistributedTerm(runtime, fromBase64(remotePid)).term;
+      const sender = runtime.spawnProcess('distribution_cases', 'wait_down', []);
+      await runtime.waitForDistributionRegistration(sender.pid);
+      const reference = runtime.makeRef();
+      const message = runtime.tuple([
+        runtime.atom('payload'), sender.pid, reference,
+        runtime.map([[runtime.atom('key'), runtime.tuple([remote, reference])]]),
+      ]);
+      if (await runtime.invokeAsync('distribution_cases', 'send_to', [remote, message]) !== message) {
+        throw new Error('remote send did not return its message');
+      }
+      window.__dist = {runtime, sender};
+      return toBase64(encodeDistributedTerm(runtime, message));
+    }, peerPid);
+    await distB.evaluate(async expected => {
+      const {decodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const bytes = Uint8Array.from(atob(expected), character => character.charCodeAt(0));
+      window.__dist.expected = decodeDistributedTerm(window.__dist.runtime, bytes).term;
+      if (window.__dist.received) {
+        window.__dist.receiveMatches =
+          window.__dist.runtime.equalExact(window.__dist.received, window.__dist.expected);
+      }
+    }, expectedMessage);
+    await distB.waitForFunction(() => window.__dist?.receiveMatches !== undefined,
+      null, {timeout: 10000});
+    assert.equal(await distB.evaluate(() => window.__dist.receiveMatches), true);
+
+    const exitTarget = await distB.evaluate(async () => {
+      const {runtime} = window.__dist;
+      const {encodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const target = runtime.spawnProcess('distribution_cases', 'exit_on_stop', []);
+      await runtime.waitForDistributionRegistration(target.pid);
+      target.result.catch(() => {});
+      return btoa(String.fromCharCode(...encodeDistributedTerm(runtime, target.pid)));
+    });
+    const monitorReason = await distA.evaluate(async encoded => {
+      const {decodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const runtime = window.__dist.runtime;
+      const target = decodeDistributedTerm(window.__dist.runtime,
+        Uint8Array.from(atob(encoded), character => character.charCodeAt(0))).term;
+      const watcher = runtime.spawnProcess('distribution_cases', 'monitor_and_stop', [target]);
+      await runtime.waitForDistributionRegistration(watcher.pid);
+      return (await watcher.result) === runtime.atom('custom');
+    }, exitTarget);
+    assert.equal(monitorReason, true, 'remote monitor did not deliver the target exit reason');
+
+    const demonitorTarget = await distB.evaluate(async () => {
+      const {runtime} = window.__dist;
+      const {encodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const target = runtime.spawnProcess('distribution_cases', 'exit_on_stop', []);
+      await runtime.waitForDistributionRegistration(target.pid);
+      target.result.catch(() => { window.__dist.exitTargetDown = true; });
+      return btoa(String.fromCharCode(...encodeDistributedTerm(runtime, target.pid)));
+    });
+    const demonitorResult = await distA.evaluate(async encoded => {
+      const {decodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const runtime = window.__dist.runtime;
+      const target = decodeDistributedTerm(runtime,
+        Uint8Array.from(atob(encoded), character => character.charCodeAt(0))).term;
+      const cancel = runtime.spawnProcess('distribution_cases', 'cancel_monitor', [target]);
+      await runtime.waitForDistributionRegistration(cancel.pid);
+      return (await cancel.result) === runtime.atom('clean');
+    }, demonitorTarget);
+    assert.equal(demonitorResult, true, 'remote demonitor left a stale DOWN message');
+
+    const linkTarget = await distB.evaluate(async () => {
+      const {runtime} = window.__dist;
+      const {encodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const target = runtime.spawnProcess('distribution_cases', 'exit_on_stop', []);
+      await runtime.waitForDistributionRegistration(target.pid);
+      target.result.catch(() => {});
+      return btoa(String.fromCharCode(...encodeDistributedTerm(runtime, target.pid)));
+    });
+    const linkReason = await distA.evaluate(async encoded => {
+      const {decodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const runtime = window.__dist.runtime;
+      const target = decodeDistributedTerm(runtime,
+        Uint8Array.from(atob(encoded), character => character.charCodeAt(0))).term;
+      const notification = runtime.spawnProcess('distribution_cases', 'wait_linked', []);
+      const linked = runtime.spawnProcess('distribution_cases', 'link_trap', [target, notification.pid]);
+      await Promise.all([
+        runtime.waitForDistributionRegistration(notification.pid),
+        runtime.waitForDistributionRegistration(linked.pid),
+      ]);
+      await notification.result;
+      await runtime.invokeAsync('distribution_cases', 'send_to', [target, runtime.atom('stop')]);
+      return (await linked.result) === runtime.atom('custom');
+    }, linkTarget);
+    assert.equal(linkReason, true, 'remote link did not propagate the target exit reason');
+
+    const unlinkTarget = await distB.evaluate(async () => {
+      const {runtime} = window.__dist;
+      const {encodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const target = runtime.spawnProcess('distribution_cases', 'exit_on_stop', []);
+      await runtime.waitForDistributionRegistration(target.pid);
+      target.result.catch(() => {});
+      return btoa(String.fromCharCode(...encodeDistributedTerm(runtime, target.pid)));
+    });
+    const unlinkResult = await distA.evaluate(async encoded => {
+      const {decodeDistributedTerm} = await import('/runtime/otp/etf.mjs');
+      const runtime = window.__dist.runtime;
+      const target = decodeDistributedTerm(runtime,
+        Uint8Array.from(atob(encoded), character => character.charCodeAt(0))).term;
+      const unlinker = runtime.spawnProcess('distribution_cases', 'link_unlink', [target]);
+      await runtime.waitForDistributionRegistration(unlinker.pid);
+      return (await unlinker.result) === runtime.atom('clean');
+    }, unlinkTarget);
+    assert.equal(unlinkResult, true, 'remote unlink left a stale link signal');
+
+    await distA.close();
+    await distB.close();
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

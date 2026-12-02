@@ -1709,6 +1709,7 @@ try {
       ['/examples/browser/dom.mjs', ['text/javascript', readFileSync(join(dir, 'dom.mjs'), 'utf8')]],
       ['/examples/browser/browser_demo.mjs', ['text/javascript', readFileSync(join(dir, 'browser_demo.mjs'), 'utf8')]],
       ['/runtime/beam2js.mjs', ['text/javascript', source('runtime/beam2js.mjs')]],
+      ['/runtime/distribution.mjs', ['text/javascript', source('runtime/distribution.mjs')]],
       ...runtimeHelperResources('/runtime/', body => ['text/javascript', body]),
       ['/test/call-cases.mjs', ['text/javascript', source('test/call-cases.mjs')]],
       ['/test/match-cases.mjs', ['text/javascript', source('test/match-cases.mjs')]],

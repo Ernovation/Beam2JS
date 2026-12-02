@@ -100,7 +100,7 @@ export function register(runtime) {
             x[1] = rt.tuple([rt.atom("io_reply"), rt.read(x, 1), rt.read(x, 0)]);
             x[0] = rt.tupleElement(rt.readY(y, 0), 2);
             y = rt.trim(y, 1, 0);
-            x[0] = rt.sendPidMessage(rt.read(x, 0), rt.read(x, 1));
+            x[0] = rt.sendPidMessage(rt.read(x, 0), rt.read(x, 1), false, pid);
             y = rt.deallocate(y, 0); return {type: 'tail', module: "beam2js_user", name: "server", args: rt.args(x, 0), external: false};
           }
           case 21: {
