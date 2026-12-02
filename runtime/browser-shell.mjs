@@ -44,11 +44,19 @@ export class BrowserTerminal {
     const options = {signal: this.#controller.signal};
     element.addEventListener('click', () => this.#input.focus({preventScroll: true}), options);
     this.#input.addEventListener('keydown', event => {
+      const modifier = event.ctrlKey || event.metaKey;
+      // Let the browser perform clipboard paste into the hidden input. Its
+      // input event below forwards the pasted text to the shell.
+      if (modifier && !event.altKey && event.key.toLowerCase() === 'v') return;
+      // Ctrl+C remains the shell interrupt when there is no selection. When
+      // text is selected, leave the event to the browser's native copy action.
+      if (modifier && !event.altKey && event.key.toLowerCase() === 'c' &&
+          !getSelection()?.isCollapsed) return;
       const keys = {Enter: '\r', Backspace: '\x7f', Delete: '\x1b[3~', Tab: '\t', Escape: '\x1b',
         ArrowLeft: '\x1b[D', ArrowRight: '\x1b[C', ArrowUp: '\x1b[A', ArrowDown: '\x1b[B',
         Home: '\x1b[H', End: '\x1b[F'};
       let data = keys[event.key];
-      if (event.ctrlKey && !event.altKey && /^[a-z]$/i.test(event.key)) {
+      if (event.ctrlKey && !event.metaKey && !event.altKey && /^[a-z]$/i.test(event.key)) {
         data = String.fromCharCode(event.key.toUpperCase().charCodeAt(0) - 64);
       }
       if (data !== undefined) {
