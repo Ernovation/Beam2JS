@@ -19,7 +19,7 @@ const within = promise => {
 };
 try {
   execFileSync('erlc', ['-o', dir, 'fixtures/loader_fixture.erl', 'fixtures/loader_helper.erl',
-    'examples/browser/browser_demo.erl', 'examples/browser/dom.erl']);
+    'examples/browser/browser_demo.erl', 'runtime/otp/src/dom.erl']);
   for (const module of ['loader_fixture', 'loader_helper', 'browser_demo', 'dom']) {
     execFileSync(resolve('_build/default/bin/beam2js'), [join(dir, `${module}.beam`), join(dir, `${module}.mjs`)]);
   }
@@ -99,6 +99,8 @@ try {
       assert.equal(requests.filter(path => path === `/examples/browser/${name}`).length, 1);
     }
     await page.route('http://beam2js.test/examples/browser/dom.nif.mjs', route =>
+      route.fulfill({status: 404, contentType: 'text/javascript', body: ''}));
+    await page.route('http://beam2js.test/runtime/otp/lib/dom.nif.mjs', route =>
       route.fulfill({status: 404, contentType: 'text/javascript', body: ''}));
     await page.reload();
     await page.waitForFunction(() => {

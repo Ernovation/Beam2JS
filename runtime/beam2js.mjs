@@ -676,7 +676,7 @@ function keyFind(rt, key, position, list) {
   return null;
 }
 const bundledModules = new Set(['erts_internal', 'persistent_term', 'atomics', 'counters', 'prim_eval', 'maps', 'lists',
-  'beam2js_user', 'beam2js_shell', 'prim_file', 'prim_buffer', 'prim_tty']);
+  'beam2js_user', 'beam2js_shell', 'prim_file', 'prim_buffer', 'prim_tty', 'dom']);
 
 const moduleBifs = new Map([['lists', [
   ['reverse', 2, (rt, [list, tail]) => {
@@ -2508,7 +2508,13 @@ export class Runtime {
       const table = this.modules.get(module);
       if (!table) throw new Error('load_nif requires a calling Erlang module');
       const path = name.split('/').map(encodeURIComponent).join('/');
-      const source = await import(new URL(`${path}.nif.mjs`, this.#moduleBaseURL).href);
+      let source;
+      try {
+        source = await import(new URL(`${path}.nif.mjs`, this.#moduleBaseURL).href);
+      } catch (error) {
+        if (name !== 'dom') throw error;
+        source = await import(new URL('./otp/lib/dom.nif.mjs', import.meta.url).href);
+      }
       if (typeof source.nif !== 'function') throw new TypeError(`NIF ${name} has no nif function`);
       const functions = await source.nif(this, info);
       if (!Array.isArray(functions)) throw new TypeError('nif must return an array of functions');

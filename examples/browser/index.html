@@ -2,28 +2,125 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Beam2JS browser demo</title>
-  </head>
-  <body>
-    <h1>Beam2JS browser demo</h1>
-    <p>Each click sends an immutable DOM event snapshot to an Erlang process. Erlang counts the clicks and reports the coordinates below.</p>
-    <button id="button" type="button">Send click to Erlang</button>
-    <button id="stop" type="button">Stop Erlang process</button>
-    <p id="status" role="status">Listening for clicks.</p>
-    <p id="message"></p>
-    <div id="mouse-area" aria-label="Mouse coordinate area">Move the mouse here</div>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101827">
+    <title>Beam2JS | Erlang in the browser</title>
     <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0b1120;
+        color: #e5edf8;
+        --muted: #91a1b7;
+        --panel: rgba(20, 32, 53, .86);
+        --line: rgba(148, 163, 184, .16);
+        --accent: #6ee7b7;
+        --accent-strong: #34d399;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 12% 0%, rgba(52, 211, 153, .18), transparent 34rem),
+          radial-gradient(circle at 88% 18%, rgba(96, 165, 250, .17), transparent 30rem),
+          #0b1120;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 56px; }
+      .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.02em; }
+      .brand-mark {
+        width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+        color: #062016; background: linear-gradient(135deg, var(--accent), #60a5fa);
+        font-weight: 900;
+      }
+      .status { color: var(--muted); font-size: .86rem; }
+      .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: end; padding: 74px 0 42px; }
+      .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      h1 { max-width: 720px; margin: 12px 0 16px; font-size: clamp(2.4rem, 6vw, 5.3rem); line-height: .98; letter-spacing: -.065em; }
+      .lede { max-width: 610px; margin: 0; color: #aab9cc; font-size: 1.12rem; line-height: 1.65; }
+      .hero-note { justify-self: end; max-width: 280px; color: var(--muted); line-height: 1.6; font-size: .92rem; }
+      .hero-note strong { color: #e5edf8; display: block; margin-bottom: 5px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .panel { padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: 0 24px 80px rgba(0, 0, 0, .18); }
+      .panel h2 { margin: 0 0 6px; font-size: 1.05rem; }
+      .panel-copy { color: var(--muted); margin: 0 0 20px; font-size: .9rem; line-height: 1.5; }
+      .wide { grid-column: 1 / -1; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .button {
+        border: 0; border-radius: 11px; padding: 11px 16px; color: #07151a; background: var(--accent);
+        font-weight: 750; transition: transform .18s ease, background .18s ease;
+      }
+      .button:hover { background: var(--accent-strong); transform: translateY(-1px); }
+      .button.secondary { color: #d3deec; background: #263650; }
+      .button.secondary:hover { background: #334866; }
+      .message { min-height: 31px; margin: 22px 0 0; color: #d8fbea; font-weight: 650; }
+      .task-form { display: flex; gap: 10px; margin-top: 16px; }
+      .task-form input {
+        min-width: 0; flex: 1; border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px;
+        color: #e5edf8; background: #0c1628; outline: none;
+      }
+      .task-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110, 231, 183, .13); }
+      .task-list { display: grid; gap: 9px; min-height: 58px; margin: 18px 0 0; padding: 0; list-style: none; }
+      .task-list:empty::before { content: var(--empty-state); display: block; padding: 18px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
+      .task-item { padding: 12px 14px; border: 1px solid rgba(110, 231, 183, .18); border-radius: 12px; background: rgba(52, 211, 153, .07); }
       #mouse-area {
-        width: min(320px, 80vw);
-        height: 180px;
-        display: grid;
-        place-items: center;
-        border: 2px solid #668;
-        background: #eef4f8;
-        font-family: monospace;
-        user-select: none;
+        display: grid; place-items: center; min-height: 170px; border: 1px solid rgba(96, 165, 250, .22);
+        border-radius: 16px; color: #b7d7ff; background: linear-gradient(135deg, rgba(37, 99, 235, .16), rgba(15, 23, 42, .35));
+        user-select: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .footer { margin-top: 26px; color: #687a93; font-size: .8rem; }
+      @media (max-width: 760px) {
+        .hero, .grid { grid-template-columns: 1fr; }
+        .hero { padding-top: 54px; }
+        .hero-note { justify-self: start; }
+        .wide { grid-column: auto; }
       }
     </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">B</span><span>Beam2JS / DOM studio</span></div>
+        <span id="status" class="status" role="status">Listening for clicks.</span>
+      </header>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Erlang process · browser UI</div>
+          <h1>Build interfaces with a mailbox.</h1>
+          <p class="lede">A scheduled Erlang process owns the page, turns browser events into immutable messages, and updates the DOM through a small, reusable capability API.</p>
+        </div>
+        <p class="hero-note"><strong>Live demo</strong>Try the task composer, record a click, or move your pointer over the telemetry panel. Every interaction is handled in Erlang.</p>
+      </section>
+      <section class="grid">
+        <article class="panel">
+          <h2>Process activity</h2>
+          <p class="panel-copy">The counter below is rendered by the Erlang event loop.</p>
+          <div class="actions">
+            <button id="button" class="button" type="button">Record click</button>
+            <button id="stop" class="button secondary" type="button">Stop process</button>
+          </div>
+          <p id="message" class="message" aria-live="polite"></p>
+        </article>
+        <article id="activity-card" class="panel">
+          <h2>Task composer</h2>
+          <p class="panel-copy">Create DOM nodes from Erlang and append them to this list.</p>
+          <form id="task-form" class="task-form">
+            <input id="task-input" aria-label="New task" autocomplete="off">
+            <button class="button" type="submit">Add task</button>
+          </form>
+          <ul id="task-list" class="task-list"></ul>
+        </article>
+        <article class="panel wide">
+          <h2>Pointer telemetry</h2>
+          <p class="panel-copy">The event snapshot exposes coordinates as ordinary Erlang numbers.</p>
+          <div id="mouse-area" aria-label="Pointer coordinate area">Move the pointer here</div>
+        </article>
+      </section>
+      <p class="footer">Beam2JS compiles Erlang BEAM files to JavaScript without giving up the Erlang process model.</p>
+    </main>
     <script type="module" src="./main.mjs"></script>
   </body>
 </html>

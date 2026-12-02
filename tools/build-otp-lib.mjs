@@ -3,7 +3,7 @@
 // back to these when a module is not found under the configured module root. Re-run after upgrading OTP or changing the compiler:
 //   node tools/build-otp-lib.mjs
 import {execFileSync} from 'node:child_process';
-import {mkdirSync, existsSync, mkdtempSync, readdirSync, rmSync} from 'node:fs';
+import {copyFileSync, mkdirSync, existsSync, mkdtempSync, readdirSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
@@ -28,6 +28,7 @@ for (const name of bundledModules) {
 }
 
 const sources = resolve('runtime/otp/src');
+copyFileSync(join(sources, 'dom.nif.mjs'), join(output, 'dom.nif.mjs'));
 const scratch = mkdtempSync(join(tmpdir(), 'beam2js-otp-'));
 try {
   for (const file of readdirSync(sources).filter(name => name.endsWith('.erl'))) {

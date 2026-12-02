@@ -44,9 +44,9 @@ try {
   }
   execFileSync('erlc', ['-o', beams, 'examples/server/server_demo.erl']);
   execFileSync('erlc', ['-o', beams, 'fixtures/distribution_cases.erl']);
-  execFileSync('erlc', ['-o', browserBeams, 'examples/browser/browser_demo.erl', 'examples/browser/dom.erl']);
+  execFileSync('erlc', ['-o', browserBeams, 'examples/browser/browser_demo.erl']);
   execFileSync('erlc', ['-o', distributionBeams,
-    'examples/distribution/distribution_demo.erl', 'examples/distribution/dom.erl']);
+    'examples/distribution/distribution_demo.erl', 'runtime/otp/src/dom.erl']);
   writeFileSync(join(dir, 'v1', 'versioned.erl'), '-module(versioned).\n-export([v/0]).\nv() -> one.\n');
   writeFileSync(join(dir, 'v2', 'versioned.erl'),
     '-module(versioned).\n-export([v/0, w/0]).\nv() -> two.\nw() -> {two, 2}.\n');
@@ -131,8 +131,9 @@ try {
   assert.notEqual(second.body, first.body);
   assert.match(second.body, /name: "w"/);
 
-  // The browser demo is served from its own folder: modules are compiled,
-  // while main.mjs and dom.nif.mjs fall through to the document root.
+  // The browser demo is served from its own folder: the application module is
+  // compiled, while the generic DOM module and static bootstrap are served
+  // from the document root/runtime bundle.
   const demo = await serve(['--beam-dir', browserBeams, '--module-root', '/examples/browser/']);
   const distributionDemo = await serve([
     '--beam-dir', distributionBeams, '--module-root', '/examples/distribution/',
@@ -143,6 +144,8 @@ try {
   assert.equal((await get(demo, '/examples/browser/main.mjs')).body,
     readFileSync('examples/browser/main.mjs', 'utf8'));
   assert.equal((await get(demo, '/examples/browser/dom.nif.mjs')).status, 200);
+  assert.equal((await get(demo, '/runtime/otp/lib/dom.mjs')).status, 200);
+  assert.equal((await get(demo, '/runtime/otp/lib/dom.nif.mjs')).status, 200);
 
   const browser = await chromium.launch();
   try {

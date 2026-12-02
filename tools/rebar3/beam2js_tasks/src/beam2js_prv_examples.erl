@@ -6,9 +6,9 @@
 
 examples() ->
     [{sudoku, ["examples/sudoku/sudoku.erl"], [sudoku]},
-     {browser, ["examples/browser/browser_demo.erl", "examples/browser/dom.erl"], []},
+     {browser, ["examples/browser/browser_demo.erl", "runtime/otp/src/dom.erl"], []},
      {distribution, ["examples/distribution/distribution_demo.erl",
-                     "examples/distribution/dom.erl"], []},
+                     "runtime/otp/src/dom.erl"], []},
      {server, ["examples/server/server_demo.erl"], []}].
 
 init(State) ->

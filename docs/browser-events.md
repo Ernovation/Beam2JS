@@ -21,12 +21,33 @@ implementation.
 
 ## What works today
 
-The [DOM NIF](../examples/browser/dom.nif.mjs) supplies JavaScript-backed
+The [DOM NIF](../runtime/otp/src/dom.nif.mjs) supplies JavaScript-backed
 Erlang functions, loaded by `erlang:load_nif/2` from the `-on_load` function of
-[dom.erl](../examples/browser/dom.erl). The
+the bundled [dom.erl](../runtime/otp/src/dom.erl). The
 [browser bootstrap](../examples/browser/main.mjs) starts a scheduled Erlang
 process with `runtime.spawnProcess`. Erlang subscribes with `dom:listen/3`,
 receives `{dom_event, Ref, Type, Data}` messages, and the adapter removes its listeners when the process stops or fails.
+
+The bundled module is available to every Beam2JS application without copying
+an example source file. Its capability-based operations include:
+
+- lookup and construction: `element_by_id/1`, `query/1`, `query/2`,
+  `query_all/1`, `create/1`, `append/2`, `append_text/2`, `remove/1`,
+  `clear/1`, `parent/1` and `children/1`;
+- content and forms: `read_text/1`, `set_text/2`, `read_value/1`,
+  `set_value/2`, `get_property/2` and `set_property/3`;
+- presentation: `get_attribute/2`, `set_attribute/3`,
+  `remove_attribute/2`, `has_attribute/2`, `add_class/2`,
+  `remove_class/2`, `toggle_class/2`, `has_class/2`, `get_style/2` and
+  `set_style/3`;
+- browser actions: `focus/1`, `blur/1`, `scroll_into_view/1`, `listen/3`
+  and `unlisten/1`.
+
+Element values are opaque handles issued by the adapter. `query/1` and
+`parent/1` return the atom `undefined` when no element exists; unsupported
+optional browser methods return the atom `unsupported`. Text, names and
+attribute values are UTF-8 binaries. Property reads preserve Erlang numbers
+and booleans, while object-valued properties become handles.
 
 The [runtime](../runtime/beam2js.mjs) already supports:
 

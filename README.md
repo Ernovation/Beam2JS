@@ -72,13 +72,13 @@ rebar3 demo browser        # add --port 8000 if port 8080 is taken
 This runs `beam2js serve --beam-dir _build/browser --module-root /examples/browser/`.
 Open <http://localhost:8080/examples/browser/> (the page, not the server root
 `http://localhost:8080/`, which has no application) and stop the server with
-Ctrl-C. The Erlang process listens for
-click and mouse-move events, updates the page, and exits when you select **Stop
-Erlang process**. The runtime requests `browser_demo.mjs` and `dom.mjs` when
-needed and the server compiles them from the BEAM files. The `dom` module loads
-its JavaScript implementation from `dom.nif.mjs` in its `-on_load` initializer;
-that file and the page itself are served as static files. The example uses
-browser APIs; it is not a general JavaScript interop layer.
+Ctrl-C. The Erlang process listens for click, submit and mouse-move events, updates the
+page, and exits when you select **Stop process**. The runtime requests
+`browser_demo.mjs` from the example and falls back to the bundled generic
+`dom` module in [runtime/otp/lib](runtime/otp/lib). Its JavaScript
+implementation is loaded from the bundled DOM adapter by the module's
+`-on_load` initializer. The example uses browser APIs through this
+capability-based module; it is not a general JavaScript interop layer.
 
 ### Browser-to-browser distribution demo
 

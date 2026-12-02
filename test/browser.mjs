@@ -34,7 +34,7 @@ const run = (command, args) => execFileSync(command, args, {encoding: 'utf8', ti
 const source = path => readFileSync(resolve(path), 'utf8');
 
 try {
-  run('erlc', ['-o', dir, 'examples/browser/browser_demo.erl', 'examples/browser/dom.erl', 'fixtures/atom_conversion.erl',
+  run('erlc', ['-o', dir, 'examples/browser/browser_demo.erl', 'runtime/otp/src/dom.erl', 'fixtures/atom_conversion.erl',
     'fixtures/map_slice.erl', 'fixtures/compound_maps.erl',
     'fixtures/dynamic_apply.erl', 'fixtures/dom_probe.erl',
     'fixtures/calls.erl',
@@ -1618,6 +1618,86 @@ try {
   const brokenHandle = brokenRuntime.invoke('dom', 'element_by_id', [binary('message')]);
   assert.throws(() => brokenRuntime.invoke('dom', 'append_text', [brokenHandle, binary('x')]),
     /DOM append failed/);
+
+  const apiRuntime = new Runtime();
+  const makeNode = tag => {
+    const attributes = new Map();
+    const classes = new Set();
+    const children = [];
+    const node = {
+      tagName: tag.toUpperCase(), textContent: '', value: '', parentElement: null,
+      classList: {
+        add: name => classes.add(name), remove: name => classes.delete(name),
+        contains: name => classes.has(name), toggle: name => {
+          if (classes.has(name)) {
+            classes.delete(name);
+            return false;
+          }
+          classes.add(name);
+          return true;
+        },
+      },
+      style: {setProperty: (name, value) => node.styles.set(name, value),
+        getPropertyValue: name => node.styles.get(name) ?? ''},
+      styles: new Map(),
+      setAttribute: (name, value) => attributes.set(name, value),
+      getAttribute: name => attributes.get(name) ?? null,
+      removeAttribute: name => attributes.delete(name),
+      hasAttribute: name => attributes.has(name),
+      appendChild: child => {
+        child.parentElement = node;
+        children.push(child);
+      },
+      replaceChildren: (...items) => {
+        children.splice(0, children.length, ...items);
+        for (const child of items) child.parentElement = node;
+      },
+      remove: () => {
+        if (node.parentElement) {
+          const index = node.parentElement.children.indexOf(node);
+          if (index >= 0) node.parentElement.children.splice(index, 1);
+        }
+      },
+      get children() { return children; },
+      append: value => { node.textContent += value; },
+    };
+    return node;
+  };
+  const apiRoot = makeNode('main');
+  registerDom(apiRuntime, {
+    getElementById: id => id === 'root' ? apiRoot : null,
+    querySelector: selector => selector === '.root' ? apiRoot : null,
+    querySelectorAll: selector => selector === '.root' ? [apiRoot] : [],
+    createElement: tag => makeNode(tag),
+  });
+  const apiBinary = value => {
+    const bytes = new TextEncoder().encode(value);
+    return apiRuntime.bitstring(bytes, bytes.length * 8);
+  };
+  const apiText = term => new TextDecoder().decode(apiRuntime.bitstringBytes(term));
+  const apiRootHandle = apiRuntime.invoke('dom', 'element_by_id', [apiBinary('root')]);
+  const apiChildHandle = apiRuntime.invoke('dom', 'create', [apiBinary('section')]);
+  assert.equal(apiRuntime.invoke('dom', 'query', [apiBinary('.root')]), apiRootHandle);
+  assert.equal(apiRuntime.invoke('dom', 'append', [apiRootHandle, apiChildHandle]), apiRuntime.atom('ok'));
+  assert.equal(apiRuntime.invoke('dom', 'set_text', [apiChildHandle, apiBinary('Panel')]), apiRuntime.atom('ok'));
+  assert.equal(apiText(apiRuntime.invoke('dom', 'read_text', [apiChildHandle])), 'Panel');
+  apiRuntime.invoke('dom', 'set_attribute', [apiChildHandle, apiBinary('role'), apiBinary('region')]);
+  assert.equal(apiText(apiRuntime.invoke('dom', 'get_attribute',
+    [apiChildHandle, apiBinary('role')])), 'region');
+  assert.equal(apiRuntime.invoke('dom', 'has_attribute', [apiChildHandle, apiBinary('role')]), apiRuntime.atom('true'));
+  apiRuntime.invoke('dom', 'add_class', [apiChildHandle, apiBinary('active')]);
+  assert.equal(apiRuntime.invoke('dom', 'has_class', [apiChildHandle, apiBinary('active')]), apiRuntime.atom('true'));
+  apiRuntime.invoke('dom', 'set_style', [apiChildHandle, apiBinary('color'), apiBinary('green')]);
+  assert.equal(apiText(apiRuntime.invoke('dom', 'get_style',
+    [apiChildHandle, apiBinary('color')])), 'green');
+  apiRuntime.invoke('dom', 'set_property', [apiChildHandle, apiBinary('value'), apiBinary('ready')]);
+  assert.equal(apiText(apiRuntime.invoke('dom', 'get_property',
+    [apiChildHandle, apiBinary('value')])), 'ready');
+  const childList = apiRuntime.invoke('dom', 'children', [apiRootHandle]);
+  assert.equal(apiRuntime.isType('is_nonempty_list', childList), true);
+  apiRuntime.invoke('dom', 'clear', [apiRootHandle]);
+  assert.equal(apiRuntime.invoke('dom', 'children', [apiRootHandle]), apiRuntime.nil());
+
   (await import(pathToFileURL(join(dir, 'browser_demo.mjs')))).register(rt);
   assert.equal(rt.invoke('browser_demo', 'run', []), rt.atom('ok'));
   assert.equal(element.value, 'hélloHello from Erlang!');
@@ -1769,6 +1849,10 @@ try {
       document.getElementById('mouse-area').textContent), null, {timeout: 5000});
     await page.click('#button');
     await page.waitForFunction(() => document.getElementById('message').textContent === 'Hello from Erlang! Click 1!',
+      null, {timeout: 5000});
+    await page.fill('#task-input', 'Ship the Erlang UI');
+    await page.click('#task-form button[type=submit]');
+    await page.waitForFunction(() => document.querySelector('#task-list .task-item')?.textContent === 'Ship the Erlang UI',
       null, {timeout: 5000});
     await page.click('#button');
     await page.waitForFunction(() => document.getElementById('message').textContent === 'Hello from Erlang! Click 1! Click 2!',
