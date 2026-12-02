@@ -2,29 +2,11 @@
 export function register(runtime) {
   const literalBuilders = [
     rt => {const s=[];s.push(rt.nil());s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(121n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));return s.pop();},
-    rt => {const s=[];s.push(rt.nil());s.push(rt.atom("functions"));s.push(rt.nil());s.push(rt.atom("module_info"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("module_info"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("crypto_one_time"));s.push(5n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("strong_rand_bytes"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("mac"));s.push(4n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash_final"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash_update"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash_init"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("init"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("md5"));s.push(rt.bitstring([126,161,207,173,40,181,5,231,113,201,136,3,119,160,27,4],128));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("compile"));s.push(rt.nil());s.push(rt.atom("source"));s.push(rt.nil());s.push(108n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(121n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(105n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(110n);s.push(rt.cons(s.pop(),s.pop()));s.push(117n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(83n);s.push(rt.cons(s.pop(),s.pop()));s.push(74n);s.push(rt.cons(s.pop(),s.pop()));s.push(50n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(66n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(107n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(119n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("options"));s.push(rt.nil());s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("version"));s.push(rt.nil());s.push(55n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(49n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("attributes"));s.push(rt.nil());s.push(rt.atom("vsn"));s.push(rt.nil());s.push(168322899440981821945014840418270976772n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));return s.pop();}
+    rt => {const s=[];s.push(rt.nil());s.push(rt.atom("functions"));s.push(rt.nil());s.push(rt.atom("module_info"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("module_info"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("init"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("crypto_one_time"));s.push(5n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("strong_rand_bytes"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("mac"));s.push(4n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash_final"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash_update"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash_init"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("hash"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("md5"));s.push(rt.bitstring([73,85,211,210,37,3,252,204,158,120,99,166,4,42,255,19],128));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("compile"));s.push(rt.nil());s.push(rt.atom("source"));s.push(rt.nil());s.push(108n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(121n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(105n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(110n);s.push(rt.cons(s.pop(),s.pop()));s.push(117n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(83n);s.push(rt.cons(s.pop(),s.pop()));s.push(74n);s.push(rt.cons(s.pop(),s.pop()));s.push(50n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(66n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(107n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(119n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("options"));s.push(rt.nil());s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("version"));s.push(rt.nil());s.push(55n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(49n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("attributes"));s.push(rt.nil());s.push(rt.atom("vsn"));s.push(rt.nil());s.push(97479285163070583520130427140266721043n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));return s.pop();}
   ];
   const literals = new Array(2);
   const literal = (rt, i) => literals[i] ??= literalBuilders[i](rt);
   runtime.registerModule(26, "crypto", [
-    {name: "init", arity: 0, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        switch (pc) {
-          case 0: {
-            budget.line = 1; rt.raiseFunctionClause(rt.args(x, 0));
-          }
-          case 3: {
-            budget.line = 1; x[1] = 0n;
-            x[0] = literal(rt, 0);
-            return {type: 'tail', module: "erlang", name: "load_nif", args: rt.args(x, 2), external: true};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
     {name: "hash", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
@@ -32,10 +14,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 2; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 1; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            budget.line = 2; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 1; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -49,10 +31,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 3; rt.raiseFunctionClause(rt.args(x, 3));
+            budget.line = 2; rt.raiseFunctionClause(rt.args(x, 3));
           }
           case 3: {
-            budget.line = 3; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 2; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -66,10 +48,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 4; rt.raiseFunctionClause(rt.args(x, 1));
+            budget.line = 3; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
-            budget.line = 4; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 3; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -83,10 +65,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 5; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 4; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            budget.line = 5; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 4; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -100,10 +82,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 6; rt.raiseFunctionClause(rt.args(x, 1));
+            budget.line = 5; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
-            budget.line = 6; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 5; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -117,10 +99,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 7; rt.raiseFunctionClause(rt.args(x, 4));
+            budget.line = 6; rt.raiseFunctionClause(rt.args(x, 4));
           }
           case 3: {
-            budget.line = 7; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 6; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -134,10 +116,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 8; rt.raiseFunctionClause(rt.args(x, 1));
+            budget.line = 7; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
-            budget.line = 8; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 7; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -151,11 +133,29 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 9; rt.raiseFunctionClause(rt.args(x, 5));
+            budget.line = 8; rt.raiseFunctionClause(rt.args(x, 5));
           }
           case 3: {
-            budget.line = 9; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 8; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "init", arity: 0, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 9; rt.raiseFunctionClause(rt.args(x, 0));
+          }
+          case 3: {
+            budget.line = 9; x[1] = 0n;
+            x[0] = literal(rt, 0);
+            return {type: 'tail', module: "erlang", name: "load_nif", args: rt.args(x, 2), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
@@ -196,5 +196,5 @@ export function register(runtime) {
         }
       }
     }}
-  ], {onLoad: "init", locations: [["runtime/otp/src/crypto.erl",6],["runtime/otp/src/crypto.erl",8],["runtime/otp/src/crypto.erl",9],["runtime/otp/src/crypto.erl",10],["runtime/otp/src/crypto.erl",11],["runtime/otp/src/crypto.erl",12],["runtime/otp/src/crypto.erl",13],["runtime/otp/src/crypto.erl",14],["runtime/otp/src/crypto.erl",15]], moduleInfo: rt => literal(rt, 1), atoms: ["attributes","compile","crypto","crypto_one_time","erlang","functions","get_module_info","hash","hash_final","hash_init","hash_update","init","load_nif","mac","md5","module_info","nif_error","nif_not_loaded","options","source","strong_rand_bytes","version","vsn"]});
+  ], {onLoad: "init", locations: [["runtime/otp/src/crypto.erl",24],["runtime/otp/src/crypto.erl",30],["runtime/otp/src/crypto.erl",34],["runtime/otp/src/crypto.erl",39],["runtime/otp/src/crypto.erl",44],["runtime/otp/src/crypto.erl",50],["runtime/otp/src/crypto.erl",55],["runtime/otp/src/crypto.erl",66],["runtime/otp/src/crypto.erl",68]], moduleInfo: rt => literal(rt, 1), atoms: ["attributes","compile","crypto","crypto_one_time","erlang","functions","get_module_info","hash","hash_final","hash_init","hash_update","init","load_nif","mac","md5","module_info","nif_error","nif_not_loaded","options","source","strong_rand_bytes","version","vsn"]});
 }

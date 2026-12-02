@@ -2,30 +2,29 @@
 export function register(runtime) {
   const literalBuilders = [
     rt => {const s=[];s.push(rt.nil());s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(100n);s.push(rt.cons(s.pop(),s.pop()));return s.pop();},
-    rt => {const s=[];s.push(rt.nil());s.push(rt.atom("functions"));s.push(rt.nil());s.push(rt.atom("module_info"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("module_info"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("unlisten"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("listen"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("scroll_into_view"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("blur"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("focus"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("get_property"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_property"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("get_style"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_style"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("has_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("toggle_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("remove_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("add_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("has_attribute"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("remove_attribute"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_attribute"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("get_attribute"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_value"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("read_value"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_text"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("read_text"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("children"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("parent"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("clear"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("remove"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("append_text"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("append"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("create"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("query_all"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("query"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("query"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("element_by_id"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("init"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("md5"));s.push(rt.bitstring([223,210,141,28,185,166,167,152,112,109,163,131,123,40,109,197],128));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("compile"));s.push(rt.nil());s.push(rt.atom("source"));s.push(rt.nil());s.push(108n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(100n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(105n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(110n);s.push(rt.cons(s.pop(),s.pop()));s.push(117n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(83n);s.push(rt.cons(s.pop(),s.pop()));s.push(74n);s.push(rt.cons(s.pop(),s.pop()));s.push(50n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(66n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(107n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(119n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("options"));s.push(rt.nil());s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("version"));s.push(rt.nil());s.push(55n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(49n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("attributes"));s.push(rt.nil());s.push(rt.atom("vsn"));s.push(rt.nil());s.push(297511087495927418694685523534814932421n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));return s.pop();}
+    rt => {const s=[];s.push(rt.nil());s.push(rt.atom("functions"));s.push(rt.nil());s.push(rt.atom("module_info"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("module_info"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("init"));s.push(0n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("unlisten"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("listen"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("scroll_into_view"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("blur"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("focus"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("get_property"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_property"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("get_style"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_style"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("has_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("toggle_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("remove_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("add_class"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("has_attribute"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("remove_attribute"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_attribute"));s.push(3n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("get_attribute"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_value"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("read_value"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("set_text"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("read_text"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("children"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("parent"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("clear"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("remove"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("append_text"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("append"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("create"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("query_all"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("query"));s.push(2n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("query"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("element_by_id"));s.push(1n);s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("md5"));s.push(rt.bitstring([229,119,144,66,230,92,157,56,56,17,71,226,149,163,16,114],128));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("compile"));s.push(rt.nil());s.push(rt.atom("source"));s.push(rt.nil());s.push(108n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(100n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(105n);s.push(rt.cons(s.pop(),s.pop()));s.push(116n);s.push(rt.cons(s.pop(),s.pop()));s.push(110n);s.push(rt.cons(s.pop(),s.pop()));s.push(117n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(83n);s.push(rt.cons(s.pop(),s.pop()));s.push(74n);s.push(rt.cons(s.pop(),s.pop()));s.push(50n);s.push(rt.cons(s.pop(),s.pop()));s.push(109n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(66n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(101n);s.push(rt.cons(s.pop(),s.pop()));s.push(99n);s.push(rt.cons(s.pop(),s.pop()));s.push(97n);s.push(rt.cons(s.pop(),s.pop()));s.push(112n);s.push(rt.cons(s.pop(),s.pop()));s.push(115n);s.push(rt.cons(s.pop(),s.pop()));s.push(107n);s.push(rt.cons(s.pop(),s.pop()));s.push(114n);s.push(rt.cons(s.pop(),s.pop()));s.push(111n);s.push(rt.cons(s.pop(),s.pop()));s.push(119n);s.push(rt.cons(s.pop(),s.pop()));s.push(47n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("options"));s.push(rt.nil());s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("version"));s.push(rt.nil());s.push(55n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(46n);s.push(rt.cons(s.pop(),s.pop()));s.push(48n);s.push(rt.cons(s.pop(),s.pop()));s.push(49n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.atom("attributes"));s.push(rt.nil());s.push(rt.atom("vsn"));s.push(rt.nil());s.push(305014020328246547047663755177494777970n);s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));s.push(rt.tuple(s.splice(s.length-2,2)));s.push(rt.cons(s.pop(),s.pop()));return s.pop();}
   ];
   const literals = new Array(2);
   const literal = (rt, i) => literals[i] ??= literalBuilders[i](rt);
   runtime.registerModule(26, "dom", [
-    {name: "init", arity: 0, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "element_by_id", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 1; rt.raiseFunctionClause(rt.args(x, 0));
+            budget.line = 1; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
-            budget.line = 1; x[1] = 0n;
-            x[0] = literal(rt, 0);
-            return {type: 'tail', module: "erlang", name: "load_nif", args: rt.args(x, 2), external: true};
+            budget.line = 1; x[0] = rt.atom("nif_not_loaded");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
       }
     }},
-    {name: "element_by_id", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "query", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -42,14 +41,14 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "query", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "query", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 3; rt.raiseFunctionClause(rt.args(x, 1));
+            budget.line = 3; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
             budget.line = 3; x[0] = rt.atom("nif_not_loaded");
@@ -59,14 +58,14 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "query", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "query_all", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 4; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 4; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
             budget.line = 4; x[0] = rt.atom("nif_not_loaded");
@@ -76,7 +75,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "query_all", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "create", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -93,14 +92,14 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "create", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "append", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 6; rt.raiseFunctionClause(rt.args(x, 1));
+            budget.line = 6; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
             budget.line = 6; x[0] = rt.atom("nif_not_loaded");
@@ -110,7 +109,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "append", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "append_text", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -127,14 +126,14 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "append_text", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "remove", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 8; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 8; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
             budget.line = 8; x[0] = rt.atom("nif_not_loaded");
@@ -144,7 +143,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "remove", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "clear", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -161,7 +160,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "clear", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "parent", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -178,7 +177,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "parent", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "children", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -195,7 +194,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "children", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "read_text", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -212,23 +211,6 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "read_text", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        switch (pc) {
-          case 0: {
-            budget.line = 13; rt.raiseFunctionClause(rt.args(x, 1));
-          }
-          case 3: {
-            budget.line = 13; x[0] = rt.atom("nif_not_loaded");
-            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
     {name: "set_text", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
@@ -236,10 +218,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 14; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 13; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            budget.line = 14; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 13; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -253,7 +235,24 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 15; rt.raiseFunctionClause(rt.args(x, 1));
+            budget.line = 14; rt.raiseFunctionClause(rt.args(x, 1));
+          }
+          case 3: {
+            budget.line = 14; x[0] = rt.atom("nif_not_loaded");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "set_value", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 15; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
             budget.line = 15; x[0] = rt.atom("nif_not_loaded");
@@ -263,7 +262,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "set_value", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "get_attribute", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -280,14 +279,14 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "get_attribute", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "set_attribute", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 17; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 17; rt.raiseFunctionClause(rt.args(x, 3));
           }
           case 3: {
             budget.line = 17; x[0] = rt.atom("nif_not_loaded");
@@ -297,14 +296,14 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "set_attribute", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "remove_attribute", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 18; rt.raiseFunctionClause(rt.args(x, 3));
+            budget.line = 18; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
             budget.line = 18; x[0] = rt.atom("nif_not_loaded");
@@ -314,7 +313,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "remove_attribute", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "has_attribute", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -331,7 +330,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "has_attribute", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "add_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -348,7 +347,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "add_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "remove_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -365,7 +364,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "remove_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "toggle_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -382,7 +381,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "toggle_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "has_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -399,23 +398,6 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "has_class", arity: 2, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        switch (pc) {
-          case 0: {
-            budget.line = 24; rt.raiseFunctionClause(rt.args(x, 2));
-          }
-          case 3: {
-            budget.line = 24; x[0] = rt.atom("nif_not_loaded");
-            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
     {name: "set_style", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
@@ -423,10 +405,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 25; rt.raiseFunctionClause(rt.args(x, 3));
+            budget.line = 24; rt.raiseFunctionClause(rt.args(x, 3));
           }
           case 3: {
-            budget.line = 25; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 24; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -440,10 +422,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 26; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 25; rt.raiseFunctionClause(rt.args(x, 2));
           }
           case 3: {
-            budget.line = 26; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 25; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -457,10 +439,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 27; rt.raiseFunctionClause(rt.args(x, 3));
+            budget.line = 26; rt.raiseFunctionClause(rt.args(x, 3));
           }
           case 3: {
-            budget.line = 27; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 26; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -474,7 +456,24 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 28; rt.raiseFunctionClause(rt.args(x, 2));
+            budget.line = 27; rt.raiseFunctionClause(rt.args(x, 2));
+          }
+          case 3: {
+            budget.line = 27; x[0] = rt.atom("nif_not_loaded");
+            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "focus", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 28; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
             budget.line = 28; x[0] = rt.atom("nif_not_loaded");
@@ -484,7 +483,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "focus", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "blur", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -501,7 +500,7 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "blur", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
+    {name: "scroll_into_view", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
       const f = state?.f ?? [];
@@ -518,23 +517,6 @@ export function register(runtime) {
         }
       }
     }},
-    {name: "scroll_into_view", arity: 1, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
-      let pc = state ? state.pc : 3;
-      let y = state ? state.y : null;
-      const f = state?.f ?? [];
-      while (true) {
-        switch (pc) {
-          case 0: {
-            budget.line = 31; rt.raiseFunctionClause(rt.args(x, 1));
-          }
-          case 3: {
-            budget.line = 31; x[0] = rt.atom("nif_not_loaded");
-            return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
-          }
-          default: throw new Error('invalid BEAM program counter');
-        }
-      }
-    }},
     {name: "listen", arity: 3, exported: true, callReductions: true, run: (rt, x, state, budget, pid) => {
       let pc = state ? state.pc : 3;
       let y = state ? state.y : null;
@@ -542,10 +524,10 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 32; rt.raiseFunctionClause(rt.args(x, 3));
+            budget.line = 31; rt.raiseFunctionClause(rt.args(x, 3));
           }
           case 3: {
-            budget.line = 32; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 31; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
@@ -559,11 +541,29 @@ export function register(runtime) {
       while (true) {
         switch (pc) {
           case 0: {
-            budget.line = 33; rt.raiseFunctionClause(rt.args(x, 1));
+            budget.line = 32; rt.raiseFunctionClause(rt.args(x, 1));
           }
           case 3: {
-            budget.line = 33; x[0] = rt.atom("nif_not_loaded");
+            budget.line = 32; x[0] = rt.atom("nif_not_loaded");
             return {type: 'tail', module: "erlang", name: "nif_error", args: rt.args(x, 1), external: true};
+          }
+          default: throw new Error('invalid BEAM program counter');
+        }
+      }
+    }},
+    {name: "init", arity: 0, exported: false, callReductions: true, run: (rt, x, state, budget, pid) => {
+      let pc = state ? state.pc : 3;
+      let y = state ? state.y : null;
+      const f = state?.f ?? [];
+      while (true) {
+        switch (pc) {
+          case 0: {
+            budget.line = 33; rt.raiseFunctionClause(rt.args(x, 0));
+          }
+          case 3: {
+            budget.line = 33; x[1] = 0n;
+            x[0] = literal(rt, 0);
+            return {type: 'tail', module: "erlang", name: "load_nif", args: rt.args(x, 2), external: true};
           }
           default: throw new Error('invalid BEAM program counter');
         }
@@ -604,5 +604,5 @@ export function register(runtime) {
         }
       }
     }}
-  ], {onLoad: "init", locations: [["runtime/otp/src/dom.erl",12],["runtime/otp/src/dom.erl",14],["runtime/otp/src/dom.erl",15],["runtime/otp/src/dom.erl",16],["runtime/otp/src/dom.erl",17],["runtime/otp/src/dom.erl",18],["runtime/otp/src/dom.erl",19],["runtime/otp/src/dom.erl",20],["runtime/otp/src/dom.erl",21],["runtime/otp/src/dom.erl",22],["runtime/otp/src/dom.erl",23],["runtime/otp/src/dom.erl",24],["runtime/otp/src/dom.erl",25],["runtime/otp/src/dom.erl",26],["runtime/otp/src/dom.erl",27],["runtime/otp/src/dom.erl",28],["runtime/otp/src/dom.erl",29],["runtime/otp/src/dom.erl",30],["runtime/otp/src/dom.erl",31],["runtime/otp/src/dom.erl",32],["runtime/otp/src/dom.erl",33],["runtime/otp/src/dom.erl",34],["runtime/otp/src/dom.erl",35],["runtime/otp/src/dom.erl",36],["runtime/otp/src/dom.erl",37],["runtime/otp/src/dom.erl",38],["runtime/otp/src/dom.erl",39],["runtime/otp/src/dom.erl",40],["runtime/otp/src/dom.erl",41],["runtime/otp/src/dom.erl",42],["runtime/otp/src/dom.erl",43],["runtime/otp/src/dom.erl",44],["runtime/otp/src/dom.erl",45]], moduleInfo: rt => literal(rt, 1), atoms: ["add_class","append","append_text","attributes","blur","children","clear","compile","create","dom","element_by_id","erlang","focus","functions","get_attribute","get_module_info","get_property","get_style","has_attribute","has_class","init","listen","load_nif","md5","module_info","nif_error","nif_not_loaded","options","parent","query","query_all","read_text","read_value","remove","remove_attribute","remove_class","scroll_into_view","set_attribute","set_property","set_style","set_text","set_value","source","toggle_class","unlisten","version","vsn"]});
+  ], {onLoad: "init", locations: [["runtime/otp/src/dom.erl",32],["runtime/otp/src/dom.erl",37],["runtime/otp/src/dom.erl",42],["runtime/otp/src/dom.erl",47],["runtime/otp/src/dom.erl",52],["runtime/otp/src/dom.erl",57],["runtime/otp/src/dom.erl",61],["runtime/otp/src/dom.erl",66],["runtime/otp/src/dom.erl",70],["runtime/otp/src/dom.erl",74],["runtime/otp/src/dom.erl",78],["runtime/otp/src/dom.erl",83],["runtime/otp/src/dom.erl",87],["runtime/otp/src/dom.erl",92],["runtime/otp/src/dom.erl",96],["runtime/otp/src/dom.erl",101],["runtime/otp/src/dom.erl",105],["runtime/otp/src/dom.erl",109],["runtime/otp/src/dom.erl",113],["runtime/otp/src/dom.erl",118],["runtime/otp/src/dom.erl",123],["runtime/otp/src/dom.erl",127],["runtime/otp/src/dom.erl",131],["runtime/otp/src/dom.erl",135],["runtime/otp/src/dom.erl",140],["runtime/otp/src/dom.erl",146],["runtime/otp/src/dom.erl",152],["runtime/otp/src/dom.erl",157],["runtime/otp/src/dom.erl",162],["runtime/otp/src/dom.erl",167],["runtime/otp/src/dom.erl",178],["runtime/otp/src/dom.erl",183],["runtime/otp/src/dom.erl",185]], moduleInfo: rt => literal(rt, 1), atoms: ["add_class","append","append_text","attributes","blur","children","clear","compile","create","dom","element_by_id","erlang","focus","functions","get_attribute","get_module_info","get_property","get_style","has_attribute","has_class","init","listen","load_nif","md5","module_info","nif_error","nif_not_loaded","options","parent","query","query_all","read_text","read_value","remove","remove_attribute","remove_class","scroll_into_view","set_attribute","set_property","set_style","set_text","set_value","source","toggle_class","unlisten","version","vsn"]});
 }

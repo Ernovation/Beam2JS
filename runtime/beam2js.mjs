@@ -2571,9 +2571,28 @@ export class Runtime {
   }
 
   #moduleInfo(moduleName, arity, args) {
-    const table = this.modules.get(moduleName);
+    // The erlang module is provided by the runtime's BIF registry and is not
+    // imported as an ordinary module.
+    const table = this.modules.get(moduleName) ?? (moduleName === 'erlang' ? new Map() : undefined);
     if (!table) this.raiseError(this.atom('badarg'));
-    const exports = [...table.values()]
+    const exportedFunctions = [...table.values()];
+    // Erlang's module is backed by the runtime BIF registry rather than by a
+    // loaded BEAM module. Include those functions in module_info just as BEAM
+    // modules include their exported functions; the shell uses this list for
+    // function completion.
+    if (moduleName === 'erlang') {
+      for (const [key, bif] of callableBifs) {
+        if (bif.exported && !table.has(key)) {
+          const [name, functionArity] = JSON.parse(key);
+          exportedFunctions.push({name, arity: functionArity, exported: true});
+        }
+      }
+      for (const functionArity of [0, 1]) {
+        const key = JSON.stringify(['module_info', functionArity]);
+        if (!table.has(key)) exportedFunctions.push({name: 'module_info', arity: functionArity, exported: true});
+      }
+    }
+    const exports = exportedFunctions
       .filter(fn => fn.exported)
       .sort((left, right) => this.compare(this.atom(left.name), this.atom(right.name)) ||
         left.arity - right.arity)
@@ -4240,6 +4259,12 @@ export class Runtime {
 
   // Function lookup by name/arity, cached per module function table.
   #lookupFunction(module, name, arity) {
+    if (module === 'erlang' && name === 'module_info' && (arity === 0 || arity === 1)) {
+      return {
+        name, arity, exported: true,
+        run: (rt, args) => ({type: 'return', value: rt.#moduleInfo('erlang', arity, args)}),
+      };
+    }
     const table = this.modules.get(module);
     if (table === undefined) return undefined;
     let cache = this.#functionCache.get(module);

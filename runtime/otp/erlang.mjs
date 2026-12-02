@@ -567,7 +567,10 @@ export function erlangBifs() {
   def('dist_ctrl_get_opt', 2, rt => badarg(rt));
   def('module_loaded', 1, (rt, [module]) => {
     if (!isAtom(module)) badarg(rt);
-    return bool(rt, rt.modules.has(Symbol.keyFor(module)));
+    const name = Symbol.keyFor(module);
+    // The erlang module is implemented by the runtime's BIF registry, so it
+    // is loaded even though it has no ordinary module table.
+    return bool(rt, name === 'erlang' || rt.modules.has(name));
   });
   def('function_exported', 3, (rt, [module, name, arity]) => {
     if (!isAtom(module) || !isAtom(name) || typeof arity !== 'bigint') badarg(rt);
@@ -597,9 +600,6 @@ export function erlangBifs() {
   def('prepare_loading', 2, rt => rt.tuple([rt.atom('error'), rt.atom('badfile')]));
   def('finish_loading', 1, rt => rt.atom('ok'));
   def('call_on_load_function', 1, rt => badarg(rt));
-  def('module_info', 0, rt => rt.nil());
-  def('module_info', 1, (rt, [item]) => item === rt.atom('module') ? rt.atom('erlang') : rt.nil());
-
   def('garbage_collect', 0, rt => rt.atom('true'));
   def('garbage_collect', 1, rt => rt.atom('true'));
   def('garbage_collect', 2, rt => rt.atom('true'));
