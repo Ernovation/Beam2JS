@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101611">
+  <title>Gomoku — Beam2JS</title>
+  <link rel="stylesheet" href="../source-viewer.css">
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#101611; color:#edf3e9; --muted:#9aa99b; --line:rgba(207,225,199,.12); --green:#b7e4a0; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 48% -15%,rgba(121,160,91,.2),transparent 42rem),#101611 }
+    button { font:inherit; cursor:pointer }
+    .shell { width:min(1160px,calc(100% - 40px)); margin:auto; padding:24px 0 42px }
+    header { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:.84rem }
+    .brand { display:flex; align-items:center; gap:11px; color:#e7efdf; font-weight:750; letter-spacing:-.02em }
+    .mark { width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#c7e9a6,#78a766);color:#182417;font-size:1.2rem }
+    .connection { display:flex;align-items:center;gap:8px }.dot { width:7px;height:7px;border-radius:50%;background:#83cf92;box-shadow:0 0 12px #83cf92 }
+    .intro { padding:50px 0 28px }.eyebrow { color:var(--green);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase }
+    h1 { margin:9px 0 8px;font-size:clamp(2rem,4vw,3.35rem);letter-spacing:-.06em;line-height:1 }
+    .intro p { margin:0;color:var(--muted);font-size:.98rem }
+    .layout { display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;align-items:start }
+    .board-card,.side-card { border:1px solid var(--line);border-radius:20px;background:rgba(27,37,29,.84);box-shadow:0 24px 70px #0003 }
+    .board-card { padding:clamp(12px,2vw,24px) }
+    .board-wrap { width:min(100%,690px);margin:auto;aspect-ratio:1; padding:2.4%; border-radius:11px;background:linear-gradient(145deg,#d9b979,#b58d50);box-shadow:inset 0 2px 6px #fff5,0 12px 30px #0004 }
+    .board { width:100%;height:100%;display:grid;grid-template:repeat(15,1fr)/repeat(15,1fr);background-color:#cfad70;background-image:linear-gradient(#785a34aa 1px,transparent 1px),linear-gradient(90deg,#785a34aa 1px,transparent 1px);background-size:calc(100% / 15) calc(100% / 15);background-position:3.5714286% 3.5714286% }
+    .intersection { position:relative;display:grid;place-items:center;min-width:0;min-height:0;border:0;padding:0;background:transparent;color:transparent;line-height:1;font-size:clamp(10px,2.4vw,27px);z-index:0 }
+    .intersection:hover:empty::after { content:"";width:72%;height:72%;border-radius:50%;background:#18201955;position:absolute }
+    .intersection.stone-black,.intersection.stone-white { z-index:1 }
+    .intersection.stone-black::before,.intersection.stone-white::before { content:"●"; }
+    .stone-black { color:#18201a;text-shadow:0 1px 2px #ffffff77;filter:drop-shadow(0 2px 1px #0005) }
+    .stone-white { color:#f4f1e8;text-shadow:0 1px 2px #fff8;filter:drop-shadow(0 2px 1px #0006) }
+    .last-move { outline:2px solid #e8bc5c;outline-offset:-3px;border-radius:50% }
+    .board-caption { display:flex;justify-content:space-between;gap:12px;width:min(100%,690px);margin:14px auto 0;color:#9ca99c;font-size:.75rem }
+    .side-card { padding:22px; position:sticky;top:20px }
+    .turn-label { color:var(--muted);font-size:.73rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase }
+    .turn { display:flex;align-items:center;gap:12px;margin:12px 0 20px;font-size:1.12rem;font-weight:700;letter-spacing:-.02em }
+    .stone-icon { width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#65706a,#171c19 65%);box-shadow:0 2px 5px #0008 }
+    .stat { display:flex;justify-content:space-between;padding:15px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem }.stat strong { color:#eaf1e5;font-variant-numeric:tabular-nums }
+    .difficulty { display:grid;gap:8px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;font-weight:650 }
+    .difficulty select { width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#e5edf8;background:#111b2a;outline:none }
+    .difficulty select:focus { border-color:#b7e4a0;box-shadow:0 0 0 3px #b7e4a022 }
+    .new-game { width:100%;margin-top:16px;border:1px solid #c6e8ac55;border-radius:11px;padding:12px 14px;background:#b7e4a0;color:#182216;font-weight:800;transition:transform .15s,background .15s }.new-game:hover { background:#c7efae;transform:translateY(-1px) }
+    .tip { padding-top:18px;margin:18px 0 0;border-top:1px solid var(--line);color:#96a496;font-size:.8rem;line-height:1.55 }.tip strong { color:#dce7d7 }
+    footer { display:flex;justify-content:space-between;gap:15px;padding:22px 4px 0;color:#68776a;font-size:.76rem }
+    @media(max-width:850px) { .layout{grid-template-columns:1fr}.side-card{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.turn-label,.turn{grid-column:1}.stat{grid-column:2}.new-game,.tip{grid-column:1/-1}.turn{grid-row:2}.stat:nth-of-type(3){grid-row:1} }
+    @media(max-width:520px) { .shell{width:calc(100% - 24px);padding-top:16px}.intro{padding:36px 0 22px}.layout{gap:12px}.board-card{padding:9px;border-radius:15px}.board-wrap{padding:2%}.board-caption{font-size:.65rem}.side-card{padding:17px}.connection{font-size:.72rem}footer{font-size:.68rem} }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;transition:none!important} }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand"><span class="mark">●</span><span>BEAM2JS <span style="color:#718072;font-weight:500">/ GAMES</span></span></div><div class="connection"><span class="dot"></span><span id="connection-status">Erlang engine online</span></div></header>
+    <section class="intro"><div class="eyebrow">A classic, reimagined</div><h1>Gomoku</h1><p>Line up five stones. Outthink the computer. Every move is powered by Erlang.</p></section>
+    <section class="layout" aria-label="Gomoku game">
+      <article class="board-card"><div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Gomoku board"><button class="intersection" id="cell-0-0" type="button" aria-label="Row 1, column 1"></button>
+<button class="intersection" id="cell-0-1" type="button" aria-label="Row 1, column 2"></button>
+<button class="intersection" id="cell-0-2" type="button" aria-label="Row 1, column 3"></button>
+<button class="intersection" id="cell-0-3" type="button" aria-label="Row 1, column 4"></button>
+<button class="intersection" id="cell-0-4" type="button" aria-label="Row 1, column 5"></button>
+<button class="intersection" id="cell-0-5" type="button" aria-label="Row 1, column 6"></button>
+<button class="intersection" id="cell-0-6" type="button" aria-label="Row 1, column 7"></button>
+<button class="intersection" id="cell-0-7" type="button" aria-label="Row 1, column 8"></button>
+<button class="intersection" id="cell-0-8" type="button" aria-label="Row 1, column 9"></button>
+<button class="intersection" id="cell-0-9" type="button" aria-label="Row 1, column 10"></button>
+<button class="intersection" id="cell-0-10" type="button" aria-label="Row 1, column 11"></button>
+<button class="intersection" id="cell-0-11" type="button" aria-label="Row 1, column 12"></button>
+<button class="intersection" id="cell-0-12" type="button" aria-label="Row 1, column 13"></button>
+<button class="intersection" id="cell-0-13" type="button" aria-label="Row 1, column 14"></button>
+<button class="intersection" id="cell-0-14" type="button" aria-label="Row 1, column 15"></button>
+<button class="intersection" id="cell-1-0" type="button" aria-label="Row 2, column 1"></button>
+<button class="intersection" id="cell-1-1" type="button" aria-label="Row 2, column 2"></button>
+<button class="intersection" id="cell-1-2" type="button" aria-label="Row 2, column 3"></button>
+<button class="intersection" id="cell-1-3" type="button" aria-label="Row 2, column 4"></button>
+<button class="intersection" id="cell-1-4" type="button" aria-label="Row 2, column 5"></button>
+<button class="intersection" id="cell-1-5" type="button" aria-label="Row 2, column 6"></button>
+<button class="intersection" id="cell-1-6" type="button" aria-label="Row 2, column 7"></button>
+<button class="intersection" id="cell-1-7" type="button" aria-label="Row 2, column 8"></button>
+<button class="intersection" id="cell-1-8" type="button" aria-label="Row 2, column 9"></button>
+<button class="intersection" id="cell-1-9" type="button" aria-label="Row 2, column 10"></button>
+<button class="intersection" id="cell-1-10" type="button" aria-label="Row 2, column 11"></button>
+<button class="intersection" id="cell-1-11" type="button" aria-label="Row 2, column 12"></button>
+<button class="intersection" id="cell-1-12" type="button" aria-label="Row 2, column 13"></button>
+<button class="intersection" id="cell-1-13" type="button" aria-label="Row 2, column 14"></button>
+<button class="intersection" id="cell-1-14" type="button" aria-label="Row 2, column 15"></button>
+<button class="intersection" id="cell-2-0" type="button" aria-label="Row 3, column 1"></button>
+<button class="intersection" id="cell-2-1" type="button" aria-label="Row 3, column 2"></button>
+<button class="intersection" id="cell-2-2" type="button" aria-label="Row 3, column 3"></button>
+<button class="intersection" id="cell-2-3" type="button" aria-label="Row 3, column 4"></button>
+<button class="intersection" id="cell-2-4" type="button" aria-label="Row 3, column 5"></button>
+<button class="intersection" id="cell-2-5" type="button" aria-label="Row 3, column 6"></button>
+<button class="intersection" id="cell-2-6" type="button" aria-label="Row 3, column 7"></button>
+<button class="intersection" id="cell-2-7" type="button" aria-label="Row 3, column 8"></button>
+<button class="intersection" id="cell-2-8" type="button" aria-label="Row 3, column 9"></button>
+<button class="intersection" id="cell-2-9" type="button" aria-label="Row 3, column 10"></button>
+<button class="intersection" id="cell-2-10" type="button" aria-label="Row 3, column 11"></button>
+<button class="intersection" id="cell-2-11" type="button" aria-label="Row 3, column 12"></button>
+<button class="intersection" id="cell-2-12" type="button" aria-label="Row 3, column 13"></button>
+<button class="intersection" id="cell-2-13" type="button" aria-label="Row 3, column 14"></button>
+<button class="intersection" id="cell-2-14" type="button" aria-label="Row 3, column 15"></button>
+<button class="intersection" id="cell-3-0" type="button" aria-label="Row 4, column 1"></button>
+<button class="intersection" id="cell-3-1" type="button" aria-label="Row 4, column 2"></button>
+<button class="intersection" id="cell-3-2" type="button" aria-label="Row 4, column 3"></button>
+<button class="intersection" id="cell-3-3" type="button" aria-label="Row 4, column 4"></button>
+<button class="intersection" id="cell-3-4" type="button" aria-label="Row 4, column 5"></button>
+<button class="intersection" id="cell-3-5" type="button" aria-label="Row 4, column 6"></button>
+<button class="intersection" id="cell-3-6" type="button" aria-label="Row 4, column 7"></button>
+<button class="intersection" id="cell-3-7" type="button" aria-label="Row 4, column 8"></button>
+<button class="intersection" id="cell-3-8" type="button" aria-label="Row 4, column 9"></button>
+<button class="intersection" id="cell-3-9" type="button" aria-label="Row 4, column 10"></button>
+<button class="intersection" id="cell-3-10" type="button" aria-label="Row 4, column 11"></button>
+<button class="intersection" id="cell-3-11" type="button" aria-label="Row 4, column 12"></button>
+<button class="intersection" id="cell-3-12" type="button" aria-label="Row 4, column 13"></button>
+<button class="intersection" id="cell-3-13" type="button" aria-label="Row 4, column 14"></button>
+<button class="intersection" id="cell-3-14" type="button" aria-label="Row 4, column 15"></button>
+<button class="intersection" id="cell-4-0" type="button" aria-label="Row 5, column 1"></button>
+<button class="intersection" id="cell-4-1" type="button" aria-label="Row 5, column 2"></button>
+<button class="intersection" id="cell-4-2" type="button" aria-label="Row 5, column 3"></button>
+<button class="intersection" id="cell-4-3" type="button" aria-label="Row 5, column 4"></button>
+<button class="intersection" id="cell-4-4" type="button" aria-label="Row 5, column 5"></button>
+<button class="intersection" id="cell-4-5" type="button" aria-label="Row 5, column 6"></button>
+<button class="intersection" id="cell-4-6" type="button" aria-label="Row 5, column 7"></button>
+<button class="intersection" id="cell-4-7" type="button" aria-label="Row 5, column 8"></button>
+<button class="intersection" id="cell-4-8" type="button" aria-label="Row 5, column 9"></button>
+<button class="intersection" id="cell-4-9" type="button" aria-label="Row 5, column 10"></button>
+<button class="intersection" id="cell-4-10" type="button" aria-label="Row 5, column 11"></button>
+<button class="intersection" id="cell-4-11" type="button" aria-label="Row 5, column 12"></button>
+<button class="intersection" id="cell-4-12" type="button" aria-label="Row 5, column 13"></button>
+<button class="intersection" id="cell-4-13" type="button" aria-label="Row 5, column 14"></button>
+<button class="intersection" id="cell-4-14" type="button" aria-label="Row 5, column 15"></button>
+<button class="intersection" id="cell-5-0" type="button" aria-label="Row 6, column 1"></button>
+<button class="intersection" id="cell-5-1" type="button" aria-label="Row 6, column 2"></button>
+<button class="intersection" id="cell-5-2" type="button" aria-label="Row 6, column 3"></button>
+<button class="intersection" id="cell-5-3" type="button" aria-label="Row 6, column 4"></button>
+<button class="intersection" id="cell-5-4" type="button" aria-label="Row 6, column 5"></button>
+<button class="intersection" id="cell-5-5" type="button" aria-label="Row 6, column 6"></button>
+<button class="intersection" id="cell-5-6" type="button" aria-label="Row 6, column 7"></button>
+<button class="intersection" id="cell-5-7" type="button" aria-label="Row 6, column 8"></button>
+<button class="intersection" id="cell-5-8" type="button" aria-label="Row 6, column 9"></button>
+<button class="intersection" id="cell-5-9" type="button" aria-label="Row 6, column 10"></button>
+<button class="intersection" id="cell-5-10" type="button" aria-label="Row 6, column 11"></button>
+<button class="intersection" id="cell-5-11" type="button" aria-label="Row 6, column 12"></button>
+<button class="intersection" id="cell-5-12" type="button" aria-label="Row 6, column 13"></button>
+<button class="intersection" id="cell-5-13" type="button" aria-label="Row 6, column 14"></button>
+<button class="intersection" id="cell-5-14" type="button" aria-label="Row 6, column 15"></button>
+<button class="intersection" id="cell-6-0" type="button" aria-label="Row 7, column 1"></button>
+<button class="intersection" id="cell-6-1" type="button" aria-label="Row 7, column 2"></button>
+<button class="intersection" id="cell-6-2" type="button" aria-label="Row 7, column 3"></button>
+<button class="intersection" id="cell-6-3" type="button" aria-label="Row 7, column 4"></button>
+<button class="intersection" id="cell-6-4" type="button" aria-label="Row 7, column 5"></button>
+<button class="intersection" id="cell-6-5" type="button" aria-label="Row 7, column 6"></button>
+<button class="intersection" id="cell-6-6" type="button" aria-label="Row 7, column 7"></button>
+<button class="intersection" id="cell-6-7" type="button" aria-label="Row 7, column 8"></button>
+<button class="intersection" id="cell-6-8" type="button" aria-label="Row 7, column 9"></button>
+<button class="intersection" id="cell-6-9" type="button" aria-label="Row 7, column 10"></button>
+<button class="intersection" id="cell-6-10" type="button" aria-label="Row 7, column 11"></button>
+<button class="intersection" id="cell-6-11" type="button" aria-label="Row 7, column 12"></button>
+<button class="intersection" id="cell-6-12" type="button" aria-label="Row 7, column 13"></button>
+<button class="intersection" id="cell-6-13" type="button" aria-label="Row 7, column 14"></button>
+<button class="intersection" id="cell-6-14" type="button" aria-label="Row 7, column 15"></button>
+<button class="intersection" id="cell-7-0" type="button" aria-label="Row 8, column 1"></button>
+<button class="intersection" id="cell-7-1" type="button" aria-label="Row 8, column 2"></button>
+<button class="intersection" id="cell-7-2" type="button" aria-label="Row 8, column 3"></button>
+<button class="intersection" id="cell-7-3" type="button" aria-label="Row 8, column 4"></button>
+<button class="intersection" id="cell-7-4" type="button" aria-label="Row 8, column 5"></button>
+<button class="intersection" id="cell-7-5" type="button" aria-label="Row 8, column 6"></button>
+<button class="intersection" id="cell-7-6" type="button" aria-label="Row 8, column 7"></button>
+<button class="intersection" id="cell-7-7" type="button" aria-label="Row 8, column 8"></button>
+<button class="intersection" id="cell-7-8" type="button" aria-label="Row 8, column 9"></button>
+<button class="intersection" id="cell-7-9" type="button" aria-label="Row 8, column 10"></button>
+<button class="intersection" id="cell-7-10" type="button" aria-label="Row 8, column 11"></button>
+<button class="intersection" id="cell-7-11" type="button" aria-label="Row 8, column 12"></button>
+<button class="intersection" id="cell-7-12" type="button" aria-label="Row 8, column 13"></button>
+<button class="intersection" id="cell-7-13" type="button" aria-label="Row 8, column 14"></button>
+<button class="intersection" id="cell-7-14" type="button" aria-label="Row 8, column 15"></button>
+<button class="intersection" id="cell-8-0" type="button" aria-label="Row 9, column 1"></button>
+<button class="intersection" id="cell-8-1" type="button" aria-label="Row 9, column 2"></button>
+<button class="intersection" id="cell-8-2" type="button" aria-label="Row 9, column 3"></button>
+<button class="intersection" id="cell-8-3" type="button" aria-label="Row 9, column 4"></button>
+<button class="intersection" id="cell-8-4" type="button" aria-label="Row 9, column 5"></button>
+<button class="intersection" id="cell-8-5" type="button" aria-label="Row 9, column 6"></button>
+<button class="intersection" id="cell-8-6" type="button" aria-label="Row 9, column 7"></button>
+<button class="intersection" id="cell-8-7" type="button" aria-label="Row 9, column 8"></button>
+<button class="intersection" id="cell-8-8" type="button" aria-label="Row 9, column 9"></button>
+<button class="intersection" id="cell-8-9" type="button" aria-label="Row 9, column 10"></button>
+<button class="intersection" id="cell-8-10" type="button" aria-label="Row 9, column 11"></button>
+<button class="intersection" id="cell-8-11" type="button" aria-label="Row 9, column 12"></button>
+<button class="intersection" id="cell-8-12" type="button" aria-label="Row 9, column 13"></button>
+<button class="intersection" id="cell-8-13" type="button" aria-label="Row 9, column 14"></button>
+<button class="intersection" id="cell-8-14" type="button" aria-label="Row 9, column 15"></button>
+<button class="intersection" id="cell-9-0" type="button" aria-label="Row 10, column 1"></button>
+<button class="intersection" id="cell-9-1" type="button" aria-label="Row 10, column 2"></button>
+<button class="intersection" id="cell-9-2" type="button" aria-label="Row 10, column 3"></button>
+<button class="intersection" id="cell-9-3" type="button" aria-label="Row 10, column 4"></button>
+<button class="intersection" id="cell-9-4" type="button" aria-label="Row 10, column 5"></button>
+<button class="intersection" id="cell-9-5" type="button" aria-label="Row 10, column 6"></button>
+<button class="intersection" id="cell-9-6" type="button" aria-label="Row 10, column 7"></button>
+<button class="intersection" id="cell-9-7" type="button" aria-label="Row 10, column 8"></button>
+<button class="intersection" id="cell-9-8" type="button" aria-label="Row 10, column 9"></button>
+<button class="intersection" id="cell-9-9" type="button" aria-label="Row 10, column 10"></button>
+<button class="intersection" id="cell-9-10" type="button" aria-label="Row 10, column 11"></button>
+<button class="intersection" id="cell-9-11" type="button" aria-label="Row 10, column 12"></button>
+<button class="intersection" id="cell-9-12" type="button" aria-label="Row 10, column 13"></button>
+<button class="intersection" id="cell-9-13" type="button" aria-label="Row 10, column 14"></button>
+<button class="intersection" id="cell-9-14" type="button" aria-label="Row 10, column 15"></button>
+<button class="intersection" id="cell-10-0" type="button" aria-label="Row 11, column 1"></button>
+<button class="intersection" id="cell-10-1" type="button" aria-label="Row 11, column 2"></button>
+<button class="intersection" id="cell-10-2" type="button" aria-label="Row 11, column 3"></button>
+<button class="intersection" id="cell-10-3" type="button" aria-label="Row 11, column 4"></button>
+<button class="intersection" id="cell-10-4" type="button" aria-label="Row 11, column 5"></button>
+<button class="intersection" id="cell-10-5" type="button" aria-label="Row 11, column 6"></button>
+<button class="intersection" id="cell-10-6" type="button" aria-label="Row 11, column 7"></button>
+<button class="intersection" id="cell-10-7" type="button" aria-label="Row 11, column 8"></button>
+<button class="intersection" id="cell-10-8" type="button" aria-label="Row 11, column 9"></button>
+<button class="intersection" id="cell-10-9" type="button" aria-label="Row 11, column 10"></button>
+<button class="intersection" id="cell-10-10" type="button" aria-label="Row 11, column 11"></button>
+<button class="intersection" id="cell-10-11" type="button" aria-label="Row 11, column 12"></button>
+<button class="intersection" id="cell-10-12" type="button" aria-label="Row 11, column 13"></button>
+<button class="intersection" id="cell-10-13" type="button" aria-label="Row 11, column 14"></button>
+<button class="intersection" id="cell-10-14" type="button" aria-label="Row 11, column 15"></button>
+<button class="intersection" id="cell-11-0" type="button" aria-label="Row 12, column 1"></button>
+<button class="intersection" id="cell-11-1" type="button" aria-label="Row 12, column 2"></button>
+<button class="intersection" id="cell-11-2" type="button" aria-label="Row 12, column 3"></button>
+<button class="intersection" id="cell-11-3" type="button" aria-label="Row 12, column 4"></button>
+<button class="intersection" id="cell-11-4" type="button" aria-label="Row 12, column 5"></button>
+<button class="intersection" id="cell-11-5" type="button" aria-label="Row 12, column 6"></button>
+<button class="intersection" id="cell-11-6" type="button" aria-label="Row 12, column 7"></button>
+<button class="intersection" id="cell-11-7" type="button" aria-label="Row 12, column 8"></button>
+<button class="intersection" id="cell-11-8" type="button" aria-label="Row 12, column 9"></button>
+<button class="intersection" id="cell-11-9" type="button" aria-label="Row 12, column 10"></button>
+<button class="intersection" id="cell-11-10" type="button" aria-label="Row 12, column 11"></button>
+<button class="intersection" id="cell-11-11" type="button" aria-label="Row 12, column 12"></button>
+<button class="intersection" id="cell-11-12" type="button" aria-label="Row 12, column 13"></button>
+<button class="intersection" id="cell-11-13" type="button" aria-label="Row 12, column 14"></button>
+<button class="intersection" id="cell-11-14" type="button" aria-label="Row 12, column 15"></button>
+<button class="intersection" id="cell-12-0" type="button" aria-label="Row 13, column 1"></button>
+<button class="intersection" id="cell-12-1" type="button" aria-label="Row 13, column 2"></button>
+<button class="intersection" id="cell-12-2" type="button" aria-label="Row 13, column 3"></button>
+<button class="intersection" id="cell-12-3" type="button" aria-label="Row 13, column 4"></button>
+<button class="intersection" id="cell-12-4" type="button" aria-label="Row 13, column 5"></button>
+<button class="intersection" id="cell-12-5" type="button" aria-label="Row 13, column 6"></button>
+<button class="intersection" id="cell-12-6" type="button" aria-label="Row 13, column 7"></button>
+<button class="intersection" id="cell-12-7" type="button" aria-label="Row 13, column 8"></button>
+<button class="intersection" id="cell-12-8" type="button" aria-label="Row 13, column 9"></button>
+<button class="intersection" id="cell-12-9" type="button" aria-label="Row 13, column 10"></button>
+<button class="intersection" id="cell-12-10" type="button" aria-label="Row 13, column 11"></button>
+<button class="intersection" id="cell-12-11" type="button" aria-label="Row 13, column 12"></button>
+<button class="intersection" id="cell-12-12" type="button" aria-label="Row 13, column 13"></button>
+<button class="intersection" id="cell-12-13" type="button" aria-label="Row 13, column 14"></button>
+<button class="intersection" id="cell-12-14" type="button" aria-label="Row 13, column 15"></button>
+<button class="intersection" id="cell-13-0" type="button" aria-label="Row 14, column 1"></button>
+<button class="intersection" id="cell-13-1" type="button" aria-label="Row 14, column 2"></button>
+<button class="intersection" id="cell-13-2" type="button" aria-label="Row 14, column 3"></button>
+<button class="intersection" id="cell-13-3" type="button" aria-label="Row 14, column 4"></button>
+<button class="intersection" id="cell-13-4" type="button" aria-label="Row 14, column 5"></button>
+<button class="intersection" id="cell-13-5" type="button" aria-label="Row 14, column 6"></button>
+<button class="intersection" id="cell-13-6" type="button" aria-label="Row 14, column 7"></button>
+<button class="intersection" id="cell-13-7" type="button" aria-label="Row 14, column 8"></button>
+<button class="intersection" id="cell-13-8" type="button" aria-label="Row 14, column 9"></button>
+<button class="intersection" id="cell-13-9" type="button" aria-label="Row 14, column 10"></button>
+<button class="intersection" id="cell-13-10" type="button" aria-label="Row 14, column 11"></button>
+<button class="intersection" id="cell-13-11" type="button" aria-label="Row 14, column 12"></button>
+<button class="intersection" id="cell-13-12" type="button" aria-label="Row 14, column 13"></button>
+<button class="intersection" id="cell-13-13" type="button" aria-label="Row 14, column 14"></button>
+<button class="intersection" id="cell-13-14" type="button" aria-label="Row 14, column 15"></button>
+<button class="intersection" id="cell-14-0" type="button" aria-label="Row 15, column 1"></button>
+<button class="intersection" id="cell-14-1" type="button" aria-label="Row 15, column 2"></button>
+<button class="intersection" id="cell-14-2" type="button" aria-label="Row 15, column 3"></button>
+<button class="intersection" id="cell-14-3" type="button" aria-label="Row 15, column 4"></button>
+<button class="intersection" id="cell-14-4" type="button" aria-label="Row 15, column 5"></button>
+<button class="intersection" id="cell-14-5" type="button" aria-label="Row 15, column 6"></button>
+<button class="intersection" id="cell-14-6" type="button" aria-label="Row 15, column 7"></button>
+<button class="intersection" id="cell-14-7" type="button" aria-label="Row 15, column 8"></button>
+<button class="intersection" id="cell-14-8" type="button" aria-label="Row 15, column 9"></button>
+<button class="intersection" id="cell-14-9" type="button" aria-label="Row 15, column 10"></button>
+<button class="intersection" id="cell-14-10" type="button" aria-label="Row 15, column 11"></button>
+<button class="intersection" id="cell-14-11" type="button" aria-label="Row 15, column 12"></button>
+<button class="intersection" id="cell-14-12" type="button" aria-label="Row 15, column 13"></button>
+<button class="intersection" id="cell-14-13" type="button" aria-label="Row 15, column 14"></button>
+<button class="intersection" id="cell-14-14" type="button" aria-label="Row 15, column 15"></button></div></div><div class="board-caption"><span>15 × 15 board</span><span>Connect five stones in any direction</span></div></article>
+      <aside class="side-card"><div class="turn-label">Current game</div><div class="turn"><span class="stone-icon"></span><span id="game-status" aria-live="polite">Your turn - place a black stone</span></div><div class="stat"><span>Moves played</span><strong id="move-count">0</strong></div><div class="stat"><span>Your side</span><strong>Black</strong></div><label class="difficulty" for="difficulty">Computer difficulty<select id="difficulty"><option value="easy">Easy</option><option value="club" selected>Club</option><option value="expert">Expert</option></select></label><button id="new-game" class="new-game" type="button">New game <span aria-hidden="true">↗</span></button><p class="tip"><strong>How to play</strong><br>Take turns placing a stone. First to connect five wins. The computer plays white.<br><br><strong>Levels</strong><br>Easy favors its own lines. Club blocks immediate wins. Expert also weighs the strongest reply and open-ended threats.</p></aside>
+    </section>
+    <footer><span>Gomoku · Beam2JS browser example</span><span>Compiled from Erlang</span></footer>
+    <details class="source-viewer" data-erlang-source="./gomoku.erl">
+      <summary>View the Erlang source</summary>
+      <pre><code>Loading source...</code></pre>
+    </details>
+  </main>
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Sudoku Solver — Beam2JS</title>
+  <link rel="stylesheet" href="../source-viewer.css">
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b1120;color:#e5edf8;--muted:#91a1b7;--line:#ffffff1a;--mint:#6ee7b7;--panel:#142035d9}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 13% 0%,#34d39920,transparent 35rem),radial-gradient(circle at 92% 20%,#60a5fa1b,transparent 28rem),#0b1120}button,input{font:inherit}button{cursor:pointer}
+    .shell{width:min(1060px,calc(100% - 40px));margin:auto;padding:25px 0 56px}.topbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.84rem}.brand{display:flex;align-items:center;gap:11px;color:#e7edf5;font-weight:750}.mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#6ee7b7,#60a5fa);color:#082019;font-size:1.15rem}.engine{display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:#83cf92;box-shadow:0 0 12px #83cf92}
+    .intro{padding:60px 0 34px}.eyebrow{color:var(--mint);font-size:.74rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}h1{font-size:clamp(2.4rem,6vw,4.4rem);letter-spacing:-.065em;line-height:.96;margin:11px 0 14px}.intro p{max-width:660px;color:#aab9cc;font-size:1.05rem;line-height:1.65;margin:0}
+    .workspace{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}.board-card,.side-card{border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 24px 70px #0003}.board-card{padding:clamp(14px,2.4vw,25px)}.board{width:min(100%,590px);aspect-ratio:1;margin:auto;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);border:2px solid #71839b;border-radius:5px;overflow:hidden;background:#0e1728}
+    .cell{min-width:0;width:100%;height:100%;border:0;border-right:1px solid #ffffff20;border-bottom:1px solid #ffffff20;border-radius:0;text-align:center;padding:0;color:#dbeafe;background:#111d31;font-size:clamp(1rem,3.8vw,1.8rem);font-weight:550;outline:none;font-variant-numeric:tabular-nums}.cell:nth-child(3n){border-right:2px solid #71839b}.cell:nth-child(9n){border-right:0}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #71839b}.cell:focus{position:relative;z-index:1;background:#173044;box-shadow:inset 0 0 0 2px var(--mint)}.cell.given{color:#f3f6fa;font-weight:800;background:#17253a}.cell.solved{color:#6ee7b7}.cell.invalid{background:#5b2635;color:#fecdd3}
+    .board-note{margin:14px auto 0;width:min(100%,590px);color:var(--muted);font-size:.8rem;line-height:1.5}.side-card{padding:22px;position:sticky;top:20px}.side-card h2{margin:0 0 6px;font-size:1.08rem}.side-copy{margin:0 0 18px;color:var(--muted);font-size:.85rem;line-height:1.55}.actions{display:grid;gap:9px}.button{border:0;border-radius:11px;padding:12px 14px;background:var(--mint);color:#082019;font-weight:800;transition:transform .15s,background .15s}.button:hover{transform:translateY(-1px);background:#8af0c5}.button.secondary{border:1px solid var(--line);background:#263650;color:#d3deec}.button.secondary:hover{background:#334866}.status{min-height:42px;margin:17px 0 0;padding-top:14px;border-top:1px solid var(--line);color:#c6d4e4;font-size:.86rem;line-height:1.5}.status[data-kind="error"]{color:#fda4af}.source-viewer{margin-top:24px}
+    footer{margin-top:24px;color:#687a93;font-size:.78rem}@media(max-width:780px){.workspace{grid-template-columns:1fr}.side-card{position:static}.actions{grid-template-columns:repeat(3,1fr)}.actions .button{padding:11px 8px;font-size:.84rem}}@media(max-width:520px){.shell{width:calc(100% - 24px);padding-top:17px}.intro{padding:42px 0 24px}.board-card{padding:9px;border-radius:15px}.cell{font-size:clamp(.9rem,6vw,1.5rem)}.side-card{padding:17px}.topbar{font-size:.72rem}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><div class="brand"><span class="mark">▦</span><span>BEAM2JS <span style="color:#718197;font-weight:500">/ PUZZLES</span></span></div><div class="engine"><span class="dot"></span><span>Erlang solver ready</span></div></header>
+    <section class="intro"><div class="eyebrow">Backtracking · Erlang</div><h1>Sudoku solver</h1><p>Enter a puzzle or start with the sample. The grid is validated and solved by the project's pure Erlang backtracking solver, running in your browser.</p></section>
+    <section class="workspace" aria-label="Sudoku solver">
+      <article class="board-card"><div id="board" class="board" role="group" aria-label="Sudoku puzzle grid"></div><p class="board-note">Select a cell and enter a digit from 1 to 9. Leave empty cells blank. Conflicting clues are reported by the Erlang solver.</p></article>
+      <aside class="side-card"><h2>Your puzzle</h2><p class="side-copy">Solve the current grid, reload the sample puzzle, or clear the board and enter your own.</p><div class="actions"><button id="solve" class="button" type="button">Solve puzzle</button><button id="sample" class="button secondary" type="button">Load sample</button><button id="clear" class="button secondary" type="button">Clear grid</button></div><p id="status" class="status" role="status" aria-live="polite">Loading Erlang solver...</p></aside>
+    </section>
+    <details class="source-viewer" data-erlang-source="./sudoku.erl"><summary>View the Erlang source</summary><pre><code>Loading source...</code></pre></details>
+    <footer>Sudoku · Beam2JS browser example · Compiled from Erlang</footer>
+  </main>
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>

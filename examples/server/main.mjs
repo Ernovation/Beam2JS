@@ -1,4 +1,5 @@
 import {Runtime} from '../../runtime/beam2js.mjs';
+import '../source-viewer.mjs';
 
 // The server compiles <module>.mjs requests under /modules/ from BEAM files.
 const runtime = new Runtime({moduleBaseURL: new URL('/modules/', document.baseURI)});

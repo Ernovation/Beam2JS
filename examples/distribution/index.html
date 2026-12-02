@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <title>Beam2JS browser distribution demo</title>
+    <link rel="stylesheet" href="../source-viewer.css">
   </head>
   <body>
     <h1>Beam2JS browser distribution demo</h1>
@@ -27,6 +28,10 @@
     </form>
     <h2>Messages</h2>
     <ul id="messages" aria-live="polite"></ul>
+    <details class="source-viewer" data-erlang-source="./distribution_demo.erl">
+      <summary>View the Erlang source</summary>
+      <pre><code>Loading source...</code></pre>
+    </details>
     <script type="module" src="./main.mjs"></script>
   </body>
 </html>

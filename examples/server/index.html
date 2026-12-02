@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <title>Beam2JS server demo</title>
+    <link rel="stylesheet" href="../source-viewer.css">
   </head>
   <body>
     <h1>Beam2JS server demo</h1>
@@ -16,6 +17,10 @@
     </form>
     <dl id="result"></dl>
     <p id="status" role="status">Loading...</p>
+    <details class="source-viewer" data-erlang-source="./server_demo.erl">
+      <summary>View the Erlang source</summary>
+      <pre><code>Loading source...</code></pre>
+    </details>
     <script type="module" src="./main.mjs"></script>
   </body>
 </html>

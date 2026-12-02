@@ -1,8 +1,9 @@
 import {Runtime} from '../../runtime/beam2js.mjs';
+import '../source-viewer.mjs';
 import {decodeDistributedTerm, encodeDistributedTerm} from '../../runtime/otp/etf.mjs';
 import {pidAddress} from '../../runtime/distribution.mjs';
 
-const runtime = new Runtime({moduleBaseURL: new URL('./', import.meta.url)});
+const runtime = new Runtime({moduleBaseURL: new URL('/modules/', document.baseURI)});
 const status = document.getElementById('status');
 const localPid = document.getElementById('local-pid');
 const peerPid = document.getElementById('peer-pid');

@@ -46,15 +46,15 @@ examples (see [Development commands](#development-commands)).
 ### Sudoku solver
 
 The [Sudoku example](examples/sudoku/sudoku.erl) is a pure Erlang backtracking
-solver that runs in Node.js:
+solver with an editable browser interface:
 
 ```sh
 rebar3 demo sudoku
 ```
 
-This compiles `sudoku.erl` to `_build/sudoku/sudoku.beam`, compiles that to
-`_build/sudoku/sudoku.mjs` and runs [run.mjs](examples/sudoku/run.mjs) with
-Node.js.
+This compiles `sudoku.erl` and serves the page at the printed
+`/examples/sudoku/` URL. Edit the 9×9 grid and choose **Solve puzzle** to call
+`sudoku:solve/1` in the browser. The page also shows the Erlang source.
 
 `sudoku:solve/1` takes nine rows of nine integers, using `0` for an empty cell.
 It returns `{ok, Grid}` for the first solution, `invalid` for malformed input
@@ -69,7 +69,7 @@ Build the example's BEAM files and serve them with the Beam2JS web server:
 rebar3 demo browser        # add --port 8000 if port 8080 is taken
 ```
 
-This runs `beam2js serve --beam-dir _build/browser --module-root /examples/browser/`.
+This runs the Beam2JS web server with the browser example on the Erlang code path.
 Open <http://localhost:8080/examples/browser/> (the page, not the server root
 `http://localhost:8080/`, which has no application) and stop the server with
 Ctrl-C. The Erlang process listens for click, submit and mouse-move events, updates the
@@ -79,6 +79,33 @@ page, and exits when you select **Stop process**. The runtime requests
 implementation is loaded from the bundled DOM adapter by the module's
 `-on_load` initializer. The example uses browser APIs through this
 capability-based module; it is not a general JavaScript interop layer.
+
+### Gomoku
+
+Play a browser based game of Gomoku against the computer:
+
+```sh
+rebar3 demo gomoku        # add --port 8000 if port 8080 is taken
+```
+
+Open the printed `/examples/gomoku/` URL. The Erlang process owns the board,
+checks for five in a row, and chooses the computer's moves. Choose Easy, Club
+or Expert; the stronger levels block immediate wins and score open-ended line
+patterns, with Expert also weighing the strongest reply. The page includes the
+Erlang source behind the game.
+
+### All examples
+
+Build the examples and serve them from one landing page:
+
+```sh
+rebar3 demo all         # add --port 8000 if port 8080 is taken
+```
+
+Open the printed `/examples/` URL to choose the browser demo, Gomoku, Sudoku,
+distribution demo, server demo or interactive shell. The relevant browser
+examples include a **View the Erlang source** panel; the interactive shell does
+not.
 
 ### Browser-to-browser distribution demo
 
