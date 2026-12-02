@@ -95,6 +95,10 @@ export function domFunctions(runtime, document) {
 
   function eventMap(rt, event) {
     const entries = [];
+    const targetId = event.target?.id;
+    if (typeof targetId === 'string' && targetId !== '') {
+      entries.push([rt.atom('target_id'), binary(targetId)]);
+    }
     for (const name in event) {
       let value;
       try {

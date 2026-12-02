@@ -676,7 +676,7 @@ function keyFind(rt, key, position, list) {
   return null;
 }
 const bundledModules = new Set(['erts_internal', 'persistent_term', 'atomics', 'counters', 'prim_eval', 'maps', 'lists',
-  'beam2js_user', 'beam2js_shell', 'prim_file', 'prim_buffer', 'prim_tty', 'dom']);
+  'beam2js_user', 'beam2js_shell', 'prim_file', 'prim_buffer', 'prim_tty', 'dom', 'crypto']);
 
 const moduleBifs = new Map([['lists', [
   ['reverse', 2, (rt, [list, tail]) => {
@@ -2512,8 +2512,8 @@ export class Runtime {
       try {
         source = await import(new URL(`${path}.nif.mjs`, this.#moduleBaseURL).href);
       } catch (error) {
-        if (name !== 'dom') throw error;
-        source = await import(new URL('./otp/lib/dom.nif.mjs', import.meta.url).href);
+        if (!['dom', 'crypto'].includes(name)) throw error;
+        source = await import(new URL(`./otp/lib/${encodeURIComponent(name)}.nif.mjs`, import.meta.url).href);
       }
       if (typeof source.nif !== 'function') throw new TypeError(`NIF ${name} has no nif function`);
       const functions = await source.nif(this, info);

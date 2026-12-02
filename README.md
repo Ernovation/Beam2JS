@@ -43,6 +43,23 @@ branches and mailbox scans. Recompile existing modules to use this accounting;
 Each example runs with one command that first builds the compiler and the
 examples (see [Development commands](#development-commands)).
 
+### Crypto module
+
+The [crypto example](examples/crypto/crypto_demo.erl) runs the bundled Erlang
+`crypto` module through its JavaScript NIF:
+
+```sh
+rebar3 demo crypto
+```
+
+It prints SHA-256 and SHA-512 digests, HMAC-SHA-256, an AES-128-CBC
+encrypt/decrypt round trip and the size of generated random bytes. The bundled
+API supports `hash/2`, `hash/3`, incremental hash contexts, `mac/4` for HMAC,
+`strong_rand_bytes/1`, and `crypto_one_time/5` for AES-CBC, AES-CTR and
+AES-GCM. It uses the Web Crypto API, so it works in browsers served from a
+secure context and in modern Node.js. Data, keys and IVs must be byte-aligned
+binaries.
+
 ### Sudoku solver
 
 The [Sudoku example](examples/sudoku/sudoku.erl) is a pure Erlang backtracking

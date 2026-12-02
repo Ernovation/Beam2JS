@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beam2JS · Crypto workbench</title>
+  <link rel="stylesheet" href="/examples/source-viewer.css">
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101827;color:#e5edf8}
+    *{box-sizing:border-box}body{max-width:820px;margin:42px auto;padding:0 20px}h1{margin-bottom:6px;letter-spacing:-.03em}
+    p,.hint{color:#aab9cc}.form{display:grid;gap:16px;margin:24px 0}.field{display:grid;gap:6px}label{font-weight:650}
+    select,textarea,input{width:100%;padding:11px 12px;border:1px solid #ffffff30;border-radius:8px;background:#0b1120;color:#e5edf8;font:inherit}
+    textarea{min-height:110px;resize:vertical}input{font-family:ui-monospace,monospace}.hint{font-size:.85rem;margin:0}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#6ee7b7;color:#10231e;font:inherit;font-weight:750;cursor:pointer}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border:1px solid #ffffff24;border-radius:12px;background:#0b1120;color:#d9e7fa;min-height:86px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <h1>Erlang crypto workbench</h1>
+  <p>Choose an operation, enter a message and run it through Beam2JS's Erlang <code>crypto</code> module.</p>
+  <form id="form" class="form">
+    <div class="field">
+      <label for="operation">Operation</label>
+      <select id="operation">
+        <option value="sha256">SHA-256 digest</option>
+        <option value="sha512">SHA-512 digest</option>
+        <option value="hmac">HMAC-SHA-256</option>
+        <option value="aes-cbc-encrypt">AES-CBC encrypt</option>
+        <option value="aes-cbc-decrypt">AES-CBC decrypt</option>
+        <option value="aes-ctr-encrypt">AES-CTR encrypt</option>
+        <option value="aes-ctr-decrypt">AES-CTR decrypt</option>
+      </select>
+    </div>
+    <div class="field">
+      <label id="message-label" for="message">Text</label>
+      <textarea id="message" spellcheck="false">Beam2JS crypto example</textarea>
+      <p class="hint">Text is UTF-8 for digest, HMAC and encryption operations. For AES decryption, enter ciphertext as hex.</p>
+    </div>
+    <div class="field" id="key-field">
+      <label for="key">Key (hex)</label>
+      <input id="key" value="00000000000000000000000000000000" autocomplete="off" spellcheck="false">
+      <p class="hint">Enter hex bytes. HMAC accepts any key length; AES keys must be 16, 24 or 32 bytes. Ignored by plain hashes.</p>
+    </div>
+    <div class="field" id="iv-field">
+      <label for="iv">Initialization vector (hex)</label>
+      <input id="iv" value="00000000000000000000000000000000" autocomplete="off" spellcheck="false">
+      <p class="hint">AES-CBC and AES-CTR require a 16-byte IV/counter. Ignored by hash and HMAC operations.</p>
+    </div>
+    <div><button id="run" type="submit">Run operation</button></div>
+  </form>
+  <h2>Result</h2>
+  <pre id="output" aria-live="polite">Ready.</pre>
+  <details class="source-viewer" data-erlang-source="/examples/crypto/crypto_demo.erl">
+    <summary>View the Erlang source</summary>
+    <pre><code>Loading source...</code></pre>
+  </details>
+  <script type="module" src="/examples/crypto/browser.mjs"></script>
+</body>
+</html>

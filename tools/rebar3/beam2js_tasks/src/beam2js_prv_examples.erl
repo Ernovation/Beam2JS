@@ -10,7 +10,8 @@ examples() ->
      {gomoku, ["examples/gomoku/gomoku.erl", "runtime/otp/src/dom.erl"], []},
      {distribution, ["examples/distribution/distribution_demo.erl",
                      "runtime/otp/src/dom.erl"], []},
-     {server, ["examples/server/server_demo.erl"], []}].
+     {server, ["examples/server/server_demo.erl"], []},
+     {crypto, ["examples/crypto/crypto_demo.erl", "runtime/otp/src/crypto.erl"], [crypto_demo, crypto]}].
 
 init(State) ->
     Provider = beam2js_tasks:provider(?MODULE, [
@@ -20,7 +21,7 @@ init(State) ->
         {opts, []},
         {short_desc, "Build the example programs."},
         {desc, "Compiles examples/*/*.erl into _build/sudoku, _build/browser, _build/gomoku, "
-               "_build/distribution and _build/server, "
+               "_build/distribution, _build/server and _build/crypto, "
                "and compiles the Sudoku solver to JavaScript."}]),
     {ok, rebar_state:add_provider(State, Provider)}.
 
