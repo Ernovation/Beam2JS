@@ -202,9 +202,33 @@ policy and a monospace font:
 
 The returned object contains `runtime`, `terminal` and `stop()`. It owns a
 dedicated runtime; stopping it terminates every process in that runtime.
-The supplied terminal renders plain text with a visible cursor and cursor/erase
-controls, not ANSI colors or a complete graphical terminal emulator. Command
-history lives in the browser session, not on the server's disk.
+The supplied terminal renders a visible cursor, cursor/erase controls and ANSI
+SGR colors, but is not a complete graphical terminal emulator. Command history
+lives in the browser session, not on the server's disk.
+
+### Interactive Elixir shell
+
+```sh
+rebar3 demo iex --port 8000
+```
+
+Open <http://localhost:8000/examples/iex/>. This starts the installed Elixir
+runtime and IEx's evaluator in the browser. The Elixir and IEx BEAM files are
+found through `ERL_LIBS` and compiled to JavaScript by `beam2js serve` only
+when the browser requests them; their generated JavaScript is kept out of the
+repository, so rebuilding the container with a newer Elixir version uses that
+version automatically.
+
+Try:
+
+```elixir
+Enum.map(1..5, &(&1 * 2))
+IO.puts("Hello from IEx")
+IEx.configure(inspect: [limit: :infinity])
+```
+
+The IEx page uses the same browser terminal and process lifecycle as the
+Erlang shell, including Unicode input, command history and ANSI colors.
 
 Files are fetched on demand relative to `fileBaseURL`, which defaults to
 `moduleBaseURL`. `file:read_file`, sequential and positional reads, file IO
@@ -560,12 +584,13 @@ depends on, so it always uses a compiler built from the current sources:
 | --- | --- | --- |
 | `rebar3 escriptize` | Builds the compiler, `_build/default/bin/beam2js` | `compile` |
 | `rebar3 otplib` | Rebuilds the OTP modules bundled in [runtime/otp/lib](runtime/otp/lib) | `escriptize` |
-| `rebar3 examples` | Compiles the examples into `_build/sudoku`, `_build/browser` and `_build/server` | `escriptize` |
+| `rebar3 examples` | Compiles the examples into `_build/sudoku`, `_build/browser`, `_build/server` and `_build/iex` | `escriptize` |
 | `rebar3 build` | Everything above | `otplib`, `examples` |
 | `rebar3 demo sudoku` | Runs the Sudoku solver in Node.js | `otplib`, `examples` |
 | `rebar3 demo browser` | Serves the browser demo at `/examples/browser/` until Ctrl-C | `otplib`, `examples` |
 | `rebar3 demo server` | Serves the server demo at `/examples/server/` until Ctrl-C | `otplib`, `examples` |
 | `rebar3 demo shell` | Runs the browser shell at `/examples/shell/` until Ctrl-C | `otplib`, `examples` |
+| `rebar3 demo iex` | Runs the IEx shell at `/examples/iex/` until Ctrl-C | `otplib`, `examples` |
 | `rebar3 test` | Runs every test suite (`npm test`) | `otplib` |
 | `rebar3 test SUITE...` | Runs the named suites, for example `rebar3 test shell lists` | `otplib` |
 
@@ -581,7 +606,8 @@ compile ── escriptize ─┬─ otplib ───┬─ test
 Erlang sources in [runtime/otp/src](runtime/otp/src), the build script and the
 OTP version) and skips the rebuild when they are unchanged; `--force` rebuilds
 anyway. Commit the regenerated `runtime/otp/lib` files together with the
-compiler change that caused them. `demo browser`, `demo server` and `demo shell` accept
+compiler change that caused them. `demo browser`, `demo server`, `demo shell`
+and `demo iex` accept
 `--port N` (default 8080) and `--ip ADDRESS` (default `127.0.0.1`). `test`
 installs the Node.js dependencies with `npm ci` when they are missing. Run
 `rebar3 help COMMAND` for details.
@@ -595,8 +621,8 @@ building anything first, so `npm test` and `npm run test:SUITE` work after a
 
 Each suite can also be run on its own (`rebar3 test SUITE` or
 `npm run test:SUITE`): `toolchain`, `integration`, `execution`, `opcodes`, `bifs`, `maps`, `funs`, `errors`,
-`links`, `lists`, `binary`, `otplib`, `shell`, `loader`, `sudoku`, `server`
-`browser` and `browser-shell`. The `server` suite starts `beam2js serve` and loads both browser
+`links`, `lists`, `binary`, `otplib`, `shell`, `loader`, `sudoku`, `server`,
+`browser`, `browser-shell` and `iex`. The `server` suite starts `beam2js serve` and loads both browser
 examples through it in Chromium.
 `links` compiles [fixtures/process_links.erl](fixtures/process_links.erl)
 and checks that its link, monitor, exit-signal and exception scenarios produce
@@ -613,6 +639,8 @@ parsing, linting, evaluation, formatting and `re` results with OTP.
 `browser-shell` boots the interactive OTP shell in Chromium and tests
 evaluation, exception recovery, line editing and history, Unicode input,
 terminal resizing, HTTP files/directories and on-demand `.mjs` loading.
+`iex` boots the installed Elixir/IEx runtime in Chromium and tests Elixir
+evaluation, ANSI rendering and on-demand compilation of Elixir BEAM modules.
 
 An optional `rebar3 test otp-opcodes` probe compiles and executes original
 OTP opcode-oriented testcase bodies. It is not in the default test run:

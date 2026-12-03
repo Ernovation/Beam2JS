@@ -32,7 +32,10 @@ copyFileSync(join(sources, 'dom.nif.mjs'), join(output, 'dom.nif.mjs'));
 copyFileSync(join(sources, 'crypto.nif.mjs'), join(output, 'crypto.nif.mjs'));
 const scratch = mkdtempSync(join(tmpdir(), 'beam2js-otp-'));
 try {
-  for (const file of readdirSync(sources).filter(name => name.endsWith('.erl'))) {
+  // The IEx example bootstrap belongs to _build/iex and is served on demand,
+  // not bundled into the repository's runtime fallback modules.
+  for (const file of readdirSync(sources).filter(name =>
+    name.endsWith('.erl') && name !== 'beam2js_iex.erl')) {
     const name = file.slice(0, -4);
     execFileSync('erlc', ['-o', scratch, join(sources, file)], {stdio: 'inherit'});
     execFileSync(compiler, [join(scratch, `${name}.beam`), join(output, `${name}.mjs`)], {stdio: 'inherit'});

@@ -9,12 +9,12 @@ init(State) ->
         {deps, [otplib, examples]},
         {example, "rebar3 demo browser --port 8000"},
         {opts, [{example, undefined, undefined, string,
-                "all, sudoku, browser, gomoku, distribution, server, shell or crypto"},
+                "all, sudoku, browser, gomoku, distribution, server, shell, iex or crypto"},
                 {port, $p, "port", {integer, 8080}, "TCP port of the web server"},
                 {ip, $i, "ip", {string, "127.0.0.1"}, "Listening address of the web server"}]},
         {short_desc, "Run an example or serve all browser examples."},
         {desc, "Builds the examples and runs one. sudoku prints a solved puzzle with Node.js; "
-               "all starts a server with a landing page for every browser example; browser, gomoku, distribution, server, shell and crypto start beam2js serve for the page at /examples/NAME/ "
+               "all starts a server with a landing page for every browser example; browser, gomoku, distribution, server, shell, iex and crypto start beam2js serve for the page at /examples/NAME/ "
                "until stopped with Ctrl-C."}]),
     {ok, rebar_state:add_provider(State, Provider)}.
 
@@ -26,7 +26,7 @@ do(State) ->
                     "--ip", proplists:get_value(ip, Options), "--module-root", "/modules/",
                     "--pa", "_build/browser", "--pa", "_build/gomoku",
                     "--pa", "_build/distribution", "--pa", "_build/server", "--pa", "_build/sudoku",
-                    "--pa", "_build/crypto",
+                    "--pa", "_build/crypto", "--pa", "_build/iex",
                     "--nif-dir", "runtime/otp/lib"],
             ok_state(State, beam2js_tasks:run(State, beam2js_tasks:compiler(State), Args,
                                                page_announcer("examples/")));
@@ -36,7 +36,8 @@ do(State) ->
             ok_state(State, beam2js_tasks:run(State, beam2js_tasks:compiler(State), Args,
                                                page_announcer("examples/sudoku/")));
         Name when Name =:= "browser"; Name =:= "distribution";
-                   Name =:= "gomoku"; Name =:= "server"; Name =:= "shell"; Name =:= "crypto" ->
+                   Name =:= "gomoku"; Name =:= "server"; Name =:= "shell";
+                   Name =:= "iex"; Name =:= "crypto" ->
             Args = ["serve", "--port", integer_to_list(proplists:get_value(port, Options)),
                     "--ip", proplists:get_value(ip, Options) | serve_args(Name)],
             Page = "examples/" ++ Name ++ "/",
@@ -49,9 +50,9 @@ do(State) ->
     end.
 
 format_error(missing) ->
-    "Name the example to run: rebar3 demo all|sudoku|browser|gomoku|distribution|server|shell|crypto";
+    "Name the example to run: rebar3 demo all|sudoku|browser|gomoku|distribution|server|shell|iex|crypto";
 format_error({unknown, Name}) ->
-    io_lib:format("Unknown example ~ts; choose all, sudoku, browser, gomoku, distribution, server, shell or crypto", [Name]);
+    io_lib:format("Unknown example ~ts; choose all, sudoku, browser, gomoku, distribution, server, shell, iex or crypto", [Name]);
 format_error(Reason) ->
     beam2js_tasks:format_error(Reason).
 
@@ -66,7 +67,8 @@ serve_args("sudoku") -> ["--pa", "_build/sudoku"];
 serve_args("server") -> ["--pa", "_build/server"];
 serve_args("crypto") -> ["--pa", "_build/crypto", "--module-root", "/modules/",
                           "--nif-dir", "runtime/otp/lib"];
-serve_args("shell") -> [].
+serve_args("shell") -> [];
+serve_args("iex") -> ["--pa", "_build/iex", "--module-root", "/modules/"].
 
 ok_state(State, ok) -> {ok, State};
 ok_state(_State, Error) -> Error.

@@ -1,8 +1,25 @@
 import {Runtime} from './beam2js.mjs';
 import {terminalWidth} from './otp/tty.mjs';
 
+const ANSI_COLORS = ['#000000', '#cd3131', '#0dbc79', '#e5e510',
+  '#2472c8', '#bc3fbc', '#11a8cd', '#e5e5e5'];
+const ANSI_BRIGHT_COLORS = ['#666666', '#f14c4c', '#23d18b', '#f5f543',
+  '#3b8eea', '#d670d6', '#29b8db', '#e5e5e5'];
+
+function ansi256(code) {
+  if (code < 16) return (code < 8 ? ANSI_COLORS : ANSI_BRIGHT_COLORS)[code % 8];
+  if (code < 232) {
+    const value = code - 16;
+    const red = Math.floor(value / 36), green = Math.floor(value / 6) % 6, blue = value % 6;
+    const channel = value => value ? 55 + value * 40 : 0;
+    return `rgb(${channel(red)},${channel(green)},${channel(blue)})`;
+  }
+  const value = 8 + (code - 232) * 10;
+  return `rgb(${value},${value},${value})`;
+}
+
 // A small VT-style text terminal. OTP's edlin handles editing and history;
-// this adapter only renders the resulting cursor/erase sequences.
+// this adapter renders the resulting cursor, erase and SGR sequences.
 export class BrowserTerminal {
   #element;
   #output;
@@ -13,23 +30,28 @@ export class BrowserTerminal {
   #resizeListeners = new Set();
   #resizeObserver;
   #lines = [[]];
+  #styles = [[]];
   #row = 0;
   #column = 0;
   #pending = '';
+  #style = {
+    foreground: null, background: null, bold: false, dim: false, italic: false,
+    underline: false, inverse: false, strike: false,
+  };
   #controller = new AbortController();
 
-  constructor(element) {
+  constructor(element, {label = 'Erlang shell'} = {}) {
     if (!(element instanceof HTMLElement)) throw new TypeError('terminal requires an HTML element');
     this.#element = element;
     this.#output = document.createElement('pre');
-    this.#output.setAttribute('aria-label', 'Erlang shell output');
+    this.#output.setAttribute('aria-label', `${label} output`);
     this.#output.style.cssText = 'margin:0;white-space:pre;min-height:100%;font:inherit;';
     this.#cursor = document.createElement('span');
     this.#cursor.setAttribute('aria-hidden', 'true');
     this.#cursor.dataset.beam2jsCursor = '';
     this.#cursor.style.cssText = 'display:inline-block;width:1ch;height:1em;margin-right:-1ch;vertical-align:-0.15em;background:currentColor;opacity:0.65;pointer-events:none;';
     this.#input = document.createElement('textarea');
-    this.#input.setAttribute('aria-label', 'Erlang shell input');
+    this.#input.setAttribute('aria-label', `${label} input`);
     this.#input.setAttribute('autocapitalize', 'off');
     this.#input.autocomplete = 'off';
     this.#input.spellcheck = false;
@@ -115,15 +137,22 @@ export class BrowserTerminal {
           if (previous >= 0) this.#line()[previous] = (this.#line()[previous] ?? '') + char;
         } else {
           if (this.#column + width > this.size().columns) { this.#row++; this.#column = 0; }
-          this.#line()[this.#column++] = char;
-          if (width === 2) this.#line()[this.#column++] = '';
+          const style = this.#styleCss();
+          this.#line()[this.#column] = char;
+          this.#lineStyles()[this.#column++] = style;
+          if (width === 2) {
+            this.#line()[this.#column] = '';
+            this.#lineStyles()[this.#column++] = style;
+          }
         }
       }
       this.#line();
     }
     if (this.#lines.length > 10000) {
       const trim = this.#lines.length - 10000;
-      this.#lines.splice(0, trim); this.#row = Math.max(0, this.#row - trim);
+      this.#lines.splice(0, trim);
+      this.#styles.splice(0, trim);
+      this.#row = Math.max(0, this.#row - trim);
     }
     this.#render();
     this.#element.scrollTop = this.#element.scrollHeight;
@@ -134,35 +163,130 @@ export class BrowserTerminal {
     let offset = Math.max(0, column - line.length);
     if (line[column] === '') { column--; offset = 1; }
     this.#cursor.style.transform = `translateX(${offset}ch)`;
-    const text = cells => Array.from(cells, char => char ?? ' ').join('');
-    const before = this.#lines.slice(0, this.#row).map(text);
-    const after = this.#lines.slice(this.#row + 1).map(text);
-    this.#output.replaceChildren(
-      (before.length ? before.join('\n') + '\n' : '') + text(line.slice(0, column)),
-      this.#cursor,
-      text(line.slice(column)) + (after.length ? '\n' + after.join('\n') : ''));
+    this.#output.replaceChildren();
+    for (let row = 0; row < this.#row; row++) {
+      this.#appendCells(this.#lines[row], this.#styles[row]);
+      this.#output.append('\n');
+    }
+    this.#appendCells(line, this.#lineStyles(), 0, column);
+    this.#output.append(this.#cursor);
+    this.#appendCells(line, this.#lineStyles(), column);
+    for (let row = this.#row + 1; row < this.#lines.length; row++) {
+      this.#output.append('\n');
+      this.#appendCells(this.#lines[row], this.#styles[row]);
+    }
+  }
+  #appendCells(cells, styles, start = 0, end = cells.length) {
+    let style = null;
+    let text = '';
+    const flush = () => {
+      if (!text) return;
+      if (style) {
+        const span = document.createElement('span');
+        span.style.cssText = style;
+        span.textContent = text;
+        this.#output.append(span);
+      } else {
+        this.#output.append(text);
+      }
+      text = '';
+    };
+    for (let index = start; index < Math.min(end, cells.length); index++) {
+      const nextStyle = styles[index] ?? '';
+      if (nextStyle !== style) {
+        flush();
+        style = nextStyle;
+      }
+      text += cells[index] ?? ' ';
+    }
+    flush();
   }
   #line() {
     while (this.#lines.length <= this.#row) this.#lines.push([]);
     return this.#lines[this.#row];
   }
+  #lineStyles() {
+    while (this.#styles.length <= this.#row) this.#styles.push([]);
+    return this.#styles[this.#row];
+  }
   #control(command, parameters) {
     const [a = 0, b = 0] = parameters.replace('?', '').split(';').map(Number), n = a || 1;
-    if (command === 'A') this.#row = Math.max(0, this.#row - n);
+    if (command === 'm') this.#sgr(parameters);
+    else if (command === 'A') this.#row = Math.max(0, this.#row - n);
     else if (command === 'B') this.#row += n;
     else if (command === 'C') this.#column += n;
     else if (command === 'D') this.#column = Math.max(0, this.#column - n);
     else if (command === 'G') this.#column = n - 1;
     else if (command === 'H' || command === 'f') { this.#row = n - 1; this.#column = (b || 1) - 1; }
     else if (command === 'K') {
-      if (a === 2) this.#line().length = 0;
-      else if (a === 1) this.#line().fill(' ', 0, this.#column + 1);
-      else this.#line().length = this.#column;
+      const line = this.#line(), styles = this.#lineStyles();
+      if (a === 2) { line.length = 0; styles.length = 0; }
+      else if (a === 1) { line.fill(' ', 0, this.#column + 1); styles.fill('', 0, this.#column + 1); }
+      else { line.length = this.#column; styles.length = this.#column; }
     } else if (command === 'J') {
-      if (a === 2) { this.#lines = [[]]; this.#row = 0; this.#column = 0; }
-      else { this.#lines.length = this.#row + 1; this.#line().length = this.#column; }
+      if (a === 2) { this.#lines = [[]]; this.#styles = [[]]; this.#row = 0; this.#column = 0; }
+      else {
+        this.#lines.length = this.#row + 1;
+        this.#styles.length = this.#row + 1;
+        this.#line().length = this.#column;
+        this.#lineStyles().length = this.#column;
+      }
     }
-    // SGR and terminal mode controls do not change this plain-text display.
+  }
+  #sgr(parameters) {
+    const values = parameters === '' ? [0] : parameters.split(';').map(value => value === '' ? 0 : Number(value));
+    for (let index = 0; index < values.length; index++) {
+      const value = values[index];
+      if (value === 0) this.#style = {
+        foreground: null, background: null, bold: false, dim: false, italic: false,
+        underline: false, inverse: false, strike: false,
+      };
+      else if (value === 1) this.#style.bold = true;
+      else if (value === 2) this.#style.dim = true;
+      else if (value === 3) this.#style.italic = true;
+      else if (value === 4) this.#style.underline = true;
+      else if (value === 7) this.#style.inverse = true;
+      else if (value === 9) this.#style.strike = true;
+      else if (value === 22) { this.#style.bold = false; this.#style.dim = false; }
+      else if (value === 23) this.#style.italic = false;
+      else if (value === 24) this.#style.underline = false;
+      else if (value === 27) this.#style.inverse = false;
+      else if (value === 29) this.#style.strike = false;
+      else if (value === 39) this.#style.foreground = null;
+      else if (value === 49) this.#style.background = null;
+      else if (value >= 30 && value <= 37) this.#style.foreground = ANSI_COLORS[value - 30];
+      else if (value >= 40 && value <= 47) this.#style.background = ANSI_COLORS[value - 40];
+      else if (value >= 90 && value <= 97) this.#style.foreground = ANSI_BRIGHT_COLORS[value - 90];
+      else if (value >= 100 && value <= 107) this.#style.background = ANSI_BRIGHT_COLORS[value - 100];
+      else if (value === 38 || value === 48) {
+        const isBackground = value === 48;
+        const mode = values[++index];
+        let color;
+        if (mode === 5 && Number.isInteger(values[index + 1])) {
+          color = ansi256(Math.max(0, Math.min(255, values[++index])));
+        } else if (mode === 2 && values.length > index + 3 &&
+                   values.slice(index + 1, index + 4).every(Number.isInteger)) {
+          const [red, green, blue] = values.slice(index + 1, index + 4)
+            .map(channel => Math.max(0, Math.min(255, channel)));
+          color = `rgb(${red},${green},${blue})`;
+          index += 3;
+        }
+        if (color) this.#style[isBackground ? 'background' : 'foreground'] = color;
+      }
+    }
+  }
+  #styleCss() {
+    let {foreground, background} = this.#style;
+    if (this.#style.inverse) [foreground, background] = [background, foreground];
+    const rules = [];
+    if (foreground) rules.push(`color:${foreground}`);
+    if (background) rules.push(`background-color:${background}`);
+    if (this.#style.bold) rules.push('font-weight:700');
+    if (this.#style.dim) rules.push('opacity:0.65');
+    if (this.#style.italic) rules.push('font-style:italic');
+    if (this.#style.underline) rules.push('text-decoration:underline');
+    if (this.#style.strike) rules.push('text-decoration:line-through');
+    return rules.join(';');
   }
   dispose() {
     for (const callback of this.#closeListeners) callback();
@@ -175,8 +299,8 @@ export class BrowserTerminal {
   }
 }
 
-export async function startBrowserShell(element, options = {}) {
-  const terminal = new BrowserTerminal(element);
+async function startBrowserSession(element, options, module, label) {
+  const terminal = new BrowserTerminal(element, {label});
   let runtime, stopped = false;
   const stop = async () => {
     if (stopped) return;
@@ -191,7 +315,7 @@ export async function startBrowserShell(element, options = {}) {
   };
   try {
     runtime = new Runtime({...options, terminal, stdout: text => terminal.write(text)});
-    const driver = await runtime.invokeAsync('beam2js_shell', 'start', []);
+    const driver = await runtime.invokeAsync(module, 'start', []);
     if (!runtime.isType('is_pid', driver)) throw new Error('OTP user_drv failed to start');
     terminal.focus();
     return {runtime, terminal, stop};
@@ -199,4 +323,12 @@ export async function startBrowserShell(element, options = {}) {
     await stop();
     throw error;
   }
+}
+
+export async function startBrowserShell(element, options = {}) {
+  return startBrowserSession(element, options, 'beam2js_shell', 'Erlang shell');
+}
+
+export async function startBrowserIEx(element, options = {}) {
+  return startBrowserSession(element, options, 'beam2js_iex', 'IEx shell');
 }
