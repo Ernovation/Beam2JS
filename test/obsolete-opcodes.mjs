@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'beam2js-obsolete-'));
-const ledger = readFileSync(new URL('../docs/opcodes-otp-29.1.2.md', import.meta.url), 'utf8');
+const ledger = readFileSync(new URL('../docs/opcodes-otp-29.1.3.md', import.meta.url), 'utf8');
 
 function insertOpcode(beam, number, arity) {
   assert.equal(beam.toString('ascii', 0, 4), 'FOR1');

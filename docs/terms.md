@@ -1,7 +1,7 @@
 # Erlang term representation design
 
 This document describes the **planned** runtime representation and boundary
-for OTP 29.1.2 terms. It is not a compatibility claim. Today the runtime accepts
+for OTP 29.1.3 terms. It is not a compatibility claim. Today the runtime accepts
 JavaScript `bigint` integers, atoms made with `runtime.atom()` (currently using
 `Symbol.for`) and finite floats made with `runtime.float()`. The compiler
 also accepts immutable proper and improper lists made with `runtime.nil()` and
@@ -310,7 +310,7 @@ input warning remains in force until the whole input path is audited.
 ## Verification
 
 Before advertising a type, compare successful results, guard failures,
-exception classes/reasons and relevant effects with OTP 29.1.2 in both Node.js
+exception classes/reasons and relevant effects with OTP 29.1.3 in both Node.js
 and a real browser, including stripped and compiler-generated BEAM input.
 At minimum cover:
 
@@ -334,7 +334,7 @@ instructions or full OTP behavior.
 
 ## Sources
 
-- [OTP 29.1.2 data types](https://github.com/erlang/otp/blob/OTP-29.1.2/system/doc/reference_manual/data_types.md)
-- [OTP 29.1.2 term comparisons](https://github.com/erlang/otp/blob/OTP-29.1.2/system/doc/reference_manual/expressions.md#term-comparisons)
-- [OTP 29.1.2 native records](https://github.com/erlang/otp/blob/OTP-29.1.2/system/doc/reference_manual/ref_man_native_records.md)
-- [OTP 29.1.2 external term format](https://github.com/erlang/otp/blob/OTP-29.1.2/erts/doc/guides/erl_ext_dist.md)
+- [OTP 29.1.3 data types](https://github.com/erlang/otp/blob/OTP-29.1.3/system/doc/reference_manual/data_types.md)
+- [OTP 29.1.3 term comparisons](https://github.com/erlang/otp/blob/OTP-29.1.3/system/doc/reference_manual/expressions.md#term-comparisons)
+- [OTP 29.1.3 native records](https://github.com/erlang/otp/blob/OTP-29.1.3/system/doc/reference_manual/ref_man_native_records.md)
+- [OTP 29.1.3 external term format](https://github.com/erlang/otp/blob/OTP-29.1.3/erts/doc/guides/erl_ext_dist.md)

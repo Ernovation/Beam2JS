@@ -8,9 +8,9 @@ import {chromium} from 'playwright';
 
 const require = createRequire(import.meta.url);
 const expected = {
-  otp: '29.1.2',
-  compiler: '10.0.7',
-  erts: '17.1.1',
+  otp: '29.1.3',
+  compiler: '10.0.8',
+  erts: '17.1.2',
   rebar: '3.27.0',
   node: '20.19.2',
   playwright: '1.55.1',

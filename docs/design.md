@@ -19,7 +19,7 @@ assumed available in a browser.
 
 ## Input and compatibility
 
-Start with BEAM files produced by OTP 29.1.2 and the corresponding OTP tooling.
+Start with BEAM files produced by OTP 29.1.3 and the corresponding OTP tooling.
 Do not require Erlang source, abstract code or debug information: stripped
 modules must work. BEAM files are chunked containers; validate the container,
 chunk sizes and padding, mandatory chunks, references, code header and
@@ -48,7 +48,7 @@ silently incomplete module. Unknown non-semantic chunks may be skipped only
 under a documented policy.
 
 The opcode coverage ledger is derived from the exact OTP release's
-[`genop.tab`](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/genop.tab)
+[`genop.tab`](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/genop.tab)
 and distinguishes active and deprecated instructions, decoding, lowering,
 runtime support and tested semantics. Test instructions used by real files as
 well as operand and control-flow variants. Deprecated entries must be
@@ -182,7 +182,7 @@ runtime features and differential suite justify that claim.
 
 - [The BEAM Book: modules and file format](theBeamBook/chapters/beam_modules.asciidoc)
 - [The BEAM Book: generic instructions](theBeamBook/chapters/beam_instructions.asciidoc)
-- [OTP 29.1.2 disassembler source](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/beam_disasm.erl)
+- [OTP 29.1.3 disassembler source](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/beam_disasm.erl)
 - [OTP beam_lib documentation](https://www.erlang.org/doc/apps/stdlib/beam_lib.html)
 
 The book is useful conceptual background; release-specific OTP source and

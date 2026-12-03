@@ -6,8 +6,8 @@ applicable OTP test passes**.
 ## Sources and inventory
 
 The execution tests come from
-[erts/emulator/test](background/otp_src_29.1.2/erts/emulator/test).
-[lib/compiler/test](background/otp_src_29.1.2/lib/compiler/test) also contains
+[erts/emulator/test](background/otp_src_29.1.3/erts/emulator/test).
+[lib/compiler/test](background/otp_src_29.1.3/lib/compiler/test) also contains
 language execution regressions, alongside tests of the Erlang compiler itself.
 
 [otp_suite_catalog.erl](../test/otp_suite_catalog.erl) compiles the original
@@ -32,7 +32,7 @@ still uses OTP's disassembler internally to translate BEAM files.
 
 ## Running the probes
 
-The provided OTP source tree must exist under `docs/background/otp_src_29.1.2`.
+The provided OTP source tree must exist under `docs/background/otp_src_29.1.3`.
 Build the compiler first:
 
 ```sh

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 
-const ledger = readFileSync(new URL('../docs/opcodes-otp-29.1.2.md', import.meta.url), 'utf8');
+const ledger = readFileSync(new URL('../docs/opcodes-otp-29.1.3.md', import.meta.url), 'utf8');
 const rows = [...ledger.matchAll(/^\| (\d+) \| `([a-zA-Z0-9_]+)\/(\d+)` \| (active|deprecated) \|/gm)];
 assert.equal(rows.length, 191);
 const recorded = rows.map(([, number, name, arity]) => `${number} ${name} ${arity}`);
@@ -15,7 +15,7 @@ const otp = execFileSync('erl', ['-noshell', '-eval',
   '{Name,Arity} -> io:format("~B ~s ~B~n",[N,Name,Arity]) ' +
   'catch error:badarg -> ok end end, lists:seq(1,255)), halt().'],
 {encoding: 'utf8', timeout: 30000}).trimEnd().split('\n');
-assert.equal(otp.shift(), '29.1.2', 'opcode comparison requires OTP 29.1.2');
+assert.equal(otp.shift(), '29.1.3', 'opcode comparison requires OTP 29.1.3');
 assert.deepEqual(recorded, otp);
 
 const row = name => {
@@ -119,5 +119,5 @@ const wrongSource = spawnSync(process.execPath, [
   '--check', new URL('../package.json', import.meta.url).pathname,
 ], {encoding: 'utf8', timeout: 30000});
 assert.notEqual(wrongSource.status, 0);
-assert.match(wrongSource.stderr, /does not match the pinned OTP 29\.1\.2 source/);
-console.log(`Verified ${rows.length} opcode identities against installed OTP 29.1.2`);
+assert.match(wrongSource.stderr, /does not match the pinned OTP 29\.1\.3 source/);
+console.log(`Verified ${rows.length} opcode identities against installed OTP 29.1.3`);

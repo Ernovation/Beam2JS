@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 
 const sourceHash = '70ae56774acabc7becbdc13b7c146bbbb8767f25e1495ea47656c0d2dd44311f';
-const ledgerPath = new URL('../docs/opcodes-otp-29.1.2.md', import.meta.url);
+const ledgerPath = new URL('../docs/opcodes-otp-29.1.3.md', import.meta.url);
 const args = process.argv.slice(2);
 const check = args[0] === '--check';
 const sourcePath = args[check ? 1 : 0];
@@ -12,7 +12,7 @@ if (!sourcePath || args.length !== (check ? 2 : 1)) {
 
 const source = readFileSync(sourcePath);
 if (createHash('sha256').update(source).digest('hex') !== sourceHash) {
-  throw new Error('genop.tab does not match the pinned OTP 29.1.2 source');
+  throw new Error('genop.tab does not match the pinned OTP 29.1.3 source');
 }
 
 // These describe normalized instructions accepted by beam2js, not verified
@@ -265,7 +265,7 @@ for (const line of source.toString('utf8').split('\n')) {
   spec = undefined;
 }
 if (entries.length !== 191 || entries.some((entry, i) => entry.number !== i + 1)) {
-  throw new Error('unexpected OTP 29.1.2 opcode inventory');
+  throw new Error('unexpected OTP 29.1.3 opcode inventory');
 }
 for (const name of [...partial.keys(), ...variants.keys(), ...rawEvidence.keys()]) {
   if (!entries.some(entry => entry.name === name)) {
@@ -277,9 +277,9 @@ function cell(value) {
   return value.replaceAll('|', '\\|').replaceAll('`', '\\`');
 }
 
-const header = `# Generic opcode ledger: OTP 29.1.2
+const header = `# Generic opcode ledger: OTP 29.1.3
 
-Source: [OTP 29.1.2 genop.tab](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/genop.tab),
+Source: [OTP 29.1.3 genop.tab](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/genop.tab),
 BEAM format 0, SHA-256 \`${sourceHash}\`. Numbers, names,
 arities, deprecated markers and any operand names below are extracted from that
 file, independently of \`beam_disasm\`. Operand names are illustrative, not
@@ -322,9 +322,9 @@ is not established.
 
 The operand column preserves names from available upstream specifications.
 The OTP notes summarize selected forms and control-flow behavior from
-[\`genop.tab\`](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/genop.tab),
-[\`beam_asm.erl\`](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/beam_asm.erl)
-and [\`beam_validator.erl\`](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/beam_validator.erl).
+[\`genop.tab\`](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/genop.tab),
+[\`beam_asm.erl\`](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/beam_asm.erl)
+and [\`beam_validator.erl\`](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/beam_validator.erl).
 They include assembler-level terms, not exhaustive raw encodings or a guarantee
 that every combination is accepted by the loader. Typed x/y registers, atom,
 integer, nil, literal-table, label and list encodings are described in the
@@ -335,7 +335,7 @@ be investigated. This is an initial inventory, not a compatibility claim.
 
 ## Raw operand encoding
 
-The OTP 29.1.2 [assembler](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/beam_asm.erl)
+The OTP 29.1.3 [assembler](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/beam_asm.erl)
 emits a generic opcode byte followed by compact tagged operands.
 The low three bits identify \`u\` (0, unsigned), \`i\` (1, integer),
 \`a\` (2, atom table index), \`x\` (3, x register), \`y\` (4, y register),
@@ -352,7 +352,7 @@ instead means a following \`u\`-tagged value giving the payload length minus nin
 are signed two's-complement. The assembler uses literal-table references for
 integer magnitudes at least 2^128 and for floats.
 
-The loader's [operand reader](https://github.com/erlang/otp/blob/OTP-29.1.2/erts/emulator/beam/beam_file.c)
+The loader's [operand reader](https://github.com/erlang/otp/blob/OTP-29.1.3/erts/emulator/beam/beam_file.c)
 recognizes extended tags \`z=1\` for an operand list, \`z=2\` for a float
 register, \`z=3\` for allocation information, \`z=4\` for a literal-table
 reference and \`z=5\` for a type-tagged register. Lists are allowed only as the
@@ -545,7 +545,7 @@ malformed input can raise a host error rather than an Erlang exception.
 
 The loader also accepts the tested \`any\`-hinted x and y guard operands when
 their \`Type\` chunk is removed, treating them as ordinary registers. OTP
-29.1.2's disassembler fails on those same files, so Beam2JS rejects them.
+29.1.3's disassembler fails on those same files, so Beam2JS rejects them.
 With the chunk present, the disassembler exposes a type-tagged register.
 Beam2JS reads the underlying x register without validating or relying on the
 type hint. The [typed guard fixture](../fixtures/raw_typed.S) checks hinted
@@ -555,12 +555,12 @@ y registers are supported in allocated frames.
 
 ## Obsolete instructions
 
-The leading \`-\` in \`genop.tab\` denotes an obsolete instruction. OTP 29.1.2's
-[\`beam_makeops\` documentation](https://github.com/erlang/otp/blob/OTP-29.1.2/erts/emulator/internal_doc/beam_makeops.md)
+The leading \`-\` in \`genop.tab\` denotes an obsolete instruction. OTP 29.1.3's
+[\`beam_makeops\` documentation](https://github.com/erlang/otp/blob/OTP-29.1.3/erts/emulator/internal_doc/beam_makeops.md)
 states that the compiler must not generate these instructions and the loader
-refuses them. The [generator](https://github.com/erlang/otp/blob/OTP-29.1.2/erts/emulator/utils/beam_makeops)
+refuses them. The [generator](https://github.com/erlang/otp/blob/OTP-29.1.3/erts/emulator/utils/beam_makeops)
 prohibits their specific instructions and transformations; the
-[loader](https://github.com/erlang/otp/blob/OTP-29.1.2/erts/emulator/beam/beam_load.c)
+[loader](https://github.com/erlang/otp/blob/OTP-29.1.3/erts/emulator/beam/beam_load.c)
 reports a recompile error when neither exists. Raw operands are decoded first,
 so malformed input can fail earlier. Representative zero-, two- and eight-operand
 obsolete opcodes are checked against the pinned loader by \`npm run test:opcodes\`;
@@ -574,8 +574,8 @@ releases may have accepted these instructions.
 Regenerate or verify using the exact upstream file:
 
 \`\`\`sh
-curl -fsSL https://raw.githubusercontent.com/erlang/otp/OTP-29.1.2/lib/compiler/src/genop.tab -o /tmp/beam2js-genop.tab
-node tools/opcode-ledger.mjs /tmp/beam2js-genop.tab > docs/opcodes-otp-29.1.2.md
+curl -fsSL https://raw.githubusercontent.com/erlang/otp/OTP-29.1.3/lib/compiler/src/genop.tab -o /tmp/beam2js-genop.tab
+node tools/opcode-ledger.mjs /tmp/beam2js-genop.tab > docs/opcodes-otp-29.1.3.md
 node tools/opcode-ledger.mjs --check /tmp/beam2js-genop.tab
 \`\`\`
 
@@ -597,7 +597,7 @@ if (check) {
   if (readFileSync(ledgerPath, 'utf8') !== output) {
     throw new Error('opcode ledger is out of date');
   }
-  console.log(`Verified ${entries.length} opcode entries against OTP 29.1.2 genop.tab`);
+  console.log(`Verified ${entries.length} opcode entries against OTP 29.1.3 genop.tab`);
 } else {
   process.stdout.write(output);
 }

@@ -26,6 +26,13 @@ const runtime = new Runtime({moduleBaseURL: new URL('./build/', import.meta.url)
 const result = await runtime.invokeAsync('my_module', 'run', [42n]);
 ```
 
+The development container is based on the official
+`elixir:1.20.5-otp-29-slim` image. It provides the Elixir compiler and its
+precompiled runtime BEAM files; `ERL_LIBS` exposes those files to
+`beam2js serve` for on-demand compilation. This supplies the Elixir toolchain
+and runtime modules, but does not by itself make every Elixir-generated BEAM
+feature supported by Beam2JS.
+
 Modules are downloaded and registered on first use. Erlang integers are
 JavaScript `bigint`s; use `runtime.atom('name')` for atoms and
 `runtime.float(number)` for floats. See [Runtime API](#runtime-api) for
@@ -526,8 +533,8 @@ large inputs. The compiler uses OTP's BEAM disassembler; **do not compile
 untrusted BEAM files**.
 
 For precise coverage and remaining gaps, see the
-[OTP 29.1.2 opcode ledger](docs/opcodes-otp-29.1.2.md), the
-[BIF inventory](docs/bifs-otp-29.1.2.md), and the [design notes](docs/design.md).
+[OTP 29.1.3 opcode ledger](docs/opcodes-otp-29.1.3.md), the
+[BIF inventory](docs/bifs-otp-29.1.3.md), and the [design notes](docs/design.md).
 The [browser event design](docs/browser-events.md) describes the browser
 example's event and subscription model. The supplied
 [BEAM Book](docs/background/theBeamBook/README.md) is a reference, not the

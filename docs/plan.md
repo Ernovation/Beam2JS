@@ -35,26 +35,26 @@ For each feature or instruction family:
 measurable.
 
 - [x] Pin and record the tested OTP producer/tooling version, Node.js and
-  browser versions. Start with OTP 29.1.2 as described in the
+  browser versions. Start with OTP 29.1.3 as described in the
   [design](design.md).
-- [x] Derive an initial generic opcode ledger from OTP 29.1.2's `genop.tab`,
+- [x] Derive an initial generic opcode ledger from OTP 29.1.3's `genop.tab`,
   independently of the disassembler, with an explicit initial status for each
-  opcode identity. See the [ledger](opcodes-otp-29.1.2.md).
+  opcode identity. See the [ledger](opcodes-otp-29.1.3.md).
 - [ ] Complete the independent generic opcode ledger from that release's
   `genop.tab`. Record active and deprecated instructions, operand and control
   flow variants, and status for decoding, validation, lowering, runtime
   semantics and tests. Do not equate disassembler output with raw opcodes:
   the disassembler can normalize instructions. The
   ledger inventories selected operand and control-flow variants. It records OTP
-  29.1.2's obsolete-opcode loader policy and compact operand encoding, with
+  29.1.3's obsolete-opcode loader policy and compact operand encoding, with
   raw guard tests including x/y and type-tagged registers and a stripped
   compiler-generated fixture, raw control-flow, selection-list and selected BIF
   forms, and representative obsolete loader tests. It also records the
   disassembler's missing-type-table limitation. Full per-instruction operand
   encodings and many historical forms remain unverified.
-- [x] Inventory OTP 29.1.2 `bif.tab` declarations and the three additional
+- [x] Inventory OTP 29.1.3 `bif.tab` declarations and the three additional
   runtime-discovered BIFs by module, name and arity. See the
-  [initial inventory](bifs-otp-29.1.2.md).
+  [initial inventory](bifs-otp-29.1.3.md).
 - [ ] Complete the BIF inventory by category, including guard
   behavior, exceptions, side effects, host dependencies and implementation
   status. Distinguish BIFs from ordinary functions implemented by OTP modules.

@@ -1,8 +1,8 @@
-# BIF inventory: OTP 29.1.2
+# BIF inventory: OTP 29.1.3
 
 The initial inventory contains the 553 declarations in
-[`bif.tab`](https://github.com/erlang/otp/blob/OTP-29.1.2/erts/emulator/beam/bif.tab)
-(SHA-256 `55c88258e90745e701d00702266c6422e35c31c6796ce2086ea00fa00f9d8816`) and the three exported
+[`bif.tab`](https://github.com/erlang/otp/blob/OTP-29.1.3/erts/emulator/beam/bif.tab)
+(SHA-256 `767c92e403a5820c3219159ca7aa63912533c306d308bbf4efd5106bae284b53`) and the three exported
 `erlang:apply/2`, `erlang:apply/3` and `erlang:yield/0` built-ins
 reported by OTP but absent from that table. It is not yet a complete inventory
 of all compiler intrinsics, optional native functions or OTP library functions.
@@ -10,9 +10,9 @@ The table includes internal and potentially unavailable declarations; it is not
 a public API list. Identities are module/name/arity, including operators.
 
 Runtime and compiler classifications below are collected from an installed
-OTP **29.1.2**, using `erlang:is_builtin/3`,
-[`erl_internal`](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/stdlib/src/erl_internal.erl)
-and [`erl_bifs`](https://github.com/erlang/otp/blob/OTP-29.1.2/lib/compiler/src/erl_bifs.erl).
+OTP **29.1.3**, using `erlang:is_builtin/3`,
+[`erl_internal`](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/stdlib/src/erl_internal.erl)
+and [`erl_bifs`](https://github.com/erlang/otp/blob/OTP-29.1.3/lib/compiler/src/erl_bifs.erl).
 They are release/build observations, not proof of Beam2JS support.
 
 - **Kind**: `bif`, `ubif`, `hbif` are the upstream table declarations;
@@ -63,7 +63,7 @@ nor being exported by an OTP module alone establishes a BIF implementation.
 ## Selected OTP behavior
 
 The following observations are backed by the pinned
-[`erlang` reference](https://github.com/erlang/otp/blob/OTP-29.1.2/erts/preloaded/src/erlang.erl)
+[`erlang` reference](https://github.com/erlang/otp/blob/OTP-29.1.3/erts/preloaded/src/erlang.erl)
 and focused OTP tests; they are not exhaustive exception or resource contracts.
 `npm run test:bifs` checks representative direct calls and guard failures.
 The [raw BIF fixture](../fixtures/raw_bifs.S) additionally checks selected
@@ -344,10 +344,10 @@ implementations, so OTP's own `lists.beam` compiles and runs unchanged. The
 function with OTP, including `erlang:++/2`, `erlang:--/2`,
 `erlang:setelement/3`, `erlang:float_to_list/1` and `erlang:is_function/2`.
 
-Regenerate or verify using the exact upstream file and OTP 29.1.2:
+Regenerate or verify using the exact upstream file and OTP 29.1.3:
 
 ```sh
-node tools/bif-inventory.mjs /path/to/otp/erts/emulator/beam/bif.tab > docs/bifs-otp-29.1.2.md
+node tools/bif-inventory.mjs /path/to/otp/erts/emulator/beam/bif.tab > docs/bifs-otp-29.1.3.md
 node tools/bif-inventory.mjs --check /path/to/otp/erts/emulator/beam/bif.tab
 ```
 
@@ -705,7 +705,7 @@ node tools/bif-inventory.mjs --check /path/to/otp/erts/emulator/beam/bif.tab
 | `erts_internal` | `binary_to_integer/2` | bif | yes | ? | no | ? | ? | ? | not implemented |
 | `erts_internal` | `check_dirty_process_code/2` | bif | yes | ? | no | ? | ? | ? | not implemented |
 | `erts_internal` | `check_process_code/1` | hbif | yes | ? | no | ? | ? | ? | not implemented |
-| `erts_internal` | `cmp_term/2` | bif | yes | ? | no | ? | ? | ? | not implemented |
+| `erts_internal` | `cmp_term/4` | bif | yes | ? | no | ? | ? | ? | not implemented |
 | `erts_internal` | `counters_add/3` | bif | yes | ? | no | ? | ? | ? | not implemented |
 | `erts_internal` | `counters_get/2` | bif | yes | ? | no | ? | ? | ? | not implemented |
 | `erts_internal` | `counters_info/1` | bif | yes | ? | no | ? | ? | ? | not implemented |

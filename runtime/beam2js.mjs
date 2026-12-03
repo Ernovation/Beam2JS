@@ -108,10 +108,10 @@ callableBifs.set(JSON.stringify(['atom_to_list', 1]), {
   exported: true,
   run: (rt, [value]) => {
     if (!isAtom(value)) rt.raiseError(rt.atom('badarg'));
-    const bytes = new TextEncoder().encode(Symbol.keyFor(value));
+    const characters = Array.from(Symbol.keyFor(value), character => BigInt(character.codePointAt(0)));
     let result = nil;
-    for (let i = bytes.length - 1; i >= 0; i--) {
-      result = rt.cons(BigInt(bytes[i]), result);
+    for (let i = characters.length - 1; i >= 0; i--) {
+      result = rt.cons(characters[i], result);
     }
     return {type: 'return', value: result};
   },

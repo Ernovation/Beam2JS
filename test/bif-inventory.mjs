@@ -3,7 +3,7 @@ import {execFileSync, spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-const inventory = readFileSync(new URL('../docs/bifs-otp-29.1.2.md', import.meta.url), 'utf8');
+const inventory = readFileSync(new URL('../docs/bifs-otp-29.1.3.md', import.meta.url), 'utf8');
 const rows = [...inventory.matchAll(/^\| `([^`]+)` \| `([^`]+)\/(\d+)` \| (bif|ubif|hbif|runtime) \| (yes|no) \| ([^|]+) \| (BIF|operator|no) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| (not implemented|instruction-and-callable|callable-only|guard-instruction-only|body-and-guard-instruction-only|arithmetic-instruction-only) \|$/gm)];
 assert.equal(rows.length, 556);
 const byKey = new Map(rows.map(row => [`${row[1]}:${row[2]}/${row[3]}`, row]));
@@ -262,7 +262,7 @@ const oracle = execFileSync('erl', ['-noshell', '-eval',
   'lists:foreach(fun({Name,F}) -> try F() of R -> io:format("~w ~w~n",[Name,R]) ' +
   'catch Class:Reason -> io:format("~w ~w:~w~n",[Name,Class,Reason]) end end,Tests), halt().'],
 {encoding: 'utf8', timeout: 30000});
-assert.equal(oracle, 'OTP 29.1.2\ntrue false false true\nguard pass fail\npart_guard pass fail\nself true true\n' +
+assert.equal(oracle, 'OTP 29.1.3\ntrue false false true\nguard pass fail\npart_guard pass fail\nself true true\n' +
   'maps_builtin true true false\nmap_guards pass\n' +
   'hd error:badarg\nhd_improper a\ntl_improper b\ntl_empty error:badarg\n' +
   'length_empty 0\nlength_improper error:badarg\n' +
@@ -297,5 +297,5 @@ const wrongSource = spawnSync(process.execPath, [
   '--check', fileURLToPath(new URL('../package.json', import.meta.url)),
 ], {encoding: 'utf8', timeout: 30000});
 assert.notEqual(wrongSource.status, 0);
-assert.match(wrongSource.stderr, /does not match the pinned OTP 29\.1\.2 source/);
+assert.match(wrongSource.stderr, /does not match the pinned OTP 29\.1\.3 source/);
 console.log(`Verified ${rows.length} BIF entries and representative OTP behavior`);

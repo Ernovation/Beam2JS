@@ -225,9 +225,9 @@ const HEAP_SIZES = [12,38,51,90,142,233,376,610,987,1598,2586,4185,6772,10958,17
 
 const systemInfo = {
   otp_release: rt => charlist(rt, '29'),
-  version: rt => charlist(rt, '17.1.1'),
+  version: rt => charlist(rt, '17.1.2'),
   machine: rt => charlist(rt, 'BEAM'),
-  system_version: rt => charlist(rt, 'Erlang/OTP 29 [erts-17.1.1] [beam2js] [64-bit]\n'),
+  system_version: rt => charlist(rt, 'Erlang/OTP 29 [erts-17.1.2] [beam2js] [64-bit]\n'),
   system_architecture: rt => charlist(rt, 'javascript'),
   emu_flavor: rt => rt.atom('emu'),
   emu_type: rt => rt.atom('opt'),

@@ -2,7 +2,7 @@ import {spawn, fork, execFileSync} from 'node:child_process';
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {resolve, join, relative, dirname} from 'node:path';
 
-const root = resolve('docs/background/otp_src_29.1.2');
+const root = resolve('docs/background/otp_src_29.1.3');
 const output = resolve('_build/otp-opcode-tests');
 const args = process.argv.slice(2);
 const option = (name, fallback) => args.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
