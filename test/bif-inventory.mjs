@@ -2,12 +2,19 @@ import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {Runtime} from '../runtime/beam2js.mjs';
+import {charlist} from '../runtime/otp/term.mjs';
 
 const inventory = readFileSync(new URL('../docs/bifs-otp-29.1.3.md', import.meta.url), 'utf8');
-const rows = [...inventory.matchAll(/^\| `([^`]+)` \| `([^`]+)\/(\d+)` \| (bif|ubif|hbif|runtime) \| (yes|no) \| ([^|]+) \| (BIF|operator|no) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| (not implemented|instruction-and-callable|callable-only|guard-instruction-only|body-and-guard-instruction-only|arithmetic-instruction-only) \|$/gm)];
+const rows = [...inventory.matchAll(/^\| `([^`]+)` \| `([^`]+)\/(\d+)` \| (bif|ubif|hbif|runtime) \| (yes|no) \| ([^|]+) \| (BIF|operator|no) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| (not implemented|instruction-and-callable|callable-only|guard-instruction-only|body-and-guard-instruction-only|arithmetic-instruction-only) \| (current Beam2JS|possible extension|not applicable|—) \|$/gm)];
 assert.equal(rows.length, 556);
 const byKey = new Map(rows.map(row => [`${row[1]}:${row[2]}/${row[3]}`, row]));
 assert.equal(byKey.size, rows.length, 'duplicate BIF identity');
+for (const entry of rows) {
+  assert.equal(entry[12] === '—', entry[11] !== 'not implemented',
+    `unexpected applicability for ${entry[1]}:${entry[2]}/${entry[3]}`);
+}
+assert.equal(rows.filter(entry => entry[12] === 'current Beam2JS').length, 0);
 
 const row = key => {
   const result = byKey.get(key);
@@ -64,6 +71,7 @@ for (const name of ['get/0', 'get_keys/0', 'get_keys/1', 'put/2', 'erase/0', 'er
 assert.equal(row('erlang:is_process_alive/1')[11], 'callable-only');
 assert.equal(row('erlang:process_info/2')[11], 'callable-only');
 assert.equal(row('erlang:process_info/1')[11], 'not implemented');
+assert.equal(row('erlang:process_info/1')[12], 'possible extension');
 assert.equal(row('erlang:spawn/3')[11], 'callable-only');
 assert.equal(row('erlang:send/2')[11], 'callable-only');
 assert.equal(row('erlang:make_ref/0')[11], 'callable-only');
@@ -100,6 +108,24 @@ assert.equal(row('erlang:map_size/1')[11], 'instruction-and-callable');
 assert.equal(row('erlang:tuple_size/1')[7], 'BIF');
 assert.equal(row('maps:get/2')[7], 'no');
 assert.equal(row('maps:is_key/2')[7], 'no');
+for (const key of ['atomics:add/3', 'binary:match/3', 'error_logger:warning_map/0',
+  'ets:new/2', 'maps:get/2', 'math:sin/1', 'persistent_term:get/1',
+  'unicode:characters_to_binary/2', 'erlang:binary_to_term/1',
+  'erlang:list_to_atom/1', 'erlang:alias/1', 'erlang:group_leader/0',
+  'erlang:monitor/3', 'erlang:processes/0', 'erlang:unalias/1',
+  'erts_internal:counters_new/1']) {
+  assert.equal(row(key)[11], 'callable-only');
+}
+assert.equal(row('erl_ddll:loaded_drivers/0')[11], 'not implemented');
+assert.equal(row('erl_ddll:loaded_drivers/0')[12], 'not applicable');
+assert.equal(row('erlang:dt_get_tag/0')[12], 'not applicable');
+assert.equal(row('code:coverage_support/0')[12], 'possible extension');
+for (const key of ['erlang:decode_packet/3', 'erlang:is_record/1', 'erlang:subtract/2']) {
+  assert.equal(row(key)[11], 'callable-only');
+}
+assert.match(row('erlang:decode_packet/3')[9], /badarg.*malformed packets/);
+assert.match(row('erlang:subtract/2')[9], /badarg.*improper/);
+assert.equal(row('erlang:spawn_opt/4')[12], 'possible extension');
 assert.match(row('erlang:hd/1')[9], /non-cons/);
 assert.match(row('erlang:tl/1')[9], /non-cons/);
 assert.match(row('erlang:length/1')[9], /improper/);
@@ -298,4 +324,66 @@ const wrongSource = spawnSync(process.execPath, [
 ], {encoding: 'utf8', timeout: 30000});
 assert.notEqual(wrongSource.status, 0);
 assert.match(wrongSource.stderr, /does not match the pinned OTP 29\.1\.3 source/);
+
+const runtime = new Runtime();
+const list = values => values.reduceRight((tail, value) => runtime.cons(value, tail), runtime.nil());
+const bytes = values => runtime.bitstring(Uint8Array.from(values), values.length * 8);
+const tuple = values => runtime.tuple(values);
+const atom = name => runtime.atom(name);
+assert.deepEqual(runtime.invoke('erlang', 'subtract', [
+  list([atom('a'), atom('b'), atom('a')]), list([atom('a')]),
+]), list([atom('b'), atom('a')]));
+assert.equal(runtime.invoke('erlang', 'is_record', [tuple([atom('record'), 1n])]), atom('false'));
+assert.equal(runtime.invoke('erlang', 'is_record', [atom('record')]), atom('false'));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('raw'), bytes([1, 2]), runtime.nil()]),
+  tuple([atom('ok'), bytes([1, 2]), bytes([])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [1n, bytes([3, 65, 66]), runtime.nil()]),
+  tuple([atom('more'), 4n]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [1n, bytes([3, 65, 66, 67, 88]), runtime.nil()]),
+  tuple([atom('ok'), bytes([65, 66, 67]), bytes([88])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [2n, bytes([0, 2, 65, 66, 88]), runtime.nil()]),
+  tuple([atom('ok'), bytes([65, 66]), bytes([88])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [4n, bytes([0, 0, 0, 1, 65, 88]), runtime.nil()]),
+  tuple([atom('ok'), bytes([65]), bytes([88])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('line'), bytes([65, 0, 66]),
+  list([tuple([atom('line_delimiter'), 0n])])]),
+tuple([atom('ok'), bytes([65, 0]), bytes([66])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('line'), bytes([65, 66, 67, 68, 69, 70]),
+  list([tuple([atom('line_length'), 3n])])]),
+tuple([atom('ok'), bytes([65, 66, 67]), bytes([68, 69, 70])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('line'), bytes([65, 66, 67, 68, 10]),
+  list([tuple([atom('packet_size'), 3n])])]),
+tuple([atom('error'), atom('invalid')]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('asn1'), bytes([4, 3, 65, 66, 67, 88]),
+  runtime.nil()]), tuple([atom('ok'), bytes([4, 3, 65, 66, 67]), bytes([88])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('sunrm'), bytes([0, 0, 0, 3, 65, 66, 67, 88]),
+  runtime.nil()]), tuple([atom('ok'), bytes([0, 0, 0, 3, 65, 66, 67]), bytes([88])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('cdr'),
+  bytes([...Buffer.from('GIOP'), 1, 1, 0, 0, 0, 0, 0, 3, 65, 66, 67, 88]), runtime.nil()]),
+tuple([atom('ok'), bytes([...Buffer.from('GIOP'), 1, 1, 0, 0, 0, 0, 0, 3, 65, 66, 67]), bytes([88])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('fcgi'),
+  bytes([1, 1, 0, 1, 0, 3, 2, 0, 65, 66, 67, 0, 0, 88]), runtime.nil()]),
+tuple([atom('ok'), bytes([1, 1, 0, 1, 0, 3, 2, 0, 65, 66, 67]), bytes([88])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('tpkt'),
+  bytes([3, 0, 0, 7, 65, 66, 67, 88]), runtime.nil()]),
+tuple([atom('ok'), bytes([3, 0, 0, 7, 65, 66, 67]), bytes([88])]));
+const request = bytes([...Buffer.from('GET /index HTTP/1.1\r\nhost: example.com\r\n\r\nbody', 'latin1')]);
+const requestResult = runtime.invoke('erlang', 'decode_packet', [atom('http'), request, runtime.nil()]);
+assert.deepEqual(requestResult, tuple([atom('ok'),
+  tuple([atom('http_request'), atom('GET'), tuple([atom('abs_path'), charlist(runtime, '/index')]),
+    tuple([1n, 1n])]),
+  bytes([...Buffer.from('host: example.com\r\n\r\nbody', 'latin1')])]));
+const headers = bytes([...Buffer.from('host: example.com\r\n\r\nbody', 'latin1')]);
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('httph'), headers, runtime.nil()]),
+  tuple([atom('ok'), tuple([atom('http_header'), 14n, atom('Host'), charlist(runtime, 'host'),
+    charlist(runtime, 'example.com')]), bytes([...Buffer.from('\r\nbody', 'latin1')])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('httph'), bytes([...Buffer.from('\r\nbody')]),
+  runtime.nil()]), tuple([atom('ok'), atom('http_eoh'), bytes([...Buffer.from('body')])]));
+assert.deepEqual(runtime.invoke('erlang', 'decode_packet', [atom('http'),
+  bytes([...Buffer.from('broken\r\n')]), runtime.nil()]),
+tuple([atom('ok'), tuple([atom('http_error'), charlist(runtime, 'broken\r\n')]), bytes([])]));
+assert.throws(() => runtime.invoke('erlang', 'decode_packet', [atom('unknown'), bytes([]), runtime.nil()]));
+assert.throws(() => runtime.invoke('erlang', 'decode_packet', [atom('raw'), bytes([]),
+  list([tuple([atom('unknown'), 0n])])]));
+assert.throws(() => runtime.invoke('erlang', 'subtract', [list([atom('a')]), runtime.cons(atom('a'), atom('tail'))]));
 console.log(`Verified ${rows.length} BIF entries and representative OTP behavior`);

@@ -88,7 +88,7 @@ category('is_atom is_binary is_bitstring is_boolean is_float is_function is_inte
 category('hd tl length ++ -- append subtract list_to_tuple tuple_to_list', 'list / tuple');
 category('element setelement tuple_size make_tuple append_element insert_element delete_element', 'tuple');
 category('is_map_key map_get map_size', 'map');
-category('bit_size byte_size binary_part split_binary list_to_binary list_to_bitstring iolist_to_binary iolist_size', 'binary / bitstring');
+category('bit_size byte_size binary_part decode_packet split_binary list_to_binary list_to_bitstring iolist_to_binary iolist_size', 'binary / bitstring');
 category('atom_to_list atom_to_binary binary_to_atom binary_to_existing_atom list_to_atom list_to_existing_atom binary_to_float binary_to_integer binary_to_list binary_to_term bitstring_to_list float_to_binary float_to_list integer_to_binary integer_to_list list_to_float list_to_integer term_to_binary term_to_iovec', 'conversion / encoding');
 category('self spawn spawn_link spawn_opt spawn_request spawn_request_abandon process_flag process_info processes is_process_alive group_leader hibernate yield', 'process / scheduling');
 category('! send send_after start_timer cancel_timer read_timer', 'message / timer');
@@ -137,6 +137,8 @@ const details = new Map([
   ['erlang:hd/1', {exceptions: 'badarg for empty or non-cons input'}],
   ['erlang:tl/1', {exceptions: 'badarg for empty or non-cons input'}],
   ['erlang:length/1', {exceptions: 'badarg for improper or non-list input'}],
+  ['erlang:subtract/2', {exceptions: 'badarg for improper or non-list operands'}],
+  ['erlang:decode_packet/3', {exceptions: 'badarg for invalid type, binary or options; {error,invalid} for malformed packets'}],
   ['erlang:list_to_tuple/1', {exceptions: 'badarg for improper or non-list input'}],
   ['erlang:tuple_to_list/1', {exceptions: 'badarg for non-tuple input'}],
   ['erlang:atom_to_binary/2', {exceptions: 'badarg for non-atom input, invalid encoding or unrepresentable Latin-1'}],
@@ -286,6 +288,26 @@ const callableOnly = new Set(['erlang:is_process_alive/1', 'erlang:process_info/
   'erlang:monitor/2', 'erlang:demonitor/1', 'erlang:demonitor/2',
   'erlang:setelement/3', 'erlang:float_to_list/1', 'erlang:++/2', 'erlang:--/2', 'erlang:error/3',
   'lists:reverse/2', 'lists:member/2', 'lists:keyfind/3', 'lists:keymember/3', 'lists:keysearch/3']);
+const registeredCallable = new Map([
+  ['atomics', 'add/3 add_get/3 compare_exchange/4 exchange/3 get/2 info/1 put/3'],
+  ['binary', 'at/2 compile_pattern/1 copy/1 copy/2 decode_unsigned/1 decode_unsigned/2 encode_unsigned/1 encode_unsigned/2 first/1 last/1 list_to_bin/1 longest_common_prefix/1 longest_common_suffix/1 match/2 match/3 matches/2 matches/3 part/2 part/3 referenced_byte_size/1 split/2 split/3'],
+  ['erlang', 'adler32/1 adler32/2 adler32_combine/3 append/2 append_element/2 binary_to_existing_atom/2 binary_to_float/1 binary_to_term/1 binary_to_term/2 bitstring_to_list/1 bsl/2 bsr/2 bump_reductions/1 crc32/1 crc32/2 crc32_combine/3 date/0 decode_packet/3 delete_element/2 display/1 display_string/2 external_size/1 external_size/2 float_to_binary/1 float_to_binary/2 float_to_list/2 fun_info/2 fun_info_mfa/1 fun_to_list/1 function_exported/3 insert_element/3 iolist_size/1 iolist_to_binary/1 iolist_to_iovec/1 is_builtin/3 is_integer/3 is_record/1 is_record/2 is_record/3 list_to_atom/1 list_to_binary/1 list_to_bitstring/1 list_to_existing_atom/1 list_to_float/1 list_to_pid/1 list_to_ref/1 loaded/0 localtime/0 localtime_to_universaltime/2 make_fun/3 make_tuple/2 make_tuple/3 match_spec_test/3 max/2 md5/1 md5_final/1 md5_init/0 md5_update/2 min/2 module_loaded/1 node/0 node/1 nodes/0 nodes/1 nodes/2 now/0 phash/2 phash2/1 phash2/2 pid_to_list/1 ports/0 posixtime_to_universaltime/1 pre_loaded/0 ref_to_list/1 size/1 split_binary/2 subtract/2 system_info/1 system_time/0 system_time/1 term_to_binary/1 term_to_binary/2 term_to_iovec/1 term_to_iovec/2 time/0 time_offset/0 time_offset/1 timestamp/0 unique_integer/0 unique_integer/1 universaltime/0 universaltime_to_localtime/1 universaltime_to_posixtime/1 yield/0 alias/1 group_leader/0 monitor/3 processes/0 unalias/1'],
+  ['erts_debug', 'copy_shared/2 flat_size/1 same/2 unaligned_bitstring/2'],
+  ['erts_internal', 'atomics_new/2 beamfile_chunk/2 beamfile_module_md5/1 binary_to_integer/2 counters_add/3 counters_get/2 counters_info/1 counters_new/1 counters_put/3 erase_persistent_terms/0 get_creation/0 list_to_integer/2 map_next/3 map_to_tuple_keys/1 no_aux_work_threads/0 perf_counter_unit/0 term_to_string/2 term_type/1 time_unit/0'],
+  ['ets', 'delete/1 delete/2 delete_object/2 first/1 first_lookup/1 give_away/3 info/1 info/2 insert/2 insert_new/2 internal_delete_all/2 internal_request_all/0 internal_select_delete/2 is_compiled_ms/1 last/1 last_lookup/1 lookup/2 lookup_element/3 lookup_element/4 match/1 match/2 match/3 match_object/1 match_object/2 match_object/3 match_spec_compile/1 match_spec_run_r/3 member/2 new/2 next/2 next_lookup/2 prev/2 prev_lookup/2 rename/2 safe_fixtable/2 select/1 select/2 select/3 select_count/2 select_replace/2 select_reverse/1 select_reverse/2 select_reverse/3 setopts/2 slot/2 take/2 update_counter/3 update_counter/4 update_element/3 update_element/4 whereis/1'],
+  ['error_logger', 'warning_map/0'],
+  ['file', 'native_name_encoding/0'],
+  ['io', 'printable_range/0'],
+  ['math', 'acos/1 acosh/1 asin/1 asinh/1 atan/1 atan2/2 atanh/1 ceil/1 cos/1 cosh/1 erf/1 erfc/1 exp/1 floor/1 fmod/2 log/1 log10/1 log2/1 pow/2 sin/1 sinh/1 sqrt/1 tan/1 tanh/1'],
+  ['maps', 'find/2 from_keys/2 from_list/1 get/2 is_key/2 keys/1 merge/2 put/3 remove/2 take/2 update/3 values/1'],
+  ['os', 'env/0 getenv/1 getpid/0 perf_counter/0 putenv/2 system_time/0 system_time/1 timestamp/0 unsetenv/1'],
+  ['persistent_term', 'erase/1 get/0 get/1 get/2 info/0 put/2 put_new/2'],
+  ['string', 'list_to_float/1'],
+  ['unicode', 'bin_is_7bit/1 characters_to_binary/2 characters_to_list/2'],
+]);
+for (const [module, functions] of registeredCallable) {
+  for (const fn of functions.split(' ')) callableOnly.add(`${module}:${fn}`);
+}
 const guardInstructionOnly = new Set();
 const bodyAndGuardInstructionOnly = new Set();
 const arithmeticInstructionOnly = new Set();
@@ -295,6 +317,47 @@ for (const name of details.keys()) {
 for (const name of [...instructionAndCallable, ...callableOnly, ...guardInstructionOnly, ...bodyAndGuardInstructionOnly,
   ...arithmeticInstructionOnly]) {
   if (!entries.some(entry => key(entry) === name)) throw new Error(`unknown BIF instruction: ${name}`);
+}
+const notApplicableModules = new Set([
+  'erl_ddll', 'erl_debugger', 'erts_debug', 'erts_internal',
+  'erts_literal_area_collector', 'erts_trace_cleaner',
+]);
+const extensionModules = new Set(['code', 'ets', 'file', 'io', 'net_kernel', 'os', 'prim_file', 're', 'records']);
+const extensionFunctions = new Set([
+  'erlang:call_on_load_function/1', 'erlang:check_old_code/1',
+  'erlang:delete_module/1', 'erlang:dist_ctrl_get_data/1',
+  'erlang:dist_ctrl_get_data_notification/1', 'erlang:dist_ctrl_get_opt/2',
+  'erlang:dist_ctrl_input_handler/2', 'erlang:dist_ctrl_put_data/2',
+  'erlang:dist_ctrl_set_opt/3', 'erlang:dist_get_stat/1', 'erlang:exit/3',
+  'erlang:exit_signal/2', 'erlang:exit_signal/3', 'erlang:finish_after_on_load/2',
+  'erlang:finish_loading/1', 'erlang:group_leader/0', 'erlang:halt/2',
+  'erlang:has_prepared_code_on_load/1', 'erlang:hibernate/3', 'erlang:is_port/1',
+  'erlang:link/2', 'erlang:list_to_port/1',
+  'erlang:monitor_node/2', 'erlang:monitor_node/3',
+  'erlang:port_get_data/1', 'erlang:port_set_data/2', 'erlang:port_to_list/1',
+  'erlang:process_info/1', 'erlang:processes/0',
+  'erlang:resume_process/1', 'erlang:send/3', 'erlang:spawn_opt/4',
+  'erlang:seq_trace/2', 'erlang:seq_trace_info/1', 'erlang:seq_trace_print/1',
+  'erlang:seq_trace_print/2', 'erlang:setnode/2', 'erlang:spawn_request_abandon/1',
+  'erlang:statistics/1', 'erlang:system_flag/2', 'erlang:system_profile/0',
+  'erlang:system_profile/2', 'erlang:trace_delivered/1', 'erlang:trace_info/2',
+]);
+const notApplicableFunctions = new Set([
+  'erlang:dt_append_vm_tag_data/1', 'erlang:dt_get_tag/0', 'erlang:dt_get_tag_data/0',
+  'erlang:dt_prepend_vm_tag_data/1', 'erlang:dt_put_tag/1', 'erlang:dt_restore_tag/1',
+  'erlang:dt_spread_tag/1',
+]);
+for (const name of extensionFunctions) {
+  if (!entries.some(entry => key(entry) === name)) throw new Error(`unknown BIF applicability: ${name}`);
+}
+for (const name of notApplicableFunctions) {
+  if (!entries.some(entry => key(entry) === name)) throw new Error(`unknown BIF applicability: ${name}`);
+}
+function applicability(entry, support) {
+  if (support !== 'not implemented') return '—';
+  if (notApplicableModules.has(entry.module) || notApplicableFunctions.has(key(entry))) return 'not applicable';
+  if (extensionModules.has(entry.module) || extensionFunctions.has(key(entry))) return 'possible extension';
+  return 'current Beam2JS';
 }
 function cell(value) {
   return value.replaceAll('|', '\\|').replaceAll('`', '\\`');
@@ -353,8 +416,14 @@ They are release/build observations, not proof of Beam2JS support.
   supported floating-point-register sequence. Implemented forms are
   tested against OTP in Node and Chromium, including stripped input. The
   instruction-only classifications do not imply callable BIF dispatch; all other entries
-  are \`not implemented\`. Some operations may instead use partially implemented
-  guard instructions.
+  are \`not implemented\`. This describes BIF semantics, not whether the name
+  resolves in the shell: an OTP module, a placeholder, or partial runtime
+  handler can still make a call resolve.
+- **Applicability**: for \`not implemented\` entries, \`current Beam2JS\` means the
+  feature fits the existing term and runtime model; \`possible extension\` needs
+  an additional runtime subsystem or host capability; \`not applicable\` is
+  specific to OTP/ERTS internals or native facilities with no Beam2JS equivalent.
+  Implemented entries use \`—\`.
 
 Compiler-recognized or auto-imported functions are not necessarily C BIFs.
 For example, \`erlang:spawn/1\` is recognized by \`erl_internal:bif/2\`
@@ -413,6 +482,17 @@ guard and exception paths and their raw encodings via \`npm run test:opcodes\`.
   forms are tested against OTP in Node and Chromium, including stripped
   compiler-generated callers and long lists. Conversion is synchronous and
   OTP resource limits and scheduling behavior are not implemented.
+- \`subtract/2\` removes the first exact-equal occurrence of each right-hand
+  list element from the left-hand list, preserving the remaining order and
+  duplicates. Improper or non-list operands raise \`badarg\`.
+- \`is_record/1\` tests OTP native records, not tuple-based records. Beam2JS
+  does not represent native-record terms, so the BIF returns \`false\` for every
+  term the runtime can currently construct.
+- \`decode_packet/3\` supports raw, length-prefixed, line, ASN.1, Sun RPC, CDR,
+  FastCGI, TPKT, HTTP and TLS packet formats. Incomplete packets return
+  \`{more,Length}\` (or \`{more,undefined}\` when the required size is unknown);
+  malformed packets return \`{error,invalid}\`, while invalid types, binaries or
+  options raise \`badarg\`. HTTP binary variants return string fields as binaries.
 - Callable \`integer_to_list/1,2\` and \`integer_to_binary/1,2\` format integers
   using uppercase digits and an optional leading minus. The default base is 10;
   explicit bases must be integers from 2 through 36. Invalid arguments raise
@@ -653,21 +733,24 @@ node tools/bif-inventory.mjs /path/to/otp/erts/emulator/beam/bif.tab > docs/bifs
 node tools/bif-inventory.mjs --check /path/to/otp/erts/emulator/beam/bif.tab
 \`\`\`
 
-| Module | Name/arity | Kind | Runtime BIF | Category | Guard | Effects | Exceptions | Host | Beam2JS |
-| --- | --- | --- | :-: | --- | --- | --- | --- | --- | --- |
+| Module | Name/arity | Kind | Runtime BIF | Category | Guard | Effects | Exceptions | Host | Beam2JS | Applicability |
+| --- | --- | --- | :-: | --- | --- | --- | --- | --- | --- | --- |
 `;
+function supportOf(entry) {
+  return instructionAndCallable.has(key(entry)) ? 'instruction-and-callable' :
+    callableOnly.has(key(entry)) ? 'callable-only' :
+      guardInstructionOnly.has(key(entry)) ? 'guard-instruction-only' :
+      bodyAndGuardInstructionOnly.has(key(entry)) ? 'body-and-guard-instruction-only' :
+        arithmeticInstructionOnly.has(key(entry)) ? 'arithmetic-instruction-only' : 'not implemented';
+}
 const rows = entries.map(entry => {
   const guard = entry.guard ? 'BIF' : entry.operator ? 'operator' : 'no';
   const detail = details.get(key(entry));
   const effect = [entry.pure ? 'optimizer-pure' : null, detail?.effects].filter(Boolean).join('; ') || '?';
   const exceptions = [entry.alwaysRaises ? 'always-raises' : entry.safe ? 'optimizer-safe' : null,
     detail?.exceptions].filter(Boolean).join('; ') || '?';
-  const support = instructionAndCallable.has(key(entry)) ? 'instruction-and-callable' :
-    callableOnly.has(key(entry)) ? 'callable-only' :
-      guardInstructionOnly.has(key(entry)) ? 'guard-instruction-only' :
-      bodyAndGuardInstructionOnly.has(key(entry)) ? 'body-and-guard-instruction-only' :
-        arithmeticInstructionOnly.has(key(entry)) ? 'arithmetic-instruction-only' : 'not implemented';
-  return `| \`${cell(entry.module)}\` | \`${cell(entry.name)}/${entry.arity}\` | ${entry.kind} | ${entry.builtin ? 'yes' : 'no'} | ${categoryOf(entry)} | ${guard} | ${cell(effect)} | ${cell(exceptions)} | ${detail?.host ?? hostDependency(entry)} | ${support} |`;
+  const support = supportOf(entry);
+  return `| \`${cell(entry.module)}\` | \`${cell(entry.name)}/${entry.arity}\` | ${entry.kind} | ${entry.builtin ? 'yes' : 'no'} | ${categoryOf(entry)} | ${guard} | ${cell(effect)} | ${cell(exceptions)} | ${detail?.host ?? hostDependency(entry)} | ${support} | ${applicability(entry, support)} |`;
 });
 const inventory = header + rows.join('\n') + '\n';
 if (check) {

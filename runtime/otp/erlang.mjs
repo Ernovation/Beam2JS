@@ -11,6 +11,7 @@ import {
 } from './term.mjs';
 import {encodeTerm, decodeTerm} from './etf.mjs';
 import {matchSpecTest} from './ets.mjs';
+import {decodePacket} from './packet.mjs';
 
 export const existingAtoms = new Set();
 
@@ -438,6 +439,16 @@ export function erlangBifs() {
     if (items === null) badarg(rt);
     return arrayToList(rt, items, tail);
   });
+  def('subtract', 2, (rt, [left, right]) => {
+    const remaining = listToArray(left);
+    const removed = listToArray(right);
+    if (remaining === null || removed === null) badarg(rt);
+    for (const value of removed) {
+      const index = remaining.findIndex(candidate => rt.equalExact(candidate, value));
+      if (index >= 0) remaining.splice(index, 1);
+    }
+    return arrayToList(rt, remaining);
+  });
   // Beam2JS is never distributed: only the local node can be monitored.
   const monitorNode = (rt, [node, flag, options = rt.nil()]) => {
     if (!isAtom(node) || (flag !== rt.atom('true') && flag !== rt.atom('false')) || listToArray(options) === null) {
@@ -464,6 +475,8 @@ export function erlangBifs() {
     if (typeof low !== 'bigint' || typeof high !== 'bigint') badarg(rt);
     return bool(rt, typeof value === 'bigint' && value >= low && value <= high);
   });
+  // Beam2JS does not currently have a native-record term representation.
+  def('is_record', 1, rt => bool(rt, false));
   def('is_record', 2, (rt, [term, tag]) => {
     if (!isAtom(tag)) badarg(rt);
     return bool(rt, is(term, TUPLE) && term[1].length > 0 && term[1][0] === tag);
@@ -717,7 +730,7 @@ export function erlangBifs() {
     if (kind !== rt.atom('table') && kind !== rt.atom('trace')) badarg(rt);
     return matchSpecTest(rt, term, spec, kind);
   });
-  def('decode_packet', 3, rt => badarg(rt));
+  def('decode_packet', 3, (rt, [type, value, options]) => decodePacket(rt, type, value, options));
 
   return bifs;
 }
