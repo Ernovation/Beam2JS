@@ -83,6 +83,11 @@ export function kernelBifs() {
   // No application controller is booted: kernel and stdlib count as running,
   // and other applications behave as if their .app file were missing.
   const running = ['kernel', 'stdlib'];
+  // Without application descriptors, the browser runtime cannot resolve module ownership.
+  def('application', 'get_application', 1, (rt, [module]) => {
+    moduleName(rt, module);
+    return rt.atom('undefined');
+  });
   const appInfo = rt => arrayToList(rt, running.map(app =>
     rt.tuple([rt.atom(app), charlist(rt, app), charlist(rt, '')])));
   const missingApp = (rt, app) => rt.tuple([charlist(rt, 'no such file or directory'),

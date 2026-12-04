@@ -40,6 +40,19 @@ try {
     await page.waitForFunction(expected => document.querySelector('#terminal pre').textContent.includes(expected),
       expected, {timeout: 120000});
   };
+  const promptCount = (await output.textContent()).match(/\biex\(\d+\)>/g)?.length ?? 0;
+  await input.pressSequentially('i()');
+  await input.press('Enter');
+  await page.waitForFunction(promptCount => {
+    const text = document.querySelector('#terminal pre').textContent;
+    return text.includes('** (EXIT') ||
+      (text.includes('** (RuntimeError)') && (text.match(/\biex\(\d+\)>/g)?.length ?? 0) > promptCount);
+  }, promptCount, {timeout: 120000});
+  const initialInfoOutput = await output.textContent();
+  assert.match(initialInfoOutput, /\*\* \(RuntimeError\)/,
+    'i() should report the missing previous result');
+  assert.doesNotMatch(initialInfoOutput, /\*\* \(EXIT/,
+    'a missing previous result should not terminate the IEx shell');
   await evaluate('Enum.map(1..3, &(&1 * 2))', '[2, 4, 6]');
   await evaluate('IO.puts(IO.ANSI.red("red"))', 'red');
   assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('#terminal pre span'))
