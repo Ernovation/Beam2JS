@@ -3066,6 +3066,17 @@ export class Runtime {
       throw new Error('sending to a non-local PID is unsupported');
     }
     const address = tuples.get(destination);
+    if (address?.length === 2 && isAtom(address[0]) &&
+        this.isType('is_binary', address[1])) {
+      const [nodeBytes, nodeBits] = address[1][1];
+      const nodeName = new TextDecoder('utf-8', {fatal: true})
+        .decode(nodeBytes.subarray(0, nodeBits / 8));
+      if (nodeName === 'server' && this.#distribution?.ready) {
+        this.#distribution.sendRegisteredMessage(fromPid, address[0], message);
+        return message;
+      }
+      throw new Error('sending to a registered name on this distribution node is unsupported');
+    }
     if (address?.length === 2 && isAtom(address[0]) && isAtom(address[1])) {
       throw new Error('sending to a registered name on a node is unsupported');
     }

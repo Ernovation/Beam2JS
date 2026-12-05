@@ -17,6 +17,7 @@
 -type option() ::
     {port, inet:port_number()} |
     {ip, inet:ip_address()} |
+    {max_distribution_term_size, pos_integer()} |
     {module_root, string()} |
     {beam_dirs, code_path | [file:filename()]} |
     {nif_dirs, [file:filename()]} |
@@ -39,7 +40,8 @@ port(Server) -> gen_server:call(Server, port).
 %% Command line: beam2js serve [Options]
 main(Args) ->
     case parse_args(Args, #{beam_dirs => [], nif_dirs => [], code_paths => [],
-                            document_root => "."}) of
+                            document_root => ".",
+                            max_distribution_term_size => 1048576}) of
         {ok, #{beam_dirs := BeamDirs, code_paths := Paths} = Parsed} ->
             ok = code:add_pathsa(lists:reverse(Paths)),
             Options = (maps:remove(code_paths, Parsed))#{
@@ -64,7 +66,7 @@ main(Args) ->
 usage() ->
     "usage: beam2js serve [--port N] [--ip ADDRESS] [--root DIR | --no-root]\n"
     "                     [--module-root PATH] [--beam-dir DIR]... [--nif-dir DIR]...\n"
-    "                     [--pa DIR]...\n".
+    "                     [--pa DIR]... [--max-distribution-term-size BYTES]\n".
 
 parse_args([], Acc) -> {ok, Acc};
 parse_args(["--port", Port | Rest], Acc) ->
@@ -76,6 +78,12 @@ parse_args(["--ip", Ip | Rest], Acc) ->
     case inet:parse_address(Ip) of
         {ok, Address} -> parse_args(Rest, Acc#{ip => Address});
         _ -> {error, "invalid address " ++ Ip}
+    end;
+parse_args(["--max-distribution-term-size", Size | Rest], Acc) ->
+    case string:to_integer(Size) of
+        {N, ""} when N > 0 ->
+            parse_args(Rest, Acc#{max_distribution_term_size => N});
+        _ -> {error, "invalid maximum distribution term size " ++ Size}
     end;
 parse_args(["--root", Dir | Rest], Acc) -> parse_args(Rest, Acc#{document_root => Dir});
 parse_args(["--no-root" | Rest], Acc) -> parse_args(Rest, Acc#{document_root => undefined});
@@ -96,6 +104,7 @@ normalize(Options) when is_map(Options) ->
     Abs = fun(Dirs) -> [filename:absname(Dir) || Dir <- Dirs] end,
     #{port => maps:get(port, Options, 8080),
       ip => maps:get(ip, Options, {127, 0, 0, 1}),
+      max_distribution_term_size => maps:get(max_distribution_term_size, Options, 1048576),
       module_root => Root,
       beam_dirs => case maps:get(beam_dirs, Options, code_path) of
                        code_path -> code_path;
@@ -109,12 +118,12 @@ normalize(Options) when is_map(Options) ->
 
 %% gen_server
 
-init(#{port := Port, ip := Ip} = Options) ->
+init(#{port := Port, ip := Ip, max_distribution_term_size := MaxTermSize} = Options) ->
     process_flag(trap_exit, true),
     case application:ensure_all_started(cowboy) of
         {ok, _} ->
             Cache = ets:new(?MODULE, [set, public, {read_concurrency, true}]),
-            case beam2js_dist_broker:start_link() of
+            case beam2js_dist_broker:start_link(MaxTermSize) of
                 {ok, Broker} ->
                     BrokerRef = monitor(process, Broker),
                     State = Options#{cache => Cache, broker => Broker},

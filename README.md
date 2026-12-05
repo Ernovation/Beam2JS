@@ -142,8 +142,8 @@ rebar3 demo distribution
 Open the printed `/examples/distribution/` URL in multiple browser tabs. Each
 tab connects a Beam2JS runtime to the server's `/dist` WebSocket endpoint,
 starts an Erlang process in `distribution_demo:receive_message/0`, and shows
-an encoded token for that process. Paste any tab's token into another tab to
-connect it as a peer; each peer is linked and monitored. The chat messages
+an encoded token for that process (a PID token, not a node name). Paste any
+tab's token into another tab to connect it as a peer; each peer is linked and monitored. The chat messages
 are Erlang terms routed by the Beam2JS distribution broker. Closing a tab
 reports `noconnection` for its link and monitor watchers in the remaining
 tabs. Stop the server with Ctrl-C.
@@ -299,11 +299,11 @@ beam2js_server:stop(Server).
 ```
 
 The map keys match the command-line options (`ip`, `port`, `module_root`,
-`beam_dirs`, `nif_dirs`, `document_root`); `start/1` defaults to no document
-root. The server uses Cowboy 2.21.0 and listens on the loopback address unless
-told otherwise. In the default mode the server exposes the compiled code of every
-module on the code path, so restrict it with `--beam-dir` before making it
-reachable from other machines.
+`beam_dirs`, `nif_dirs`, `document_root`, `max_distribution_term_size`);
+`start/1` defaults to no document root. The server uses Cowboy 2.21.0 and
+listens on the loopback address unless told otherwise. In the default mode the
+server exposes the compiled code of every module on the code path, so restrict
+it with `--beam-dir` before making it reachable from other machines.
 
 ### Browser-to-browser process distribution
 
@@ -324,8 +324,9 @@ await runtime.connectDistribution(distributionURL);
 ```
 
 The server assigns a random 128-bit session identity during the WebSocket
-handshake. Runtime PIDs and references carry that opaque identity plus a local
-serial number; neither the client nor the server turns it into an Erlang atom.
+handshake. It is carried as a binary node ID (hex-encoded in JSON); runtime
+PIDs and references carry that opaque identity plus a local serial number.
+Neither the client nor the server turns a browser's identity into an Erlang atom.
 The assigned identity remains fixed for the runtime's lifetime. A runtime can
 connect once; after a disconnect, create a new `Runtime` and reconnect. If a
 process is created before `connectDistribution`, the connection attempt fails
@@ -349,21 +350,30 @@ The existing Erlang process operations route transparently by PID:
 - Sending to an absent or stale PID is a no-op, as with Erlang PID sends. There
   is no exactly-once guarantee for a WebSocket connection lost during delivery.
 
-Use PIDs for cross-runtime addressing. Remote registered names
-(`{Name, Node}`), remote spawn, RPC, `monitor_node/2`, and full `node/0`,
-`nodes/0`, and `node(Pid)` distribution semantics are not implemented.
+The demo asks for a process PID token, not a node reference. PIDs address
+processes directly. Browser-to-browser registered-name routing is not
+implemented. A browser can send to a process registered in the Erlang server
+using a Beam2JS tuple destination `{Name, <<"server">>}`; the node marker is a
+binary, and the server looks up `Name` only as an existing atom. The message
+must be encodable as standard ETF and cannot contain PIDs or references.
+Remote spawn, RPC, `monitor_node/2`, and full `node/0`, `nodes/0`, and
+`node(Pid)` distribution semantics are not implemented.
 `node/0` retains the runtime's existing `nonode@nohost` compatibility value;
 it does not identify a browser. Standard `term_to_binary` remains standard ETF and returns `badarg` for a
 remote PID/reference rather than losing its session identity.
 The distribution transport uses versioned Beam2JS-specific ETF tags for those
 terms; only Beam2JS distribution peers understand them.
 
-Frames are limited to 1 MiB and encoded terms to 760 KiB. Incoming distributed
-terms may add atoms up to the runtime's 1,048,576-atom limit; opaque session
-identities never consume atoms. The endpoint currently has no authentication
-or tenant isolation. `beam2js serve` binds to loopback by default; do not expose
-`/dist` to untrusted clients without placing it behind an authenticated,
-appropriately isolated deployment.
+Frames are limited to 1 MiB and encoded terms to 760 KiB. Messages addressed
+to server-registered processes are decoded with OTP's
+`[safe]` option; compressed terms are limited by their declared decompressed
+size, and uncompressed terms by their encoded size. The limit defaults to
+1 MiB and is configurable with the `max_distribution_term_size` server option
+or `--max-distribution-term-size BYTES`. Opaque browser node IDs never consume
+atoms. The endpoint currently has no authentication or tenant isolation.
+`beam2js serve` binds to loopback by default; do not expose `/dist` to untrusted
+clients without placing it behind an authenticated, appropriately isolated
+deployment.
 
 The server also answers `?beam2js=stat` and `?beam2js=list` on static file
 and directory URLs with `application/vnd.beam2js.file+json` metadata for the

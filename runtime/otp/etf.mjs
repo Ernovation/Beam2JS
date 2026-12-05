@@ -114,7 +114,7 @@ function localFunIndex(data) {
 }
 
 // Returns the encoded bytes, or null when the term cannot be encoded.
-export function encodeTerm(rt, root, {distributed = false} = {}) {
+export function encodeTerm(rt, root, {distributed = false, rejectIdentityTerms = false} = {}) {
   const writer = new Writer();
   writer.u8(131);
   const stack = [root];
@@ -205,6 +205,7 @@ export function encodeTerm(rt, root, {distributed = false} = {}) {
           writer.u128(pidNodeId(data));
           writer.u64(pidSerial(data));
         } else {
+          if (rejectIdentityTerms) return null;
           if (pidNodeId(data) !== rt.nodeId) return null;
           writer.u8(88);
           writeAtom(writer, NODE);
@@ -219,6 +220,7 @@ export function encodeTerm(rt, root, {distributed = false} = {}) {
           writer.u128(pidNodeId(data));
           writer.u64(pidSerial(data));
         } else {
+          if (rejectIdentityTerms) return null;
           if (pidNodeId(data) !== rt.nodeId) return null;
           writer.u8(90);
           writer.u16(3);

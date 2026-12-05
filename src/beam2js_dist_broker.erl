@@ -1,13 +1,19 @@
 -module(beam2js_dist_broker).
 -behaviour(gen_server).
 
--export([start_link/0, connect/2, command/3, disconnect/2]).
+-export([start_link/0, start_link/1, connect/2, command/3, disconnect/2]).
 -export([init/1, handle_call/3, handle_cast/2, handle_info/2, terminate/2, code_change/3]).
 
 -define(MAX_TERM_BYTES, 778240).
+-define(DEFAULT_MAX_DISTRIBUTION_TERM_SIZE, 1048576).
 
 start_link() ->
-    gen_server:start_link(?MODULE, [], []).
+    start_link(?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE).
+
+start_link(MaxTermSize) when is_integer(MaxTermSize), MaxTermSize > 0 ->
+    gen_server:start_link(?MODULE, [MaxTermSize], []);
+start_link(_MaxTermSize) ->
+    {error, invalid_max_distribution_term_size}.
 
 connect(Broker, Socket) ->
     gen_server:call(Broker, {connect, Socket}).
@@ -18,11 +24,12 @@ command(Broker, Socket, Frame) ->
 disconnect(Broker, Socket) ->
     gen_server:call(Broker, {disconnect, Socket}).
 
-init([]) ->
+init([MaxTermSize]) ->
     case application:ensure_all_started(crypto) of
         {ok, _Started} ->
             {ok, #{sessions => #{}, connections => #{}, processes => #{},
                    links => #{}, monitors => #{},
+                   max_distribution_term_size => MaxTermSize,
                    noproc => payload(noproc), noconnection => payload(noconnection)}};
         {error, Reason} ->
             {stop, Reason}
@@ -94,12 +101,17 @@ command(Node, Socket, #{<<"type">> := <<"process_down">>, <<"pid">> := Pid,
         _ -> {error, invalid_process_down, State}
     end;
 command(Node, _Socket, #{<<"type">> := <<"send">>, <<"from">> := From,
-                         <<"to">> := To, <<"term">> := Term}, State) ->
-    case {pid_key(From), pid_key(To), valid_payload(Term)} of
-        {{ok, {Node, _} = FromKey}, {ok, ToKey}, true} ->
+                        <<"to">> := To, <<"term">> := Term}, State) ->
+    case {pid_key(From), send_destination(To), valid_payload(Term)} of
+        {{ok, {Node, _} = FromKey}, {pid, ToKey}, true} ->
             case maps:find(ToKey, maps:get(processes, State)) of
-                {ok, Socket} -> deliver(Socket, FromKey, ToKey, Term), {ok, State};
+                {ok, ToSocket} -> deliver(ToSocket, FromKey, ToKey, Term), {ok, State};
                 error -> {ok, State}
+            end;
+        {{ok, {Node, _}}, {server, Name}, true} ->
+            case send_to_server(Name, Term, maps:get(max_distribution_term_size, State)) of
+                ok -> {ok, State};
+                error -> {error, invalid_send, State}
             end;
         _ -> {error, invalid_send, State}
     end;
@@ -321,6 +333,110 @@ valid_payload(Value) when is_binary(Value), byte_size(Value) =< 1048576 ->
     end;
 valid_payload(_) ->
     false.
+
+send_destination(#{<<"node">> := <<"server">>, <<"name">> := Name}) when is_binary(Name) ->
+    {server, Name};
+send_destination(Value) ->
+    case pid_key(Value) of
+        {ok, Key} -> {pid, Key};
+        error -> error
+    end.
+
+send_to_server(Name, Payload, MaxTermSize) ->
+    case {existing_atom(Name), safe_term(Payload, MaxTermSize)} of
+        {{ok, ProcessName}, {ok, Term}} ->
+            case whereis(ProcessName) of
+                undefined -> ok;
+                Pid -> Pid ! Term, ok
+            end;
+        _ -> error
+    end.
+
+existing_atom(Name) ->
+    try binary_to_existing_atom(Name, utf8) of
+        Atom -> {ok, Atom}
+    catch
+        error:badarg -> error
+    end.
+
+safe_term(Value, MaxTermSize) when is_binary(Value), byte_size(Value) =< 1048576 ->
+    try base64:decode(Value) of
+        Bytes -> safe_term_bytes(Bytes, MaxTermSize)
+    catch
+        error:badarg -> error
+    end;
+safe_term(_, _) ->
+    error.
+
+safe_term_bytes(<<131, 80, Size:32/unsigned-big, Compressed/binary>>, MaxTermSize) ->
+    case Size + 1 =< MaxTermSize of
+        true ->
+            case bounded_uncompress(Compressed, MaxTermSize - 1) of
+                {ok, Plain} when byte_size(Plain) =:= Size ->
+                    decode_safe_term(<<131, Plain/binary>>);
+                _ -> error
+            end;
+        false -> error
+    end;
+safe_term_bytes(<<131, Tag, _/binary>> = Bytes, MaxTermSize)
+        when Tag =/= 80, byte_size(Bytes) =< MaxTermSize ->
+    decode_safe_term(Bytes);
+safe_term_bytes(_, _) ->
+    error.
+
+decode_safe_term(Bytes) ->
+    try binary_to_term(Bytes, [safe, used]) of
+        {Term, Used} when Used =:= byte_size(Bytes) -> {ok, Term};
+        _ -> error
+    catch
+        error:badarg -> error
+    end.
+
+bounded_uncompress(Compressed, MaxSize) ->
+    Z = zlib:open(),
+    try
+        ok = zlib:inflateInit(Z),
+        case inflate_bounded(Z, Compressed, MaxSize, 0, []) of
+            {ok, Plain} ->
+                ok = zlib:inflateEnd(Z),
+                {ok, Plain};
+            error -> error
+        end
+    catch
+        error:badarg -> error;
+        error:data_error -> error;
+        error:einval -> error
+    after
+        zlib:close(Z)
+    end.
+
+inflate_bounded(Z, Input, MaxSize, Size, Chunks) ->
+    case zlib:safeInflate(Z, Input) of
+        {continue, Output} ->
+            add_inflated_chunk(Z, [], Output, MaxSize, Size, Chunks);
+        {finished, Output} ->
+            case add_chunk(Output, MaxSize, Size, Chunks) of
+                {ok, _NewSize, NewChunks} ->
+                    {ok, iolist_to_binary(lists:reverse(NewChunks))};
+                error -> error
+            end;
+        {need_dictionary, _Adler, _Output} ->
+            error
+    end.
+
+add_inflated_chunk(Z, Input, Output, MaxSize, Size, Chunks) ->
+    case add_chunk(Output, MaxSize, Size, Chunks) of
+        {ok, NewSize, NewChunks} ->
+            inflate_bounded(Z, Input, MaxSize, NewSize, NewChunks);
+        error -> error
+    end.
+
+add_chunk(Output, MaxSize, Size, Chunks) ->
+    ChunkSize = iolist_size(Output),
+    case Size + ChunkSize =< MaxSize of
+        true -> {ok, Size + ChunkSize, [Output | Chunks]};
+        false -> error
+    end.
 
 link_key(A, B) when A =< B -> {A, B};
 link_key(A, B) -> {B, A}.

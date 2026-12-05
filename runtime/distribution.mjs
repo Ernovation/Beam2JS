@@ -1,4 +1,4 @@
-import {decodeDistributedTerm, encodeDistributedTerm} from './otp/etf.mjs';
+import {decodeDistributedTerm, encodeDistributedTerm, encodeTerm} from './otp/etf.mjs';
 import {pidNodeId, pidSerial} from './otp/term.mjs';
 
 const VERSION = 1;
@@ -137,6 +137,19 @@ export class DistributionConnection {
       type: 'send',
       from: from ? pidAddress(from) : {node: nodeText(this.#runtime.nodeId), id: '0'},
       to: pidAddress(to),
+      term: bytesToBase64(term),
+    });
+  }
+
+  sendRegisteredMessage(from, name, message) {
+    const term = encodeTerm(this.#runtime, message, {rejectIdentityTerms: true});
+    if (term === null) {
+      throw new TypeError('message to a server process cannot contain PIDs or references');
+    }
+    return this.#send({
+      type: 'send',
+      from: from ? pidAddress(from) : {node: nodeText(this.#runtime.nodeId), id: '0'},
+      to: {node: 'server', name: Symbol.keyFor(name)},
       term: bytesToBase64(term),
     });
   }
