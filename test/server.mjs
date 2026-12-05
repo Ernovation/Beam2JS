@@ -146,6 +146,8 @@ try {
   assert.equal((await get(demo, '/examples/browser/dom.nif.mjs')).status, 200);
   assert.equal((await get(demo, '/runtime/otp/lib/dom.mjs')).status, 200);
   assert.equal((await get(demo, '/runtime/otp/lib/dom.nif.mjs')).status, 200);
+  assert.equal((await get(demo, '/runtime/otp/lib/http.mjs')).status, 200);
+  assert.equal((await get(demo, '/runtime/otp/lib/http.nif.mjs')).status, 200);
 
   const browser = await chromium.launch();
   try {

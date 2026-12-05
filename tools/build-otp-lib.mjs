@@ -29,6 +29,7 @@ for (const name of bundledModules) {
 
 const sources = resolve('runtime/otp/src');
 copyFileSync(join(sources, 'dom.nif.mjs'), join(output, 'dom.nif.mjs'));
+copyFileSync(join(sources, 'http.nif.mjs'), join(output, 'http.nif.mjs'));
 copyFileSync(join(sources, 'crypto.nif.mjs'), join(output, 'crypto.nif.mjs'));
 const scratch = mkdtempSync(join(tmpdir(), 'beam2js-otp-'));
 try {

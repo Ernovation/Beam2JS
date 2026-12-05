@@ -2,7 +2,7 @@
   "name": "beam2js",
   "private": true,
   "scripts": {
-    "test": "npm run --silent test:toolchain && npm run --silent test:execution && npm run --silent test:opcodes && npm run --silent test:bifs && npm run --silent test:maps && npm run --silent test:funs && npm run --silent test:errors && npm run --silent test:links && npm run --silent test:distribution && npm run --silent test:lists && npm run --silent test:binary && npm run --silent test:otplib && npm run --silent test:shell && npm run --silent test:loader && npm run --silent test:sudoku && npm run --silent test:server && npm run --silent test:integration && npm run --silent test:browser && npm run --silent test:browser-shell && npm run --silent test:iex",
+    "test": "npm run --silent test:toolchain && npm run --silent test:execution && npm run --silent test:opcodes && npm run --silent test:bifs && npm run --silent test:maps && npm run --silent test:funs && npm run --silent test:errors && npm run --silent test:links && npm run --silent test:distribution && npm run --silent test:lists && npm run --silent test:binary && npm run --silent test:otplib && npm run --silent test:shell && npm run --silent test:loader && npm run --silent test:sudoku && npm run --silent test:server && npm run --silent test:integration && npm run --silent test:dom-http && npm run --silent test:browser && npm run --silent test:browser-shell && npm run --silent test:iex",
     "build:otplib": "node tools/build-otp-lib.mjs",
     "test:bifs": "node test/bif-inventory.mjs",
     "test:binary": "node test/binary-cases.mjs",
@@ -10,6 +10,7 @@
     "test:browser-shell": "node test/browser-shell.mjs",
     "test:iex": "node test/iex.mjs",
     "test:distribution": "node test/distribution-term-cases.mjs && node test/distribution-broker.mjs",
+    "test:dom-http": "node test/dom-http.mjs",
     "test:errors": "node test/error-process-cases.mjs",
     "test:execution": "node test/opcodes.mjs",
     "test:funs": "node test/fun-cases.mjs",
