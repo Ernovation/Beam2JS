@@ -1,7 +1,7 @@
 -module(beam2js_dist_broker).
 -behaviour(gen_server).
 
--export([start_link/0, start_link/1, connect/2, command/3, disconnect/2]).
+-export([start_link/0, start_link/1, connect/2, connect/3, command/3, disconnect/2]).
 -export([init/1, handle_call/3, handle_cast/2, handle_info/2, terminate/2, code_change/3]).
 
 -define(MAX_TERM_BYTES, 778240).
@@ -17,6 +17,9 @@ start_link(_MaxTermSize) ->
 
 connect(Broker, Socket) ->
     gen_server:call(Broker, {connect, Socket}).
+
+connect(Broker, Socket, Node) ->
+    gen_server:call(Broker, {connect, Socket, Node}).
 
 command(Broker, Socket, Frame) ->
     gen_server:call(Broker, {command, Socket, Frame}).
@@ -38,10 +41,15 @@ init([MaxTermSize]) ->
 handle_call({connect, Socket}, _From, State) ->
     Sessions = maps:get(sessions, State),
     Node = new_node_id(Sessions),
-    Ref = erlang:monitor(process, Socket),
-    Connection = #{node => Node, ref => Ref},
-    {reply, {ok, Node}, State#{sessions := Sessions#{Node => Socket},
-                               connections := (maps:get(connections, State))#{Socket => Connection}}};
+    {reply, {ok, Node}, add_connection(Socket, Node, State)};
+handle_call({connect, Socket, Node}, _From, State) ->
+    Sessions = maps:get(sessions, State),
+    Connections = maps:get(connections, State),
+    case valid_node(Node) andalso not maps:is_key(Node, Sessions) andalso
+         not maps:is_key(Socket, Connections) of
+        true -> {reply, {ok, Node}, add_connection(Socket, Node, State)};
+        false -> {reply, {error, invalid_node}, State}
+    end;
 handle_call({command, Socket, Frame}, _From, State) when is_map(Frame) ->
     case maps:find(Socket, maps:get(connections, State)) of
         {ok, #{node := Node}} ->
@@ -57,6 +65,14 @@ handle_call({disconnect, Socket}, _From, State) ->
     {reply, ok, drop_connection(Socket, State)};
 handle_call(_Request, _From, State) ->
     {reply, {error, bad_request}, State}.
+
+add_connection(Socket, Node, State) ->
+    Ref = erlang:monitor(process, Socket),
+    Connection = #{node => Node, ref => Ref},
+    Sessions = maps:get(sessions, State),
+    Connections = maps:get(connections, State),
+    State#{sessions := Sessions#{Node => Socket},
+           connections := Connections#{Socket => Connection}}.
 
 handle_cast(_Message, State) ->
     {noreply, State}.

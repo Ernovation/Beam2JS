@@ -133,15 +133,17 @@ not.
 
 ### Browser-to-browser distribution demo
 
-Build and run the two-tab messaging example:
+Build and run the two-tab messaging example. Its sample authentication plugin
+uses the `BEAM2JS_DIST_USERNAME` and `BEAM2JS_DIST_PASSWORD` environment
+variables; each browser tab prompts for those credentials:
 
 ```sh
-rebar3 demo distribution
+BEAM2JS_DIST_USERNAME=demo-user BEAM2JS_DIST_PASSWORD=change-me rebar3 demo distribution
 ```
 
 Open the printed `/examples/distribution/` URL in multiple browser tabs. Each
-tab connects a Beam2JS runtime to the server's `/dist` WebSocket endpoint,
-starts an Erlang process in `distribution_demo:receive_message/0`, and shows
+tab authenticates to the server's `/dist` WebSocket endpoint, starts the Erlang
+application process in `distribution_demo:start/0`, and shows
 an encoded token for that process (a PID token, not a node name). Paste any
 tab's token into another tab to connect it as a peer; each peer is linked and monitored. The chat messages
 are Erlang terms routed by the Beam2JS distribution broker. Closing a tab
@@ -286,6 +288,8 @@ time changes.
 | `--nif-dir DIR` | | Also look for `.nif.mjs` files in `DIR`; repeatable |
 | `--root DIR` | `.` | Document root for static files such as pages and the runtime |
 | `--no-root` | | Serve no static files |
+| `--websocket-plugin MODULE` | none | Trusted Erlang plugin required to enable `/dist` |
+| `--max-distribution-term-size BYTES` | `1048576` | Maximum decoded server-bound distribution term size |
 
 The server can also run inside an existing Erlang node:
 
@@ -293,17 +297,55 @@ The server can also run inside an existing Erlang node:
 {ok, Server} = beam2js_server:start(#{port => 8080,
                                       beam_dirs => ["ebin"],   % or code_path
                                       nif_dirs => ["priv/js"],
+                                      websocket_plugin => my_auth_plugin,
+                                      websocket_plugin_options => #{realm => <<"demo">>},
                                       document_root => "www"}),
 Port = beam2js_server:port(Server),
 beam2js_server:stop(Server).
 ```
 
 The map keys match the command-line options (`ip`, `port`, `module_root`,
-`beam_dirs`, `nif_dirs`, `document_root`, `max_distribution_term_size`);
+`beam_dirs`, `nif_dirs`, `document_root`, `max_distribution_term_size`,
+`websocket_plugin`, `websocket_plugin_options`);
 `start/1` defaults to no document root. The server uses Cowboy 2.21.0 and
 listens on the loopback address unless told otherwise. In the default mode the
 server exposes the compiled code of every module on the code path, so restrict
 it with `--beam-dir` before making it reachable from other machines.
+
+The `/dist` endpoint refuses WebSocket upgrades with HTTP 503 unless a
+`websocket_plugin` is configured. A plugin is trusted server-side Erlang code
+implementing [`beam2js_dist_ws_plugin`](./src/beam2js_dist_ws_plugin.erl):
+
+```erlang
+-behaviour(beam2js_dist_ws_plugin).
+-export([init/2, handle_message/2]).
+
+init(Req, Options) ->
+    {ok, initial_auth_state(Req, Options)}.
+
+handle_message(Frame, State) ->
+    %% Return {pass, UpdatedState} or {block, UpdatedState},
+    %% or use {reply, Frame, UpdatedState} / {close, Code, Reason, UpdatedState}.
+    authorize(Frame, State).
+```
+
+`init/2` runs once per WebSocket connection. `handle_message/2` runs before
+every incoming frame reaches the distribution protocol and must return updated
+per-connection state, whether it passes or blocks the frame. Use that state to
+record the authenticated identity and enforce user-specific permissions on
+each later frame. The Erlang call `beam2js_dist:authenticate/2` sends the
+initial hello with an `authentication` object; the plugin sees it before the
+distribution broker registers the connection. Credential formats,
+verification, and user policy belong to the plugin. Configure a module from
+the Erlang code path with `--websocket-plugin MODULE`, or pass
+`websocket_plugin` and optional `websocket_plugin_options` to
+`beam2js_server:start/1`.
+
+The example's environment-backed plugin is
+[`distribution_demo_auth.erl`](./examples/distribution/distribution_demo_auth.erl).
+Do not use its shared-password model for production. Use `wss:` (TLS) when
+credentials cross an untrusted network; the demo's default loopback binding is
+not a substitute for transport security.
 
 ### Browser-to-browser process distribution
 
@@ -321,13 +363,28 @@ const runtime = new Runtime({
   moduleBaseURL: new URL('/modules/', document.baseURI),
 });
 await runtime.connectDistribution(distributionURL);
+const application = runtime.spawnProcess('distribution_demo', 'start', []);
+application.result.catch(error => console.error('Distribution demo failed:', error));
 ```
 
-The server assigns a random 128-bit session identity during the WebSocket
-handshake. It is carried as a binary node ID (hex-encoded in JSON); runtime
+`connectDistribution` opens the transport and receives a binary node-ID
+challenge; it does not authenticate. A compiled Erlang process then calls
+`beam2js_dist:authenticate(Username, Password)`. The compiled
+`distribution_demo:start/0` reads the form values through the DOM NIF, invokes
+that BIF, waits for its own node registration, and handles peer tokens, links,
+monitors, messages, and UI updates. Its JavaScript bootstrap only creates the
+runtime, opens the transport, starts the compiled module, and reports fatal
+startup errors; it does not handle credentials or application messages.
+The Erlang-facing `beam2js_dist:pid_to_token/1`, `token_to_pid/1`, and
+`await_registration/1` helpers keep PID publication and registration out of
+application JavaScript as well.
+
+The server provides a random 128-bit identity in its pre-authentication
+challenge. It is carried as a binary node ID (hex-encoded in JSON); runtime
 PIDs and references carry that opaque identity plus a local serial number.
-Neither the client nor the server turns a browser's identity into an Erlang atom.
-The assigned identity remains fixed for the runtime's lifetime. A runtime can
+The broker registers the node only after the plugin accepts authentication.
+Neither the client nor the server turns a browser's identity into an Erlang
+atom. The identity remains fixed for the runtime's lifetime. A runtime can
 connect once; after a disconnect, create a new `Runtime` and reconnect. If a
 process is created before `connectDistribution`, the connection attempt fails
 so existing PIDs cannot silently change identity.
@@ -370,10 +427,10 @@ to server-registered processes are decoded with OTP's
 size, and uncompressed terms by their encoded size. The limit defaults to
 1 MiB and is configurable with the `max_distribution_term_size` server option
 or `--max-distribution-term-size BYTES`. Opaque browser node IDs never consume
-atoms. The endpoint currently has no authentication or tenant isolation.
-`beam2js serve` binds to loopback by default; do not expose `/dist` to untrusted
-clients without placing it behind an authenticated, appropriately isolated
-deployment.
+atoms. The endpoint has no built-in user store or tenant policy; the configured plugin
+must enforce both. `beam2js serve` binds to loopback by default; do not expose
+`/dist` to untrusted clients without TLS and an appropriately isolated
+authentication plugin.
 
 The server also answers `?beam2js=stat` and `?beam2js=list` on static file
 and directory URLs with `application/vnd.beam2js.file+json` metadata for the

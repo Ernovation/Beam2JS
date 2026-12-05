@@ -9,6 +9,8 @@ examples() ->
      {browser, ["examples/browser/browser_demo.erl", "runtime/otp/src/dom.erl"], []},
      {gomoku, ["examples/gomoku/gomoku.erl", "runtime/otp/src/dom.erl"], []},
      {distribution, ["examples/distribution/distribution_demo.erl",
+                     "examples/distribution/distribution_demo_auth.erl",
+                     "runtime/otp/src/beam2js_dist.erl",
                      "runtime/otp/src/dom.erl"], []},
      {server, ["examples/server/server_demo.erl"], []},
      {crypto, ["examples/crypto/crypto_demo.erl", "runtime/otp/src/crypto.erl"], [crypto_demo, crypto]},
@@ -40,7 +42,8 @@ build(State, Root, Compiler, [{Name, Sources, Modules} | Rest]) ->
     rebar_api:info("Building the ~ts example", [Name]),
     Out = filename:join("_build", Name),
     ok = filelib:ensure_path(filename:join(Root, Out)),
-    Steps = [{"erlc", ["-o", Out | Sources]} |
+    Beam2JSEbin = filename:join(Root, "_build/default/lib/beam2js/ebin"),
+    Steps = [{"erlc", ["-pa", Beam2JSEbin, "-o", Out | Sources]} |
              [{Compiler, [filename:join(Out, Module) ++ Ext || Ext <- [".beam", ".mjs"]]}
               || Module <- lists:map(fun atom_to_list/1, Modules)]],
     case run_all(State, Steps) of

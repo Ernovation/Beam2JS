@@ -3,11 +3,17 @@
 // code_server, which reads .beam files from disk) and net_kernel (the
 // distribution server; a Beam2JS node is never distributed). Beam2JS loads modules
 // through its own loader, so these modules talk to the runtime directly.
-import {BITSTRING, is, isAtom, listToArray, arrayToList, bool, charlist, charlistText, binary} from './term.mjs';
+import {
+  BITSTRING, is, PID, isAtom, listToArray, arrayToList, bool, charlist, charlistText,
+  binary, decodeUtf8,
+} from './term.mjs';
 import {readFileBytes} from './file.mjs';
+import {decodeDistributedPidToken, encodeDistributedPidToken} from '../distribution.mjs';
 
 // Modules made only of the native definitions below; the loader never fetches them.
-export const nativeModules = new Set(['init', 'code', 'net_kernel', 'erl_prim_loader', 'application']);
+export const nativeModules = new Set([
+  'init', 'code', 'net_kernel', 'erl_prim_loader', 'application', 'beam2js_dist',
+]);
 
 const environments = new WeakMap();
 const histories = new WeakMap();
@@ -22,6 +28,14 @@ const ok = rt => rt.atom('ok');
 function moduleName(rt, term) {
   if (!isAtom(term)) badarg(rt);
   return Symbol.keyFor(term);
+}
+
+function binaryText(rt, value) {
+  if (!is(value, BITSTRING) || value[1][1] % 8 !== 0) badarg(rt);
+  const [bytes, bits] = value[1];
+  const text = decodeUtf8(bytes.subarray(0, bits / 8));
+  if (text === null) badarg(rt);
+  return text;
 }
 
 // Where a loaded module came from, as code:which/1 and code:is_loaded/1 report it.
@@ -252,6 +266,36 @@ export function kernelBifs() {
   def('net_kernel', 'get_net_ticktime', 0, rt => rt.atom('ignored'));
   def('net_kernel', 'nodename', 0, rt => rt.atom('ignored'));
   def('net_kernel', 'stop', 0, rt => rt.tuple([rt.atom('error'), rt.atom('not_allowed')]));
+
+  def('beam2js_dist', 'authenticate', 2, (rt, [username, password]) => {
+    const usernameText = binaryText(rt, username);
+    const passwordText = binaryText(rt, password);
+    return {
+      type: 'async',
+      run: () => rt.authenticateDistribution(usernameText, passwordText),
+    };
+  });
+  def('beam2js_dist', 'pid_to_token', 1, (rt, [pid]) => {
+    if (!is(pid, PID)) badarg(rt);
+    const token = encodeDistributedPidToken(rt, pid);
+    return binary(rt, new TextEncoder().encode(token));
+  });
+  def('beam2js_dist', 'token_to_pid', 1, (rt, [token]) => {
+    const encoded = binaryText(rt, token);
+    try {
+      return decodeDistributedPidToken(rt, encoded);
+    } catch (error) {
+      if (error?.name === 'ErlangError') throw error;
+      return badarg(rt);
+    }
+  });
+  def('beam2js_dist', 'await_registration', 1, (rt, [pid]) => {
+    if (!is(pid, PID)) badarg(rt);
+    return {
+      type: 'async',
+      run: () => rt.waitForDistributionRegistration(pid).then(() => rt.atom('ok')),
+    };
+  });
 
   return modules;
 }

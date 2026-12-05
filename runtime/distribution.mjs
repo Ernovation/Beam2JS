@@ -31,6 +31,25 @@ function base64ToBytes(value) {
   return Uint8Array.from(binary, character => character.charCodeAt(0));
 }
 
+export function encodeDistributedPidToken(runtime, pid) {
+  if (!runtime.isType('is_pid', pid)) throw new TypeError('expected a PID');
+  const bytes = encodeDistributedTerm(runtime, pid);
+  if (bytes === null) throw new TypeError('PID cannot be encoded for distribution');
+  return bytesToBase64(bytes);
+}
+
+export function decodeDistributedPidToken(runtime, token) {
+  const bytes = base64ToBytes(token);
+  const result = decodeDistributedTerm(runtime, bytes, {
+    safe: true,
+    existingAtom: () => false,
+  });
+  if (result.used !== bytes.length || !runtime.isType('is_pid', result.term)) {
+    throw new TypeError('invalid distributed PID token');
+  }
+  return result.term;
+}
+
 function parsePidAddress(runtime, value) {
   if (!value || typeof value.node !== 'string' || !/^[0-9a-f]{32}$/.test(value.node) ||
       typeof value.id !== 'string' || !/^(0|[1-9]\d*)$/.test(value.id)) {
@@ -57,9 +76,13 @@ export class DistributionConnection {
   #runtime;
   #socket;
   #onError;
-  #resolve;
-  #reject;
-  #settled = false;
+  #openPromise;
+  #resolveOpen;
+  #rejectOpen;
+  #authenticationResolve;
+  #authenticationReject;
+  #authenticationPending = false;
+  #challengeReceived = false;
   #ready = false;
   #closed = false;
   #registered = new Set();
@@ -76,9 +99,6 @@ export class DistributionConnection {
       throw new Error('WebSocket is not available in this environment');
     }
     this.#socket = new globalThis.WebSocket(parsed);
-    this.#socket.addEventListener('open', () => {
-      this.#socket.send(JSON.stringify({type: 'hello', version: VERSION}));
-    });
     this.#socket.addEventListener('message', event => this.#receive(event.data));
     this.#socket.addEventListener('error', () => {
       this.#fail(new Error('distribution WebSocket failed'));
@@ -86,9 +106,13 @@ export class DistributionConnection {
     this.#socket.addEventListener('close', event => {
       this.#closed = true;
       const error = new Error(`distribution WebSocket closed (${event.code})`);
+      error.code = event.code;
       this.#rejectRegistrationWaiters(error);
-      if (!this.#settled) this.#fail(error);
-      else this.#runtime.distributionClosed();
+      if (!this.#challengeReceived) this.#fail(error);
+      else {
+        this.#settleAuthentication(error);
+        this.#runtime.distributionClosed();
+      }
     });
   }
 
@@ -97,10 +121,40 @@ export class DistributionConnection {
   }
 
   connect() {
-    if (this.#resolve) throw new Error('distribution connection already started');
+    if (this.#openPromise) throw new Error('distribution connection already started');
+    this.#openPromise = new Promise((resolve, reject) => {
+      this.#resolveOpen = resolve;
+      this.#rejectOpen = reject;
+    });
+    if (this.#closed) this.#rejectOpen(new Error('distribution WebSocket closed before challenge'));
+    else if (this.#challengeReceived) this.#resolveOpen();
+    return this.#openPromise;
+  }
+
+  authenticate(username, password) {
+    if (!this.#challengeReceived || this.#closed) {
+      return Promise.reject(new Error('distribution transport has not received its challenge'));
+    }
+    if (this.#authenticationPending || this.#ready) {
+      return Promise.reject(new Error('distribution authentication is already pending or complete'));
+    }
+    if (typeof username !== 'string' || typeof password !== 'string') {
+      return Promise.reject(new TypeError('distribution credentials must be strings'));
+    }
+    this.#authenticationPending = true;
     return new Promise((resolve, reject) => {
-      this.#resolve = resolve;
-      this.#reject = reject;
+      this.#authenticationResolve = resolve;
+      this.#authenticationReject = reject;
+      try {
+        this.#socket.send(JSON.stringify({
+          type: 'hello',
+          version: VERSION,
+          node: nodeText(this.#runtime.nodeId),
+          authentication: {username, password},
+        }));
+      } catch (error) {
+        this.#settleAuthentication(error);
+      }
     });
   }
 
@@ -180,6 +234,10 @@ export class DistributionConnection {
     return this.#send({type: 'demonitor', from: pidAddress(from), ref: pidAddress(reference)});
   }
 
+  get authenticated() {
+    return this.#ready;
+  }
+
   #send(frame) {
     if (!this.ready) return false;
     if (this.#socket.bufferedAmount > MAX_TERM_BYTES) {
@@ -194,15 +252,34 @@ export class DistributionConnection {
     try {
       if (typeof data !== 'string') throw new TypeError('distribution frame must be text');
       const frame = JSON.parse(data);
-      if (frame.type === 'welcome') {
-        if (frame.version !== VERSION || typeof frame.node !== 'string' ||
+      if (frame.type === 'challenge') {
+        if (this.#challengeReceived || this.#authenticationPending ||
+            frame.version !== VERSION || typeof frame.node !== 'string' ||
             !/^[0-9a-f]{32}$/.test(frame.node)) {
-          throw new Error('distribution protocol negotiation failed');
+          throw new Error('distribution challenge negotiation failed');
         }
         this.#runtime.assignDistributionNodeId(frame.node);
+        this.#challengeReceived = true;
+        this.#resolveOpen?.();
+        return;
+      }
+      if (frame.type === 'authentication_error') {
+        if (!this.#authenticationPending) {
+          throw new Error('unexpected distribution authentication response');
+        }
+        const error = new Error(String(frame.reason ?? 'authentication failed'));
+        error.code = 1008;
+        this.#settleAuthentication(error);
+        return;
+      }
+      if (frame.type === 'welcome') {
+        if (frame.version !== VERSION || typeof frame.node !== 'string' ||
+            !/^[0-9a-f]{32}$/.test(frame.node) ||
+            frame.node !== nodeText(this.#runtime.nodeId) || !this.#authenticationPending) {
+          throw new Error('distribution protocol negotiation failed');
+        }
         this.#ready = true;
-        this.#settled = true;
-        this.#resolve();
+        this.#settleAuthentication();
         return;
       }
       if (!this.ready) throw new Error('received a frame before distribution handshake');
@@ -257,13 +334,27 @@ export class DistributionConnection {
   }
 
   #fail(error) {
-    if (this.#settled) {
-      this.#onError(error);
+    if (this.#authenticationReject) {
+      this.#settleAuthentication(error);
       return;
     }
-    this.#settled = true;
-    this.#reject(error);
+    if (!this.#challengeReceived && this.#rejectOpen) {
+      const reject = this.#rejectOpen;
+      this.#resolveOpen = undefined;
+      this.#rejectOpen = undefined;
+      reject(error);
+    }
     this.#onError(error);
+  }
+
+  #settleAuthentication(error) {
+    const resolve = this.#authenticationResolve;
+    const reject = this.#authenticationReject;
+    this.#authenticationResolve = undefined;
+    this.#authenticationReject = undefined;
+    this.#authenticationPending = false;
+    if (error) reject?.(error);
+    else resolve?.();
   }
 
   #rejectRegistrationWaiters(error) {

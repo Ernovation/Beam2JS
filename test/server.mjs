@@ -9,8 +9,10 @@ const compiler = resolve('_build/default/bin/beam2js');
 const dir = mkdtempSync(join(tmpdir(), 'beam2js-server-'));
 const servers = [];
 
-function serve(args) {
-  const child = spawn(compiler, ['serve', '--port', '0', ...args], {stdio: ['ignore', 'pipe', 'pipe']});
+function serve(args, env = process.env) {
+  const child = spawn(compiler, ['serve', '--port', '0', ...args], {
+    stdio: ['ignore', 'pipe', 'pipe'], env,
+  });
   servers.push(child);
   let output = '';
   return new Promise((resolvePort, reject) => {
@@ -45,8 +47,13 @@ try {
   execFileSync('erlc', ['-o', beams, 'examples/server/server_demo.erl']);
   execFileSync('erlc', ['-o', beams, 'fixtures/distribution_cases.erl']);
   execFileSync('erlc', ['-o', browserBeams, 'examples/browser/browser_demo.erl']);
-  execFileSync('erlc', ['-o', distributionBeams,
-    'examples/distribution/distribution_demo.erl', 'runtime/otp/src/dom.erl']);
+  execFileSync('erlc', ['-Werror', '-o', distributionBeams,
+    'src/beam2js_dist_ws_plugin.erl']);
+  execFileSync('erlc', ['-Werror', '-pa', distributionBeams, '-o', distributionBeams,
+    'examples/distribution/distribution_demo.erl',
+    'examples/distribution/distribution_demo_auth.erl',
+    'runtime/otp/src/beam2js_dist.erl',
+    'fixtures/distribution_cases.erl', 'runtime/otp/src/dom.erl']);
   writeFileSync(join(dir, 'v1', 'versioned.erl'), '-module(versioned).\n-export([v/0]).\nv() -> one.\n');
   writeFileSync(join(dir, 'v2', 'versioned.erl'),
     '-module(versioned).\n-export([v/0, w/0]).\nv() -> two.\nw() -> {two, 2}.\n');
@@ -63,6 +70,7 @@ try {
 
   // Default mode: every module on the code path, plus a static document root.
   const base = await serve(['--pa', beams, '--nif-dir', nifs]);
+  assert.equal((await get(base, '/dist')).status, 503);
   const ordsets = await get(base, '/modules/ordsets.mjs');
   assert.equal(ordsets.status, 200);
   assert.equal(ordsets.type, 'text/javascript; charset=utf-8');
@@ -134,16 +142,30 @@ try {
   // The browser demo is served from its own folder: the application module is
   // compiled, while the generic DOM module and static bootstrap are served
   // from the document root/runtime bundle.
-  const demo = await serve(['--beam-dir', browserBeams, '--module-root', '/examples/browser/']);
-  const distributionDemo = await serve([
-    '--beam-dir', distributionBeams, '--module-root', '/examples/distribution/',
+  const demo = await serve([
+    '--beam-dir', browserBeams, '--module-root', '/modules/',
+    '--nif-dir', 'examples/browser',
   ]);
-  const demoModule = await get(demo, '/examples/browser/browser_demo.mjs');
+  const testCredentials = {
+    ...process.env,
+    BEAM2JS_DIST_USERNAME: 'test-user',
+    BEAM2JS_DIST_PASSWORD: 'test-password',
+  };
+  const distributionDemo = await serve([
+    '--beam-dir', distributionBeams, '--module-root', '/modules/',
+    '--nif-dir', 'runtime/otp/lib', '--pa', distributionBeams,
+    '--websocket-plugin', 'distribution_demo_auth',
+  ], testCredentials);
+  const authenticatedBase = await serve([
+    '--pa', beams, '--pa', distributionBeams, '--nif-dir', nifs,
+    '--websocket-plugin', 'distribution_demo_auth',
+  ], testCredentials);
+  const demoModule = await get(demo, '/modules/browser_demo.mjs');
   execFileSync(compiler, [join(browserBeams, 'browser_demo.beam'), join(dir, 'browser_demo.mjs')]);
   assert.equal(demoModule.body, readFileSync(join(dir, 'browser_demo.mjs'), 'utf8'));
   assert.equal((await get(demo, '/examples/browser/main.mjs')).body,
     readFileSync('examples/browser/main.mjs', 'utf8'));
-  assert.equal((await get(demo, '/examples/browser/dom.nif.mjs')).status, 200);
+  assert.equal((await get(demo, '/modules/dom.nif.mjs')).status, 200);
   assert.equal((await get(demo, '/runtime/otp/lib/dom.mjs')).status, 200);
   assert.equal((await get(demo, '/runtime/otp/lib/dom.nif.mjs')).status, 200);
   assert.equal((await get(demo, '/runtime/otp/lib/http.mjs')).status, 200);
@@ -151,8 +173,24 @@ try {
 
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage();
     const errors = [];
+    const authPage = await browser.newPage();
+    authPage.on('pageerror', error => errors.push(error));
+    await authPage.goto(`${distributionDemo}/examples/distribution/`);
+    await authPage.waitForFunction(() =>
+      document.getElementById('status').textContent === 'Enter your server credentials to connect.');
+    await authPage.fill('#username', 'test-user');
+    await authPage.fill('#password', 'wrong-password');
+    await authPage.click('#authenticate');
+    await authPage.waitForFunction(() =>
+      document.getElementById('status').textContent.startsWith('Authentication failed.'));
+    assert.equal(await authPage.inputValue('#local-pid'), 'Waiting...');
+    await authPage.fill('#password', 'test-password');
+    await authPage.click('#authenticate');
+    await authPage.waitForFunction(() => document.getElementById('local-pid').value !== 'Waiting...');
+    await authPage.close();
+
+    const page = await browser.newPage();
     const requested = [];
     page.on('pageerror', error => errors.push(error));
     page.on('request', request => requested.push(new URL(request.url()).pathname));
@@ -186,9 +224,19 @@ try {
     for (const page of [distributionPageA, distributionPageB]) {
       page.on('pageerror', error => errors.push(error));
       await page.goto(`${distributionDemo}/examples/distribution/`);
+      await page.waitForFunction(() =>
+        document.getElementById('status').textContent === 'Enter your server credentials to connect.');
+      await page.fill('#username', 'test-user');
+      await page.fill('#password', 'test-password');
+      await page.click('#authenticate');
     }
     distributionPageC.on('pageerror', error => errors.push(error));
     await distributionPageC.goto(`${distributionDemo}/examples/distribution/`);
+    await distributionPageC.waitForFunction(() =>
+      document.getElementById('status').textContent === 'Enter your server credentials to connect.');
+    await distributionPageC.fill('#username', 'test-user');
+    await distributionPageC.fill('#password', 'test-password');
+    await distributionPageC.click('#authenticate');
     for (const page of [distributionPageA, distributionPageB, distributionPageC]) {
       await page.waitForFunction(() => document.getElementById('local-pid').value !== 'Waiting...');
     }
@@ -197,26 +245,30 @@ try {
     const distributionPidC = await distributionPageC.inputValue('#local-pid');
     await distributionPageA.fill('#peer-pid', distributionPidB);
     await distributionPageA.click('#connect-peer');
+    await distributionPageA.waitForFunction(() =>
+      document.querySelectorAll('#peers [data-peer-state]').length === 1);
     await distributionPageA.fill('#peer-pid', distributionPidC);
     await distributionPageA.click('#connect-peer');
+    await distributionPageA.waitForFunction(() =>
+      document.querySelectorAll('#peers [data-peer-state]').length === 2);
     await distributionPageB.fill('#peer-pid', distributionPidA);
     await distributionPageB.click('#connect-peer');
     await distributionPageC.fill('#peer-pid', distributionPidA);
     await distributionPageC.click('#connect-peer');
     await distributionPageA.waitForFunction(() =>
       [...document.querySelectorAll('#peers [data-peer-state]')].every(item =>
-        item.textContent === 'linked and monitored'));
+        item.textContent.trim() === 'linked and monitored'));
     await distributionPageA.locator('#peers li').nth(0).locator('button').click();
     await distributionPageA.locator('#peers li').nth(1).locator('button').click();
     await distributionPageB.waitForFunction(() =>
+      document.getElementById('messages').textContent?.includes('Hello from another browser!'));
+    await distributionPageC.waitForFunction(() =>
       document.getElementById('messages').textContent?.includes('Hello from another browser!'));
     await distributionPageA.close();
     await distributionPageB.waitForFunction(() =>
       [...document.querySelectorAll('#peers [data-peer-state]')].some(item =>
         item.textContent?.includes('monitor: noconnection') &&
         item.textContent?.includes('link: noconnection')));
-    await distributionPageC.waitForFunction(() =>
-      document.getElementById('messages').textContent?.includes('Hello from another browser!'));
     await distributionPageB.close();
     await distributionPageC.close();
     assert.deepEqual(errors, []);
@@ -225,7 +277,7 @@ try {
     const distB = await browser.newPage();
     for (const distPage of [distA, distB]) {
       distPage.on('pageerror', error => errors.push(error));
-      await distPage.goto(base);
+      await distPage.goto(authenticatedBase);
     }
     const peerPid = await distB.evaluate(async () => {
       const {Runtime} = await import('/runtime/beam2js.mjs');
@@ -235,6 +287,12 @@ try {
       endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const runtime = new Runtime({moduleBaseURL: new URL('/modules/', location.href)});
       await runtime.connectDistribution(endpoint.href);
+      const username = new TextEncoder().encode('test-user');
+      const password = new TextEncoder().encode('test-password');
+      await runtime.invokeAsync('beam2js_dist', 'authenticate', [
+        runtime.bitstring(username, username.length * 8),
+        runtime.bitstring(password, password.length * 8),
+      ]);
       await runtime.invokeAsync('distribution_cases', 'ready', []);
       const receiver = runtime.spawnProcess('distribution_cases', 'receive_one', []);
       await runtime.waitForDistributionRegistration(receiver.pid);
@@ -257,6 +315,12 @@ try {
       endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const runtime = new Runtime({moduleBaseURL: new URL('/modules/', location.href)});
       await runtime.connectDistribution(endpoint.href);
+      const username = new TextEncoder().encode('test-user');
+      const password = new TextEncoder().encode('test-password');
+      await runtime.invokeAsync('beam2js_dist', 'authenticate', [
+        runtime.bitstring(username, username.length * 8),
+        runtime.bitstring(password, password.length * 8),
+      ]);
       await runtime.invokeAsync('distribution_cases', 'ready', []);
       const remote = decodeDistributedTerm(runtime, fromBase64(remotePid)).term;
       const sender = runtime.spawnProcess('distribution_cases', 'wait_down', []);

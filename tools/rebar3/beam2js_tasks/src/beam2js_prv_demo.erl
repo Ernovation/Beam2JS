@@ -11,7 +11,9 @@ init(State) ->
         {opts, [{example, undefined, undefined, string,
                 "all, sudoku, browser, gomoku, distribution, server, shell, iex or crypto"},
                 {port, $p, "port", {integer, 8080}, "TCP port of the web server"},
-                {ip, $i, "ip", {string, "127.0.0.1"}, "Listening address of the web server"}]},
+                {ip, $i, "ip", {string, "127.0.0.1"}, "Listening address of the web server"},
+                {websocket_plugin, undefined, "websocket-plugin", string,
+                 "Trusted Erlang WebSocket authentication plugin module"}]},
         {short_desc, "Run an example or serve all browser examples."},
         {desc, "Builds the examples and runs one. sudoku prints a solved puzzle with Node.js; "
                "all starts a server with a landing page for every browser example; browser, gomoku, distribution, server, shell, iex and crypto start beam2js serve for the page at /examples/NAME/ "
@@ -27,7 +29,7 @@ do(State) ->
                     "--pa", "_build/browser", "--pa", "_build/gomoku",
                     "--pa", "_build/distribution", "--pa", "_build/server", "--pa", "_build/sudoku",
                     "--pa", "_build/crypto", "--pa", "_build/iex",
-                    "--nif-dir", "runtime/otp/lib"],
+                    "--nif-dir", "runtime/otp/lib"] ++ websocket_plugin_args("all", Options),
             ok_state(State, beam2js_tasks:run(State, beam2js_tasks:compiler(State), Args,
                                                page_announcer("examples/")));
         "sudoku" ->
@@ -39,7 +41,8 @@ do(State) ->
                    Name =:= "gomoku"; Name =:= "server"; Name =:= "shell";
                    Name =:= "iex"; Name =:= "crypto" ->
             Args = ["serve", "--port", integer_to_list(proplists:get_value(port, Options)),
-                    "--ip", proplists:get_value(ip, Options) | serve_args(Name)],
+                    "--ip", proplists:get_value(ip, Options)] ++ serve_args(Name) ++
+                   websocket_plugin_args(Name, Options),
             Page = "examples/" ++ Name ++ "/",
             ok_state(State, beam2js_tasks:run(State, beam2js_tasks:compiler(State), Args,
                                                page_announcer(Page)));
@@ -69,6 +72,12 @@ serve_args("crypto") -> ["--pa", "_build/crypto", "--module-root", "/modules/",
                           "--nif-dir", "runtime/otp/lib"];
 serve_args("shell") -> [];
 serve_args("iex") -> ["--pa", "_build/iex", "--module-root", "/modules/"].
+
+websocket_plugin_args(Name, Options) when Name =:= "all"; Name =:= "distribution" ->
+    Plugin = proplists:get_value(websocket_plugin, Options, "distribution_demo_auth"),
+    ["--websocket-plugin", Plugin];
+websocket_plugin_args(_Name, _Options) ->
+    [].
 
 ok_state(State, ok) -> {ok, State};
 ok_state(_State, Error) -> Error.

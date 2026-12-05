@@ -10,7 +10,12 @@
     <p>Open this page in multiple browser tabs. Each tab owns an Erlang process
       and sends messages to the other tabs through the Beam2JS distribution
       broker. Link and monitor watchers report when a tab disconnects.</p>
-    <p id="status" role="status">Connecting...</p>
+    <form id="auth-form">
+      <label>Username <input id="username" autocomplete="username" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <button id="authenticate" type="submit">Authenticate and connect</button>
+    </form>
+    <p id="status" role="status">Starting Erlang application...</p>
     <dl>
       <dt>Your process</dt>
       <dd><input id="local-pid" size="52" readonly value="Waiting..."></dd>

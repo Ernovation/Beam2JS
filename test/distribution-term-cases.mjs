@@ -61,10 +61,9 @@ class MockWebSocket {
 
   constructor() {
     sockets.push(this);
-    queueMicrotask(() => {
-      this.readyState = MockWebSocket.OPEN;
-      this.#dispatch('open', {});
-    });
+    queueMicrotask(() => this.#dispatch('message', {
+      data: JSON.stringify({type: 'challenge', version: 1, node: 'a'.repeat(32)}),
+    }));
   }
 
   addEventListener(type, listener) {
@@ -75,9 +74,14 @@ class MockWebSocket {
 
   send(data) {
     this.sent.push(data);
-    if (JSON.parse(data).type === 'hello') {
+    const frame = JSON.parse(data);
+    if (frame.type === 'hello') {
       queueMicrotask(() => this.#dispatch('message', {
-        data: JSON.stringify({type: 'welcome', version: 1, node: 'a'.repeat(32)}),
+        data: JSON.stringify({type: 'welcome', version: 1, node: frame.node}),
+      }));
+    } else if (frame.type === 'register') {
+      queueMicrotask(() => this.#dispatch('message', {
+        data: JSON.stringify({type: 'registered', pid: frame.pid}),
       }));
     }
   }
@@ -96,6 +100,24 @@ try {
   globalThis.WebSocket = MockWebSocket;
   const client = new Runtime();
   await client.connectDistribution('ws://localhost/dist');
+  assert.equal(sockets[0].sent.length, 0,
+    'JavaScript transport should not authenticate before Erlang requests it');
+  const usernameBytes = new TextEncoder().encode('test-user');
+  const passwordBytes = new TextEncoder().encode('test-password');
+  const authenticated = await client.invokeAsync('beam2js_dist', 'authenticate', [
+    client.bitstring(usernameBytes, usernameBytes.length * 8),
+    client.bitstring(passwordBytes, passwordBytes.length * 8),
+  ]);
+  assert.equal(authenticated, client.atom('ok'));
+  const hello = JSON.parse(sockets[0].sent[0]);
+  assert.deepEqual(hello.authentication, {username: 'test-user', password: 'test-password'});
+  const tokenProcess = client.spawnProcess('erlang', 'abs', [-1n]);
+  assert.equal(await client.invokeAsync('beam2js_dist', 'await_registration', [tokenProcess.pid]),
+    client.atom('ok'));
+  const pidToken = await client.invokeAsync('beam2js_dist', 'pid_to_token', [tokenProcess.pid]);
+  const tokenPid = await client.invokeAsync('beam2js_dist', 'token_to_pid', [pidToken]);
+  assert.equal(client.equalExact(tokenPid, tokenProcess.pid), true);
+  await tokenProcess.result;
   const name = client.atom('server_receiver');
   const serverNode = client.bitstring(new TextEncoder().encode('server'), 48);
   const destination = client.tuple([name, serverNode]);

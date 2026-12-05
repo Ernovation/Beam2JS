@@ -19,6 +19,8 @@
     {ip, inet:ip_address()} |
     {max_distribution_term_size, pos_integer()} |
     {module_root, string()} |
+    {websocket_plugin, module()} |
+    {websocket_plugin_options, term()} |
     {beam_dirs, code_path | [file:filename()]} |
     {nif_dirs, [file:filename()]} |
     {document_root, file:filename() | undefined}.
@@ -41,12 +43,19 @@ port(Server) -> gen_server:call(Server, port).
 main(Args) ->
     case parse_args(Args, #{beam_dirs => [], nif_dirs => [], code_paths => [],
                             document_root => ".",
+                            websocket_plugin_name => undefined,
                             max_distribution_term_size => 1048576}) of
         {ok, #{beam_dirs := BeamDirs, code_paths := Paths} = Parsed} ->
             ok = code:add_pathsa(lists:reverse(Paths)),
-            Options = (maps:remove(code_paths, Parsed))#{
+            PluginName = maps:get(websocket_plugin_name, Parsed),
+            BaseOptions = (maps:remove(websocket_plugin_name,
+                                      maps:remove(code_paths, Parsed)))#{
                 beam_dirs => case BeamDirs of [] -> code_path; _ -> lists:reverse(BeamDirs) end,
                 nif_dirs => lists:reverse(maps:get(nif_dirs, Parsed))},
+            Options = case PluginName of
+                undefined -> BaseOptions;
+                Name -> BaseOptions#{websocket_plugin => list_to_atom(Name)}
+            end,
             case start(Options) of
                 {ok, Server} ->
                     #{ip := Ip, module_root := Root} = normalize(Options),
@@ -66,7 +75,8 @@ main(Args) ->
 usage() ->
     "usage: beam2js serve [--port N] [--ip ADDRESS] [--root DIR | --no-root]\n"
     "                     [--module-root PATH] [--beam-dir DIR]... [--nif-dir DIR]...\n"
-    "                     [--pa DIR]... [--max-distribution-term-size BYTES]\n".
+    "                     [--pa DIR]... [--websocket-plugin MODULE]\n"
+    "                     [--max-distribution-term-size BYTES]\n".
 
 parse_args([], Acc) -> {ok, Acc};
 parse_args(["--port", Port | Rest], Acc) ->
@@ -85,6 +95,9 @@ parse_args(["--max-distribution-term-size", Size | Rest], Acc) ->
             parse_args(Rest, Acc#{max_distribution_term_size => N});
         _ -> {error, "invalid maximum distribution term size " ++ Size}
     end;
+parse_args(["--websocket-plugin", Name | Rest], Acc)
+        when is_list(Name), length(Name) > 0, length(Name) =< ?MAX_NAME ->
+    parse_args(Rest, Acc#{websocket_plugin_name => Name});
 parse_args(["--root", Dir | Rest], Acc) -> parse_args(Rest, Acc#{document_root => Dir});
 parse_args(["--no-root" | Rest], Acc) -> parse_args(Rest, Acc#{document_root => undefined});
 parse_args(["--module-root", Path | Rest], Acc) -> parse_args(Rest, Acc#{module_root => Path});
@@ -106,6 +119,8 @@ normalize(Options) when is_map(Options) ->
       ip => maps:get(ip, Options, {127, 0, 0, 1}),
       max_distribution_term_size => maps:get(max_distribution_term_size, Options, 1048576),
       module_root => Root,
+      websocket_plugin => maps:get(websocket_plugin, Options, undefined),
+      websocket_plugin_options => maps:get(websocket_plugin_options, Options, #{}),
       beam_dirs => case maps:get(beam_dirs, Options, code_path) of
                        code_path -> code_path;
                        Dirs when is_list(Dirs) -> Abs(Dirs)
@@ -120,6 +135,12 @@ normalize(Options) when is_map(Options) ->
 
 init(#{port := Port, ip := Ip, max_distribution_term_size := MaxTermSize} = Options) ->
     process_flag(trap_exit, true),
+    case validate_websocket_plugin(maps:get(websocket_plugin, Options)) of
+        ok -> start_server(Port, Ip, MaxTermSize, Options);
+        {error, Reason} -> {stop, Reason}
+    end.
+
+start_server(Port, Ip, MaxTermSize, Options) ->
     case application:ensure_all_started(cowboy) of
         {ok, _} ->
             Cache = ets:new(?MODULE, [set, public, {read_concurrency, true}]),
@@ -146,6 +167,21 @@ init(#{port := Port, ip := Ip, max_distribution_term_size := MaxTermSize} = Opti
             end;
         {error, Reason} -> {stop, Reason}
     end.
+
+validate_websocket_plugin(undefined) ->
+    ok;
+validate_websocket_plugin(Module) when is_atom(Module) ->
+    case code:ensure_loaded(Module) of
+        {module, Module} ->
+            case erlang:function_exported(Module, init, 2) andalso
+                 erlang:function_exported(Module, handle_message, 2) of
+                true -> ok;
+                false -> {error, {invalid_websocket_plugin, Module}}
+            end;
+        {error, Reason} -> {error, {websocket_plugin_not_found, Module, Reason}}
+    end;
+validate_websocket_plugin(_) ->
+    {error, invalid_websocket_plugin}.
 
 handle_call(port, _From, #{listener_ref := Ref} = State) ->
     {reply, ranch:get_port(Ref), State}.

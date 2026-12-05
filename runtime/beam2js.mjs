@@ -1217,7 +1217,24 @@ export class Runtime {
       }
       throw error;
     }
+  }
+
+  async authenticateDistribution(username, password) {
+    const connection = this.#distribution;
+    if (!connection) throw new Error('distribution transport is not connected');
+    try {
+      await connection.authenticate(username, password);
+    } catch (error) {
+      if (error?.code === 1008) {
+        return this.tuple([this.atom('error'), this.atom('authentication_failed')]);
+      }
+      throw error;
+    }
+    if (this.#distribution !== connection || !connection.ready) {
+      throw new Error('distribution authentication did not establish a session');
+    }
     this.#registerDistributedProcesses();
+    return this.atom('ok');
   }
 
   disconnectDistribution() {
@@ -2860,7 +2877,9 @@ export class Runtime {
   }
 
   distributionClosed() {
+    const connection = this.#distribution;
     this.#distribution = undefined;
+    if (connection && !connection.authenticated) this.#distributionUsed = false;
     const reason = this.atom('noconnection');
     for (const ref of this.#pidsById.values()) {
       const pid = ref.deref();
