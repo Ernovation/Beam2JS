@@ -53,6 +53,23 @@ try {
     'i() should report the missing previous result');
   assert.doesNotMatch(initialInfoOutput, /\*\* \(EXIT/,
     'a missing previous result should not terminate the IEx shell');
+  const promptCountBeforeCompletion = (await output.textContent()).match(/\biex\(\d+\)>/g)?.length ?? 0;
+  await input.pressSequentially(':erla');
+  await input.press('Tab');
+  await page.waitForFunction(() => {
+    const text = document.querySelector('#terminal pre').textContent;
+    return text.includes('erlang') || text.includes('ERROR: Shell process terminated!');
+  }, null, {timeout: 120000});
+  const completionOutput = await output.textContent();
+  assert.match(completionOutput, /erlang/,
+    'tab completion of :erla should include :erlang');
+  assert.doesNotMatch(completionOutput, /ERROR: Shell process terminated!|Failure while translating/,
+    'tab completion should not terminate the IEx shell');
+  await input.press('Enter');
+  await page.waitForFunction(promptCount => {
+    const text = document.querySelector('#terminal pre').textContent;
+    return (text.match(/\biex\(\d+\)>/g)?.length ?? 0) > promptCount;
+  }, promptCountBeforeCompletion, {timeout: 120000});
   await evaluate('Enum.map(1..3, &(&1 * 2))', '[2, 4, 6]');
   await evaluate('IO.puts(IO.ANSI.red("red"))', 'red');
   assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('#terminal pre span'))

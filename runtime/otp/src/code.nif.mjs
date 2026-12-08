@@ -28,7 +28,7 @@ const implementation = defineNativeModule('code', def => {
     rt.tuple([rt.atom(name), loadedFrom(rt, name)]))));
   def('all_available', 0, rt => arrayToList(rt, ['erlang', ...rt.modules.keys()].map(name =>
     rt.tuple([charlist(rt, name), loadedFrom(rt, name), rt.atom('true')]))));
-  def('get_mode', 0, rt => rt.atom('interactive'));
+  def('get_mode', 0, rt => rt.atom('embedded'));
   def('get_path', 0, rt => arrayToList(rt, [charlist(rt, rt.moduleBaseURL)]));
   for (const [name, arity] of [['set_path', 1], ['set_path', 2], ['add_paths', 1], ['add_paths', 2],
     ['add_pathsa', 1], ['add_pathsa', 2], ['add_pathsz', 1], ['add_pathsz', 2]]) def(name, arity, ok);

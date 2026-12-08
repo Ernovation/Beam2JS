@@ -594,7 +594,7 @@ export function erlangBifs() {
     if (!isAtom(module) || !isAtom(name) || typeof arity !== 'bigint') badarg(rt);
     return bool(rt, Symbol.keyFor(module) === 'erlang' && rt.isErlangBif(Symbol.keyFor(name), Number(arity)));
   });
-  def('loaded', 0, rt => arrayToList(rt, [...rt.modules.keys()].map(name => rt.atom(name))));
+  def('loaded', 0, rt => arrayToList(rt, ['erlang', ...rt.modules.keys()].map(name => rt.atom(name))));
   def('pre_loaded', 0, rt => arrayToList(rt, ['erlang', 'erts_internal', 'init', 'erl_prim_loader', 'prim_eval',
     'persistent_term', 'atomics', 'counters'].map(name => rt.atom(name))));
   def('check_old_code', 1, rt => rt.atom('false'));
