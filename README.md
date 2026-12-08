@@ -99,8 +99,8 @@ Open <http://localhost:8080/examples/browser/> (the page, not the server root
 Ctrl-C. The Erlang process listens for click, submit and mouse-move events, updates the
 page, and exits when you select **Stop process**. The runtime requests
 `browser_demo.mjs` from the example and falls back to the bundled generic
-`dom` module in [runtime/otp/lib](runtime/otp/lib). Its JavaScript
-implementation is loaded from the bundled DOM adapter by the module's
+`dom` module compiled from [dom.erl](runtime/otp/src/dom.erl). Its JavaScript
+implementation in [dom.nif.mjs](runtime/otp/src/dom.nif.mjs) is loaded by the module's
 `-on_load` initializer. The example uses browser APIs through this
 capability-based module; it is not a general JavaScript interop layer.
 
@@ -605,9 +605,8 @@ shell: `erl_scan`, `erl_parse`, `erl_lint`, `erl_eval`, `erl_pp`, `io_lib`,
 that OTP implements as BIFs or NIFs (for example in `lists`, `maps`, `ets`,
 `unicode`, `binary`, `persistent_term`, `atomics` and `re`) have JavaScript
 implementations that the runtime installs when the module loads. The runtime
-ships compiled copies of a few core modules in
-[runtime/otp/lib](runtime/otp/lib) and uses them when the module root has
-none; rebuild them with `rebar3 otplib` after changing the compiler.
+generates compiled copies of a few core modules into `runtime/otp/lib` and
+uses them when the module root has none; create the bundle with `rebar3 otplib`.
 `init`, `code` and `net_kernel` are JavaScript modules describing a single,
 non-distributed node.
 
@@ -650,7 +649,7 @@ depends on, so it always uses a compiler built from the current sources:
 | Command | Does | Runs first |
 | --- | --- | --- |
 | `rebar3 escriptize` | Builds the compiler, `_build/default/bin/beam2js` | `compile` |
-| `rebar3 otplib` | Rebuilds the OTP modules bundled in [runtime/otp/lib](runtime/otp/lib) | `escriptize` |
+| `rebar3 otplib` | Generates the OTP fallback bundle in `runtime/otp/lib` | `escriptize` |
 | `rebar3 examples` | Compiles the examples into `_build/sudoku`, `_build/browser`, `_build/server` and `_build/iex` | `escriptize` |
 | `rebar3 build` | Everything above | `otplib`, `examples` |
 | `rebar3 demo sudoku` | Runs the Sudoku solver in Node.js | `otplib`, `examples` |
@@ -670,10 +669,11 @@ compile ── escriptize ─┬─ otplib ───┬─ test
 ```
 
 `otplib` records a hash of its inputs (the compiler sources, the runtime's
-Erlang sources in [runtime/otp/src](runtime/otp/src), the build script and the
-OTP version) and skips the rebuild when they are unchanged; `--force` rebuilds
-anyway. Commit the regenerated `runtime/otp/lib` files together with the
-compiler change that caused them. `demo browser`, `demo server`, `demo shell`
+Erlang and NIF sources in [runtime/otp/src](runtime/otp/src), the build script
+and the OTP version) and skips the rebuild when they are unchanged; `--force`
+rebuilds anyway. The generated [runtime/otp/lib](runtime/otp/lib) directory is
+gitignored; rebuild it with `rebar3 build` or `rebar3 otplib` instead of
+committing generated modules. `demo browser`, `demo server`, `demo shell`
 and `demo iex` accept
 `--port N` (default 8080) and `--ip ADDRESS` (default `127.0.0.1`). `test`
 installs the Node.js dependencies with `npm ci` when they are missing. Run

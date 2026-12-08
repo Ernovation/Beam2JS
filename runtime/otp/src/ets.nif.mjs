@@ -1,9 +1,10 @@
 // ETS: the NIF half of OTP's ets module and the match specification engine
 // shared with erlang:match_spec_test/3.
+import {defineNativeModule} from '../native-module.mjs';
 import {
   CONS, TUPLE, MAP, NIL,
   is, isAtom, listToArray, arrayToList, bool, termKey,
-} from './term.mjs';
+} from '../term.mjs';
 
 const badarg = rt => rt.raiseError(rt.atom('badarg'));
 
@@ -566,10 +567,7 @@ function withObjects(rt, found, key) {
   return rt.tuple([key, arrayToList(rt, found.lookup(key))]);
 }
 
-export function etsBifs() {
-  const bifs = [];
-  const def = (name, arity, fn) => bifs.push([name, arity, fn]);
-
+const implementation = defineNativeModule('ets', def => {
   def('new', 2, (rt, [name, options], pid) => {
     if (!isAtom(name)) badarg(rt);
     const parsed = parseOptions(rt, options);
@@ -845,8 +843,11 @@ export function etsBifs() {
     rt.sendPidMessage(pid, rt.tuple([ref, arrayToList(rt, all)]));
     return ref;
   });
-  return bifs;
-}
+});
+
+export const module = implementation.module;
+export const bifs = implementation.bifs;
+export const nif = implementation.nif;
 
 // erlang:match_spec_test/3 for table objects and trace argument lists.
 export function matchSpecTest(rt, term, spec, kind) {

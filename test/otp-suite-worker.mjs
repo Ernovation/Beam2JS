@@ -1,7 +1,7 @@
 import {Runtime} from '../runtime/beam2js.mjs';
 import {charlist, arrayToList, listToArray} from '../runtime/otp/term.mjs';
 import {format} from './otp-differential.mjs';
-import {makeMemoryDirectory} from '../runtime/otp/file.mjs';
+import {makeMemoryDirectory} from '../runtime/otp/file_system.mjs';
 
 const {baseURL, suite, testcase, groups, dataDir} = JSON.parse(process.argv[2]);
 let output = '';

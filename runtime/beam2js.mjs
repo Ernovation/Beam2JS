@@ -1,11 +1,6 @@
 import {erlangBifs, existingAtoms} from './otp/erlang.mjs';
-import {stdlibBifs} from './otp/stdlib.mjs';
-import {etsBifs} from './otp/ets.mjs';
-import {ertsBifs} from './otp/erts.mjs';
-import {kernelBifs, nativeModules} from './otp/kernel.mjs';
-import {reBifs} from './otp/re.mjs';
-import {fileBifs} from './otp/file.mjs';
-import {ttyBifs} from './otp/tty.mjs';
+import {nativeBifs, nativeNifModules} from './otp/native-bifs.mjs';
+import {nativeModules} from './otp/kernel_helpers.mjs';
 import {DistributionConnection} from './distribution.mjs';
 import {
   compareExact, MAX_INTEGER_BITS, makePidId, pidNodeId, pidSerial,
@@ -659,50 +654,10 @@ addGuardedBifs([['--', 2]], (rt, name, [left, right]) => {
   return listFromArray(kept);
 });
 
-// Functions that OTP implements as BIFs in modules other than erlang. Their
-// BEAM bodies only call erlang:nif_error/1, so registering such a module
-// replaces them with these implementations, as the BEAM loader does.
-function keyFind(rt, key, position, list) {
-  if (typeof position !== 'bigint' || position < 1n) rt.raiseError(rt.atom('badarg'));
-  const index = Number(position);
-  let cursor = list;
-  while (isCons(cursor)) {
-    const [head, tail] = consValue(cursor);
-    const elements = tuples.get(head);
-    if (elements && elements.length >= index && rt.equalNumeric(elements[index - 1], key)) return head;
-    cursor = tail;
-  }
-  if (cursor !== nil) rt.raiseError(rt.atom('badarg'));
-  return null;
-}
 const bundledModules = new Set(['erts_internal', 'persistent_term', 'atomics', 'counters', 'prim_eval', 'maps', 'lists',
   'beam2js_user', 'beam2js_shell', 'prim_file', 'prim_buffer', 'prim_tty', 'dom', 'http', 'crypto']);
 
-const moduleBifs = new Map([['lists', [
-  ['reverse', 2, (rt, [list, tail]) => {
-    const elements = properList(list);
-    if (elements === null) rt.raiseError(rt.atom('badarg'));
-    let result = tail;
-    for (const value of elements) result = rt.cons(value, result);
-    return result;
-  }],
-  ['member', 2, (rt, [value, list]) => {
-    let cursor = list;
-    while (isCons(cursor)) {
-      const [head, tail] = consValue(cursor);
-      if (rt.equalExact(head, value)) return rt.atom('true');
-      cursor = tail;
-    }
-    if (cursor !== nil) rt.raiseError(rt.atom('badarg'));
-    return rt.atom('false');
-  }],
-  ['keyfind', 3, (rt, args) => keyFind(rt, ...args) ?? rt.atom('false')],
-  ['keymember', 3, (rt, args) => rt.atom(keyFind(rt, ...args) === null ? 'false' : 'true')],
-  ['keysearch', 3, (rt, args) => {
-    const found = keyFind(rt, ...args);
-    return found === null ? rt.atom('false') : rt.tuple([rt.atom('value'), found]);
-  }],
-]]]);
+const moduleBifs = new Map();
 
 function properList(value) {
   const elements = [];
@@ -2529,7 +2484,7 @@ export class Runtime {
       try {
         source = await import(new URL(`${path}.nif.mjs`, this.#moduleBaseURL).href);
       } catch (error) {
-        if (!['dom', 'http', 'crypto'].includes(name)) throw error;
+        if (!nativeNifModules.has(name)) throw error;
         source = await import(new URL(`./otp/lib/${encodeURIComponent(name)}.nif.mjs`, import.meta.url).href);
       }
       if (typeof source.nif !== 'function') throw new TypeError(`NIF ${name} has no nif function`);
@@ -4533,8 +4488,7 @@ function isModuleBifAction(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value) && typeof value.type === 'string';
 }
 
-moduleBifs.set('ets', etsBifs());
-for (const [module, definitions] of [...stdlibBifs(), ...ertsBifs(), ...kernelBifs(), ...reBifs(), ...fileBifs(), ...ttyBifs()]) {
+for (const [module, definitions] of nativeBifs()) {
   moduleBifs.set(module, [...(moduleBifs.get(module) ?? []), ...definitions]);
 }
 for (const [name, arity, fn] of erlangBifs()) {

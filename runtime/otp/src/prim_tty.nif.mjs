@@ -1,4 +1,5 @@
-import {listToArray, arrayToList, binary, charlist} from './term.mjs';
+import {defineNativeModule} from '../native-module.mjs';
+import {listToArray, arrayToList, binary, charlist} from '../term.mjs';
 
 const states = new WeakMap();
 const badarg = rt => rt.raiseError(rt.atom('badarg'));
@@ -50,9 +51,7 @@ function cap(rt, data) {
   return new TextDecoder().decode(bytes(rt, data)).replace(/\0.*$/s, '');
 }
 
-export function ttyBifs() {
-  const definitions = [];
-  const def = (name, arity, fn) => definitions.push([name, arity, fn]);
+const implementation = defineNativeModule('prim_tty', def => {
   def('load', 0, rt => ok(rt));
   def('isatty', 1, (rt, [fd]) => {
     if (!['stdin', 'stdout', 'stderr'].some(name => fd === rt.atom(name))) tty(rt, fd);
@@ -164,5 +163,8 @@ export function ttyBifs() {
     if (/%(?!%)/.test(value)) return error(rt, 'enotsup');
     return ok(rt, binary(rt, new TextEncoder().encode(value.replaceAll('%%', '%'))));
   });
-  return new Map([['prim_tty', definitions]]);
-}
+});
+
+export const module = implementation.module;
+export const bifs = implementation.bifs;
+export const nif = implementation.nif;

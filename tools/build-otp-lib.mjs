@@ -12,6 +12,7 @@ export const bundledModules = ['erts_internal', 'persistent_term', 'atomics', 'c
 
 const compiler = resolve('_build/default/bin/beam2js');
 const output = resolve('runtime/otp/lib');
+rmSync(output, {recursive: true, force: true});
 mkdirSync(output, {recursive: true});
 
 const root = execFileSync('erl', ['-noshell', '-eval', 'io:format("~s", [code:root_dir()]), halt().'], {encoding: 'utf8'});
@@ -28,9 +29,9 @@ for (const name of bundledModules) {
 }
 
 const sources = resolve('runtime/otp/src');
-copyFileSync(join(sources, 'dom.nif.mjs'), join(output, 'dom.nif.mjs'));
-copyFileSync(join(sources, 'http.nif.mjs'), join(output, 'http.nif.mjs'));
-copyFileSync(join(sources, 'crypto.nif.mjs'), join(output, 'crypto.nif.mjs'));
+for (const file of readdirSync(sources).filter(name => name.endsWith('.nif.mjs'))) {
+  copyFileSync(join(sources, file), join(output, file));
+}
 const scratch = mkdtempSync(join(tmpdir(), 'beam2js-otp-'));
 try {
   // The IEx example bootstrap belongs to _build/iex and is served on demand,

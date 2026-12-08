@@ -1,15 +1,12 @@
-// Overrides for the NIF stubs of OTP library modules (unicode, string, io,
-// error_logger, file, os, math and binary). The compiled OTP modules
-// supply everything else.
+// Shared helpers for native implementations of OTP library modules.
 import {
   CONS, FLOAT, TUPLE, BITSTRING, NIL,
-  is, isAtom, listToArray, arrayToList, bool, charlist, charlistText, binary, utf8,
-  iolistBytes, parseFloatPrefix,
+  is, isAtom, listToArray, arrayToList, bool, charlistText, binary, utf8, iolistBytes,
 } from './term.mjs';
 
-const badarg = rt => rt.raiseError(rt.atom('badarg'));
+export const badarg = rt => rt.raiseError(rt.atom('badarg'));
 
-function bytesOf(rt, term) {
+export function bytesOf(rt, term) {
   if (!is(term, BITSTRING) || term[1][1] % 8 !== 0) badarg(rt);
   return term[1][0].subarray(0, term[1][1] / 8);
 }
@@ -122,7 +119,7 @@ function encodeLarge(codePoints) {
   return bytes;
 }
 
-function charactersTo(rt, data, encoding, asList, fallback) {
+export function charactersTo(rt, data, encoding, asList, fallback) {
   if (!isAtom(encoding)) badarg(rt);
   const name = Symbol.keyFor(encoding);
   if (name !== 'latin1' && name !== 'unicode' && name !== 'utf8') {
@@ -139,7 +136,7 @@ function charactersTo(rt, data, encoding, asList, fallback) {
 
 // --- binary ------------------------------------------------------------------
 
-function patternList(rt, pattern) {
+export function patternList(rt, pattern) {
   if (is(pattern, TUPLE) && pattern[1].length === 2 && pattern[1][0] === rt.atom('beam2js_cp')) {
     return listToArray(pattern[1][1]).map(item => bytesOf(rt, item));
   }
@@ -217,7 +214,7 @@ function unsignedEndian(rt, endian) {
   return badarg(rt);
 }
 
-function decodeUnsigned(rt, value, endian) {
+export function decodeUnsigned(rt, value, endian) {
   const bytes = bytesOf(rt, value);
   const little = unsignedEndian(rt, endian);
   let result = 0n;
@@ -227,7 +224,7 @@ function decodeUnsigned(rt, value, endian) {
   return result;
 }
 
-function encodeUnsigned(rt, value, endian) {
+export function encodeUnsigned(rt, value, endian) {
   if (typeof value !== 'bigint' || value < 0n) badarg(rt);
   const little = unsignedEndian(rt, endian);
   const out = [];
@@ -240,7 +237,7 @@ function encodeUnsigned(rt, value, endian) {
   return binary(rt, Uint8Array.from(out));
 }
 
-function commonAffix(rt, list, suffix) {
+export function commonAffix(rt, list, suffix) {
   const binaries = listToArray(list);
   if (binaries === null || binaries.length === 0) badarg(rt);
   const all = binaries.map(item => bytesOf(rt, item));
@@ -255,7 +252,7 @@ function commonAffix(rt, list, suffix) {
   return BigInt(length);
 }
 
-function split(rt, subject, pattern, options) {
+export function split(rt, subject, pattern, options) {
   const bytes = bytesOf(rt, subject);
   const patterns = patternList(rt, pattern);
   const {start, end, flags} = scopeOf(rt, bytes.length, options);
@@ -277,22 +274,45 @@ function split(rt, subject, pattern, options) {
   return arrayToList(rt, result);
 }
 
+export function match(rt, subject, pattern, options) {
+  const bytes = bytesOf(rt, subject);
+  const patterns = patternList(rt, pattern);
+  const {start, end, flags} = scopeOf(rt, bytes.length, options);
+  if (flags.size) badarg(rt);
+  const found = findMatch(bytes, patterns, start, end);
+  return found ? rt.tuple(found.map(BigInt)) : rt.atom('nomatch');
+}
+
+export function matches(rt, subject, pattern, options) {
+  const bytes = bytesOf(rt, subject);
+  const patterns = patternList(rt, pattern);
+  const {start, end, flags} = scopeOf(rt, bytes.length, options);
+  if (flags.size) badarg(rt);
+  return arrayToList(rt, allMatches(bytes, patterns, start, end).map(found => rt.tuple(found.map(BigInt))));
+}
+
+export function part(rt, subject, range) {
+  const bytes = bytesOf(rt, subject);
+  const [start, end] = partRange(rt, bytes.length, range);
+  return slice(rt, bytes, start, end);
+}
+
 // --- math --------------------------------------------------------------------
 
-function mathNumber(rt, value) {
+export function mathNumber(rt, value) {
   if (typeof value === 'bigint') return Number(value);
   if (is(value, FLOAT)) return value[1];
   return rt.raiseError(rt.atom('badarg'));
 }
 
-function mathResult(rt, value) {
+export function mathResult(rt, value) {
   if (!Number.isFinite(value)) rt.raiseError(rt.atom('badarith'));
   return rt.float(value);
 }
 
 // Abramowitz-Stegun 7.1.26 is not precise enough; this is the W. J. Cody
 // rational approximation used by many libm implementations.
-function erf(x) {
+export function erf(x) {
   if (Number.isNaN(x)) return x;
   const sign = x < 0 ? -1 : 1;
   const a = Math.abs(x);
@@ -312,7 +332,7 @@ function erf(x) {
   return sign * (1 - erfc(a));
 }
 
-function erfc(x) {
+export function erfc(x) {
   if (Number.isNaN(x)) return x;
   const a = Math.abs(x);
   if (a < 0.5) return 1 - erf(x);
@@ -353,7 +373,7 @@ function erfc(x) {
 // --- os ----------------------------------------------------------------------
 
 const environments = new WeakMap();
-function environment(rt) {
+export function environment(rt) {
   let env = environments.get(rt);
   if (!env) {
     env = new Map(Object.entries(globalThis.process?.env ?? {}));
@@ -362,143 +382,10 @@ function environment(rt) {
   return env;
 }
 
-function osText(rt, term) {
+export function osText(rt, term) {
   if (isAtom(term)) return Symbol.keyFor(term);
   const text = is(term, BITSTRING) ? new TextDecoder().decode(bytesOf(rt, term)) : charlistText(term);
   if (text === null || text.includes('\0')) badarg(rt);
   return text;
 }
 
-// --- definitions -------------------------------------------------------------
-
-export function stdlibBifs() {
-  const modules = new Map();
-  const def = (module, name, arity, fn) => {
-    if (!modules.has(module)) modules.set(module, []);
-    modules.get(module).push([name, arity, fn]);
-  };
-
-  def('unicode', 'characters_to_binary', 2, (rt, [data, encoding]) =>
-    charactersTo(rt, data, encoding, false, 'characters_to_binary_int'));
-  def('unicode', 'characters_to_list', 2, (rt, [data, encoding]) =>
-    charactersTo(rt, data, encoding, true, 'characters_to_list_int'));
-  def('unicode', 'bin_is_7bit', 1, (rt, [value]) =>
-    bool(rt, is(value, BITSTRING) && value[1][1] % 8 === 0 && bytesOf(rt, value).every(byte => byte < 128)));
-
-  def('string', 'list_to_float', 1, (rt, [list]) => {
-    const text = charlistText(list);
-    if (text === null) badarg(rt);
-    const parsed = parseFloatPrefix(text);
-    if (!parsed) return rt.tuple([rt.atom('error'), rt.atom('no_float')]);
-    return rt.tuple([rt.float(parsed.value), charlist(rt, text.slice(parsed.length))]);
-  });
-  def('io', 'printable_range', 0, rt => rt.atom('latin1'));
-  def('error_logger', 'warning_map', 0, rt => rt.atom('warning'));
-  def('file', 'native_name_encoding', 0, rt => rt.atom('utf8'));
-
-  def('os', 'env', 0, rt => arrayToList(rt, [...environment(rt)].map(([key, value]) =>
-    rt.tuple([charlist(rt, key), charlist(rt, value)]))));
-  def('os', 'getenv', 1, (rt, [name]) => {
-    const value = environment(rt).get(osText(rt, name));
-    return value === undefined ? rt.atom('false') : charlist(rt, value);
-  });
-  def('os', 'putenv', 2, (rt, [name, value]) => {
-    const key = osText(rt, name);
-    if (!key || key.includes('=')) badarg(rt);
-    environment(rt).set(key, osText(rt, value));
-    return rt.atom('true');
-  });
-  def('os', 'unsetenv', 1, (rt, [name]) => {
-    environment(rt).delete(osText(rt, name));
-    return rt.atom('true');
-  });
-  def('os', 'getpid', 0, rt => charlist(rt, String(globalThis.process?.pid ?? 1)));
-  def('os', 'perf_counter', 0, rt => rt.monotonicTime(rt.atom('native')));
-  def('os', 'system_time', 0, () => BigInt(Date.now()) * 1000000n);
-  def('os', 'system_time', 1, (rt, [unit]) => rt.callBif('system_time', [unit]));
-  def('os', 'timestamp', 0, rt => rt.callBif('timestamp', []));
-  def('os', 'set_signal', 2, rt => rt.atom('ok'));
-
-  const unary = {
-    acos: Math.acos, acosh: Math.acosh, asin: Math.asin, asinh: Math.asinh, atan: Math.atan, atanh: Math.atanh,
-    ceil: Math.ceil, cos: Math.cos, cosh: Math.cosh, erf, erfc, exp: Math.exp, floor: Math.floor, log: Math.log,
-    log2: Math.log2, log10: Math.log10, sin: Math.sin, sinh: Math.sinh, sqrt: Math.sqrt, tan: Math.tan,
-    tanh: Math.tanh,
-  };
-  for (const [name, fn] of Object.entries(unary)) {
-    def('math', name, 1, (rt, [value]) => mathResult(rt, fn(mathNumber(rt, value))));
-  }
-  def('math', 'atan2', 2, (rt, [y, x]) => mathResult(rt, Math.atan2(mathNumber(rt, y), mathNumber(rt, x))));
-  def('math', 'pow', 2, (rt, [x, y]) => mathResult(rt, Math.pow(mathNumber(rt, x), mathNumber(rt, y))));
-  def('math', 'fmod', 2, (rt, [x, y]) => mathResult(rt, mathNumber(rt, x) % mathNumber(rt, y)));
-
-
-  def('binary', 'at', 2, (rt, [subject, position]) => {
-    const bytes = bytesOf(rt, subject);
-    if (typeof position !== 'bigint' || position < 0n || position >= BigInt(bytes.length)) badarg(rt);
-    return BigInt(bytes[Number(position)]);
-  });
-  def('binary', 'compile_pattern', 1, (rt, [pattern]) =>
-    rt.tuple([rt.atom('beam2js_cp'), arrayToList(rt, patternList(rt, pattern).map(bytes => binary(rt, bytes)))]));
-  def('binary', 'copy', 1, (rt, [subject]) => binary(rt, bytesOf(rt, subject).slice()));
-  def('binary', 'copy', 2, (rt, [subject, count]) => {
-    const bytes = bytesOf(rt, subject);
-    if (typeof count !== 'bigint' || count < 0n) badarg(rt);
-    const out = new Uint8Array(bytes.length * Number(count));
-    for (let i = 0; i < Number(count); i++) out.set(bytes, i * bytes.length);
-    return binary(rt, out);
-  });
-  def('binary', 'decode_unsigned', 1, (rt, [value]) => decodeUnsigned(rt, value, rt.atom('big')));
-  def('binary', 'decode_unsigned', 2, (rt, [value, endian]) => decodeUnsigned(rt, value, endian));
-  def('binary', 'encode_unsigned', 1, (rt, [value]) => encodeUnsigned(rt, value, rt.atom('big')));
-  def('binary', 'encode_unsigned', 2, (rt, [value, endian]) => encodeUnsigned(rt, value, endian));
-  def('binary', 'first', 1, (rt, [subject]) => {
-    const bytes = bytesOf(rt, subject);
-    if (!bytes.length) badarg(rt);
-    return BigInt(bytes[0]);
-  });
-  def('binary', 'last', 1, (rt, [subject]) => {
-    const bytes = bytesOf(rt, subject);
-    if (!bytes.length) badarg(rt);
-    return BigInt(bytes[bytes.length - 1]);
-  });
-  def('binary', 'list_to_bin', 1, (rt, [list]) => {
-    if (!is(list, CONS) && !is(list, NIL)) badarg(rt);
-    const bytes = iolistBytes(list);
-    if (bytes === null) badarg(rt);
-    return binary(rt, bytes);
-  });
-  def('binary', 'longest_common_prefix', 1, (rt, [list]) => commonAffix(rt, list, false));
-  def('binary', 'longest_common_suffix', 1, (rt, [list]) => commonAffix(rt, list, true));
-  const match = (rt, subject, pattern, options) => {
-    const bytes = bytesOf(rt, subject);
-    const patterns = patternList(rt, pattern);
-    const {start, end, flags} = scopeOf(rt, bytes.length, options);
-    if (flags.size) badarg(rt);
-    const found = findMatch(bytes, patterns, start, end);
-    return found ? rt.tuple(found.map(BigInt)) : rt.atom('nomatch');
-  };
-  def('binary', 'match', 2, (rt, [subject, pattern]) => match(rt, subject, pattern, rt.nil()));
-  def('binary', 'match', 3, (rt, [subject, pattern, options]) => match(rt, subject, pattern, options));
-  const matches = (rt, subject, pattern, options) => {
-    const bytes = bytesOf(rt, subject);
-    const patterns = patternList(rt, pattern);
-    const {start, end, flags} = scopeOf(rt, bytes.length, options);
-    if (flags.size) badarg(rt);
-    return arrayToList(rt, allMatches(bytes, patterns, start, end).map(found => rt.tuple(found.map(BigInt))));
-  };
-  def('binary', 'matches', 2, (rt, [subject, pattern]) => matches(rt, subject, pattern, rt.nil()));
-  def('binary', 'matches', 3, (rt, [subject, pattern, options]) => matches(rt, subject, pattern, options));
-  const part = (rt, subject, range) => {
-    const bytes = bytesOf(rt, subject);
-    const [start, end] = partRange(rt, bytes.length, range);
-    return slice(rt, bytes, start, end);
-  };
-  def('binary', 'part', 2, (rt, [subject, range]) => part(rt, subject, range));
-  def('binary', 'part', 3, (rt, [subject, position, length]) => part(rt, subject, rt.tuple([position, length])));
-  def('binary', 'referenced_byte_size', 1, (rt, [subject]) => BigInt(bytesOf(rt, subject).length));
-  def('binary', 'split', 2, (rt, [subject, pattern]) => split(rt, subject, pattern, rt.nil()));
-  def('binary', 'split', 3, (rt, [subject, pattern, options]) => split(rt, subject, pattern, options));
-
-  return modules;
-}

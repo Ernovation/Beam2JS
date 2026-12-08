@@ -9,10 +9,11 @@
 // dot and the PCRE escapes follow the configured newline convention.
 // Recursion, conditionals, branch reset and backtracking verbs other than
 // (*FAIL) are reported as compile errors.
+import {defineNativeModule} from '../native-module.mjs';
 import {
   BITSTRING, TUPLE, is, isAtom, listToArray, arrayToList, charlist, charlistText, binary,
   iolistBytes, chardataText,
-} from './term.mjs';
+} from '../term.mjs';
 
 const badarg = rt => rt.raiseError(rt.atom('badarg'));
 const patterns = new WeakMap();
@@ -1016,8 +1017,8 @@ function runNif(rt, subjectTerm, pattern, optionList) {
   return rt.tuple([rt.atom('match'), run.global ? arrayToList(rt, values) : values[0]]);
 }
 
-export function reBifs() {
-  return new Map([['re', [
+const implementation = defineNativeModule('re', def => {
+  for (const [name, arity, run] of [
     ['version', 0, rt => binary(rt, new TextEncoder().encode('10.47 2025-10-21'))],
     ['compile', 1, (rt, [pattern]) => compileNif(rt, pattern, rt.nil())],
     ['compile', 2, (rt, [pattern, options]) => compileNif(rt, pattern, options)],
@@ -1038,5 +1039,9 @@ export function reBifs() {
       if (!is(result, TUPLE) || result[1][0] !== rt.atom('ok')) badarg(rt);
       return result[1][1];
     }],
-  ]]]);
-}
+  ]) def(name, arity, run);
+});
+
+export const module = implementation.module;
+export const bifs = implementation.bifs;
+export const nif = implementation.nif;

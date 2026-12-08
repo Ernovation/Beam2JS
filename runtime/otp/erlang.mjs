@@ -10,7 +10,7 @@ import {
   floatToText, parseIntegerPrefix, MAX_INTEGER, MAX_INTEGER_BITS,
 } from './term.mjs';
 import {encodeTerm, decodeTerm} from './etf.mjs';
-import {matchSpecTest} from './ets.mjs';
+import {matchSpecTest} from './src/ets.nif.mjs';
 import {decodePacket} from './packet.mjs';
 
 export const existingAtoms = new Set();
