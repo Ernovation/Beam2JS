@@ -1,11 +1,11 @@
 # Implementation plan
 
-This is a roadmap, not a claim of implemented compatibility. The current
-experimental compiler and runtime support only the small subset described in
-the [README](../README.md). In particular, they do not yet implement complete
-call semantics, general BIF dispatch or full OTP process and scheduling
-semantics. Local processes, messaging and cooperative scheduling are supported
-for the subset described below.
+This is the implementation roadmap for the current compiler and runtime. It is
+not a claim of full OTP compatibility: the supported subset and its operational
+limits are summarized in the [README](../README.md), with release-specific
+details in the opcode and BIF inventories. Completed checkboxes describe tested
+slices; partial support is called out explicitly and does not imply complete
+instruction, BIF, library or host compatibility.
 
 The phases build on earlier foundations, but incremental work may span several
 phases. The opcode and BIF inventories are maintained throughout, rather than
@@ -40,7 +40,7 @@ measurable.
 - [x] Derive an initial generic opcode ledger from OTP 29.1.3's `genop.tab`,
   independently of the disassembler, with an explicit initial status for each
   opcode identity. See the [ledger](opcodes-otp-29.1.3.md).
-- [ ] Complete the independent generic opcode ledger from that release's
+- [~] Complete the independent generic opcode ledger from that release's
   `genop.tab`. Record active and deprecated instructions, operand and control
   flow variants, and status for decoding, validation, lowering, runtime
   semantics and tests. Do not equate disassembler output with raw opcodes:
@@ -51,24 +51,26 @@ measurable.
   compiler-generated fixture, raw control-flow, selection-list and selected BIF
   forms, and representative obsolete loader tests. It also records the
   disassembler's missing-type-table limitation. Full per-instruction operand
-  encodings and many historical forms remain unverified.
+  encodings and many historical forms remain unverified, and the compiler
+  still uses OTP's disassembler rather than decoding raw opcodes itself.
 - [x] Inventory OTP 29.1.3 `bif.tab` declarations and the three additional
   runtime-discovered BIFs by module, name and arity. See the
   [initial inventory](bifs-otp-29.1.3.md).
-- [ ] Complete the BIF inventory by category, including guard
+- [~] Complete the BIF inventory by category, including guard
   behavior, exceptions, side effects, host dependencies and implementation
   status. Distinguish BIFs from ordinary functions implemented by OTP modules.
   The inventory records selected runtime and compiler classifications and tested behavior
-  for several list, tuple, map, arithmetic, binary and process BIFs. Most individual
-  effects, exceptions, host dependencies and other built-ins still need investigation.
+  for many list, tuple, map, arithmetic, binary and process BIFs. Unknown
+  effects, exceptions and host dependencies still need investigation.
 - [ ] Establish a compatibility matrix for instructions, BIFs, OTP libraries,
   input releases and hosts. Record currently supported and unsupported cases.
-- [ ] Build a reusable OTP-vs-JavaScript differential harness, including
+- [~] Build a reusable OTP-vs-JavaScript differential harness, including
   canonical term/exception comparison, fixture compilation, stripped files,
   timeouts and deterministic test controls. Run it in Node and a real browser
-  in CI. The current suites compare supported cases with OTP in Node and
-  Chromium, including stripped fixtures and an injectable test clock; CI
-  integration and a complete general-purpose harness remain open.
+  in CI. Existing suites compare supported cases with OTP in Node and Chromium,
+  including stripped fixtures, process behavior and an injectable test clock.
+  A general-purpose normalized-term harness and continuous CI coverage remain
+  incomplete.
 - [x] Add malformed-input, deterministic-output, unsupported-instruction and
   output-preservation regression tests.
 
@@ -82,13 +84,15 @@ the existing slice is covered by the harness, and both host test paths run.
 - [ ] Isolate the internal OTP disassembler behind a versioned adapter; compare
   it with the original opcode stream and supplement or replace it when it
   loses information needed for correct lowering or validation.
-- [ ] Validate the BEAM container, chunks, padding, code header, instruction
+- [~] Validate the BEAM container, chunks, padding, code header, instruction
   operands and references. Decode execution-relevant atoms, literals, imports,
-  exports, strings, lambdas and metadata without requiring debug information.
-- [ ] Define how unknown chunks and unsupported formats are handled. Reject
+  exports, strings, lambdas and available metadata without requiring debug
+  information. Existing malformed-input and unsupported-instruction checks do
+  not establish complete validation of every chunk and operand.
+- [~] Define how unknown chunks and unsupported formats are handled. Reject
   execution-affecting formats and instructions that cannot be interpreted
   correctly; report the file, function and instruction location when available.
-- [ ] Build a control-flow graph and typed IR with explicit registers, stack
+- [~] Build a control-flow graph and typed IR with explicit registers, stack
   slots, branches, failure edges, calls, exceptions and suspension points.
   Validate labels, function boundaries and applicable register/stack rules.
 - [x] Emit deterministic, escaped JavaScript with a versioned runtime ABI.
@@ -110,7 +114,7 @@ untrusted-input safety claim is made without tests and a completed audit.
   Supported compound values are immutable; the boundary uses explicit runtime
   constructors and accessors. Atom limits, resource limits and other broader
   term guarantees remain future work.
-- [ ] Implement exact and numeric equality, ordering, type tests and numeric
+- [~] Implement exact and numeric equality, ordering, type tests and numeric
   operations for the supported terms, including integer/float edge cases.
   Integer bitwise `band`, `bor`, `bxor` and `bnot`, integer `div` and `rem`,
   unary negation and binary `+`, `-`, `*` and `/` instructions support guard
@@ -127,7 +131,7 @@ untrusted-input safety claim is made without tests and a completed audit.
   failure. Floating-register conversion,
   moves, addition, subtraction, multiplication, division and negation are also
   supported for ordinary floating-point expressions.
-- [ ] Lower the corresponding literal, move, test, comparison, branch, list and
+- [~] Lower the corresponding literal, move, test, comparison, branch, list and
   tuple instructions, including guard-failure versus exception behavior.
   Nested literals containing the implemented term types, including binary and
   partial-byte bitstring values, are supported;
@@ -224,31 +228,35 @@ and failing cases; unsupported term types still fail explicitly.
 call stack and provide the control-flow foundation for concurrency.
 
 - [x] Extend the continuation-based call loop to process-owned frames,
-  program counters, registers and stack slots, with bounded instruction yields
-  and receive suspension in ABI 26. Actions cover calls, tail calls, returns,
-  yields and receive waits.
-- [ ] Add raise actions and full exception handling to the resumable execution
-  model. Selected error paths currently propagate through JavaScript using a
-  distinct `ErlangError`.
-- [ ] Lower local and external non-tail calls, tail calls, returns, stack/frame
+  program counters, registers and stack slots, with receive suspension.
+  Current reduction accounting uses calls and backward branches rather than
+  charging every instruction. Actions cover calls, tail calls, returns, yields
+  and receive waits.
+- [~] Add raise actions and full exception handling to the resumable execution
+  model. `ErlangError` carries Erlang classes, reasons and stack data; supported
+  `try`/`catch` regions, stacktrace construction and selected metadata are
+  implemented, but not every exception path or OTP detail is covered.
+- [~] Lower local and external non-tail calls, tail calls, returns, stack/frame
   instructions and applicable allocation instructions. Preserve effects other
   than garbage collection. A limited slice supports ordinary y slots,
   allocation, initialization, trimming, deallocation, calls and tail transfers
   with deallocation. Register-state and frame-flow validation remain incomplete.
-- [ ] Implement exception classes, reasons and propagation, including
+- [~] Implement exception classes, reasons and propagation, including
   `throw`, `error`, `exit`, catch/try regions and stack traces. Distinguish
   Erlang exceptions from host JavaScript failures. Selected `error` reasons
-  propagate through supported calls to the host; catch/try, other classes and
-  Erlang stack traces remain unsupported.
-- [ ] Implement function-clause, bad-match, case-clause, bad-argument and
+  propagate through supported calls to the host; `throw`, `error`, `exit`,
+  `try`/`catch` and stack traces are supported for tested forms. Exact stack
+  metadata and less common exception paths remain incomplete.
+- [~] Implement function-clause, bad-match, case-clause, bad-argument and
   undefined-function failure behavior as the corresponding paths are added.
   Function-clause, bad-match, case-clause and if-clause failures expose their
-  Erlang class and reason at the JavaScript boundary. Zero-label arithmetic
-  and the supported integer bitwise instructions expose `badarith`; selected
-  list, tuple, binary and numeric BIF instructions expose `badarg`.
-- [ ] Add reduction/yield checkpoints to calls, loops and potentially
-  long-running runtime operations, ready for a scheduler. Generated instructions
-  now have bounded steps, but runtime operations and host calls do not yield.
+  Erlang class and reason at the JavaScript boundary. Selected arithmetic and
+  BIF errors also expose Erlang classes and reasons; full `undef` and all OTP
+  exception details remain open.
+- [~] Add reduction/yield checkpoints to calls, loops and potentially
+  long-running runtime operations. Calls and backward branches provide
+  scheduler safe points; long-running synchronous runtime operations and host
+  calls can still block.
 
 **Done when:** Nested local/external calls, deep recursion, tail recursion,
 guard failures and cross-call exceptions match OTP without overflowing the
@@ -259,7 +267,7 @@ JavaScript stack.
 **Goal:** Support a useful, prioritized set of pure and process-independent
 BIFs.
 
-- [ ] Implement a BIF dispatch mechanism keyed by module, name and arity,
+- [~] Implement a BIF dispatch mechanism keyed by module, name and arity,
   including compiler-emitted specialized BIF instructions and guard forms.
   Preserve exact return values, error classes/reasons and guard failure rules.
   Eleven non-failing type-predicate BIFs and selected list/tuple, binary and numeric
@@ -273,10 +281,11 @@ BIFs.
   `integer_to_binary/1,2` and `binary_to_list/1,3` are callable.
   `self/0`, `is_process_alive/1`, local `spawn/3`, `send/2`, `!/2` and
   `make_ref/0` are callable, as are the local timer, dictionary, process-info and registry BIFs
-  described in phases 8 and 10. `apply/3` and `get_module_info/1,2` are also
-  callable for the limited behavior described below; other callable BIFs
-  remain unimplemented.
-- [ ] Implement and test common type predicates, arithmetic and bitwise
+  described in phases 8 and 10. `apply/2,3` and `get_module_info/1,2` are also
+  callable for the limited behavior described below. Dispatch exists for the
+  implemented subset; many OTP BIFs and exact resource/scheduling behaviors
+  remain unsupported.
+- [~] Implement and test common type predicates, arithmetic and bitwise
   operations, comparisons, tuple/list operations, atom and number conversions,
   and relevant binary operations as their term support becomes available.
 - [x] Support callable `erlang` unary `-` and binary `+`, `-`, `*` and `/`,
@@ -327,20 +336,20 @@ BIFs.
   atom and 255-argument validation. `module_info/0,1` and compiler-emitted
   `get_module_info/1,2` expose only the `module` and `exports` fields. Test
   tail and non-tail calls, errors, exports and stripped modules against OTP in
-  Node and Chromium. `apply/2`, funs, full module metadata and OTP `undef`
-  exceptions remain unsupported.
-- [ ] Prioritize further BIFs using the inventory and actual fixture/application
+  Node and Chromium. `apply/2` and supported fun forms also work; complete
+  module metadata and OTP `undef` behavior remain unsupported.
+- [~] Prioritize further BIFs using the inventory and actual fixture/application
   usage. Mark host-dependent or unavailable operations explicitly.
   - [x] Selected callable `atom_to_list/1` from the BIF inventory and existing
     OTP error-normalization test usage. It returns UTF-8 bytes as an Erlang
     integer list and raises `badarg` for non-atoms; compare empty, ASCII and
     Unicode atom names against OTP in Node and Chromium, including stripped
     callers. Conversion is synchronous; broader prioritization remains open.
-- [ ] Run representative pure Erlang modules and selected OTP library
-  functions, recording missing BIFs and instructions as actionable gaps. A
-  [Sudoku solver](../examples/sudoku/sudoku.erl) now runs in OTP, Node and
-  Chromium, including stripped input; this does not establish general OTP
-  library support.
+- [~] Run representative Erlang modules and selected OTP library functions,
+  recording missing BIFs and instructions as actionable gaps. The Sudoku and
+  Gomoku examples, browser demos, OTP shell modules and an Elixir/IEx demo run
+  in their documented hosts. This does not establish general OTP library
+  support.
 
 **Done when:** The published core BIF set passes differential success, guard,
 error and boundary tests, and representative non-concurrent programs run.
@@ -351,22 +360,24 @@ error and boundary tests, and representative non-concurrent programs run.
 Erlang programs.
 
 - [~] Implement maps, binaries and bitstrings, including construction, matching,
-  updates, sizes, alignment and failure paths; basic tagged maps and map literals,
-  exact lookup/matching, updates, pure `maps` module operations and map BIF guards are implemented, while callback-based `maps` functions and broader
-  map coverage remains open. Cover relevant generic opcodes.
-  Binary and partial-byte bitstring literals, comparisons, type tests and
-  size and `binary_part/2` and `/3` guard, zero-label and callable forms are
-  supported, as are callable `binary_to_list/1,3`. General construction,
-  matching, other slicing instructions and other callable binary BIFs are not.
+  updates, sizes and failure paths. Map literals, exact-key operations,
+  compiler map instructions and supported `maps` functions are implemented.
+  Binary construction, matching, append (including tested zipped
+  comprehensions), bitstring operations and selected binary BIFs are also
+  implemented. Remaining opcode forms and the full OTP surface are open.
 - [~] Implement funs, closures and captured environments, exported funs,
   indirect calls and arity checks. Exported fun literals, local closures,
-  `make_fun3`, `call_fun/1`, `apply/2`, `is_function/1`, bad-arity and callback
-  invocation are implemented; general tail-call and broader fun forms remain open.
-- [ ] Complete comparison, ordering, exact map-key behavior and host conversion
+  `make_fun3`, `call_fun/1`, `apply/2`, `is_function/1`, bad-arity handling and
+  tested callback invocation work; broader fun forms and all call variants
+  remain open.
+- [~] Complete comparison, ordering, exact map-key behavior and host conversion
   for the newly supported types. Preserve immutable Erlang term semantics.
-- [ ] Support external term encoding/decoding where needed, with explicit
-  resource limits and a documented safe-input policy.
-- [ ] Add differential tests for nested terms, bit-level boundaries, malformed
+- [~] Support external term encoding/decoding where needed, with explicit
+  resource limits and a documented safe-input policy. Standard ETF supports a
+  tested subset; Beam2JS distribution adds its own PID/reference encoding.
+  Neither format covers every OTP term or removes the compiler's untrusted
+  input warning.
+- [~] Add differential tests for nested terms, bit-level boundaries, malformed
   data, matching failures, closures and dynamic calls.
 
 **Done when:** Representative programs using each supported compound type and
@@ -380,23 +391,26 @@ fun form match OTP, including failures and term comparisons.
   process-owned frames and mailboxes, termination, completion promises and a
   shared runnable queue. `self/0`, `is_pid/1` and local
   `is_process_alive/1` are supported.
-- [ ] Complete process creation and termination semantics and other spawn
-  variants.
-  Child failures are reported to the host; missing targets and arities over 255
-  currently produce host diagnostics rather than OTP `undef`.
-- [ ] Schedule resumable frames with reduction budgets; ensure loops and
+- [~] Complete process creation and termination semantics and other spawn
+  variants. Local spawn, linked/monitored spawn forms, process cleanup and
+  selected exit behavior are implemented; less common variants and exact OTP
+  failure semantics remain open.
+- [~] Schedule resumable frames with reduction budgets; ensure loops and
   long-running runtime operations yield, and host event loops remain responsive.
-  Configurable cooperative scheduler slots run on one JavaScript event loop;
-  they do not execute in parallel or use workers. Generated instructions yield,
-  while long-running runtime operations and synchronous host calls still block.
-- [ ] Define process isolation and term sharing/copying rules; JavaScript garbage
+  Configured reduction slices and backward-branch safe points schedule work
+  on one JavaScript event loop; they do not execute in parallel or use workers.
+  Long-running runtime operations and synchronous host calls can still block.
+- [~] Define process isolation and term sharing/copying rules; JavaScript garbage
   collection must not expose mutable state across processes.
-  Supported immutable terms are shared; opaque host handles may refer to mutable
-  host objects and are not an isolation boundary.
+  Runtime constructors copy or freeze supported terms where implemented;
+  supported immutable Erlang terms are shared. Opaque host handles may refer
+  to mutable host objects and are not an isolation boundary.
 - [x] Provide configurable cooperative scheduler slots and instruction budgets,
   and an injectable monotonic clock for receive-timer tests.
-- [ ] Provide deterministic scheduler controls and bounded handling of host
-  callbacks and asynchronous work.
+- [~] Provide deterministic scheduler controls and bounded handling of host
+  callbacks and asynchronous work. Tests inject a monotonic clock and use
+  bounded waits; host callbacks and synchronous runtime work are not generally
+  bounded or yieldable.
 - [x] Test deep recursion, process state and mailbox isolation, termination,
   interleaving and host responsiveness for selected generated-instruction
   workloads in Node and Chromium.
@@ -418,13 +432,19 @@ OTP in the covered cases.
   Invalid destinations raise `badarg`.
 - [x] Deliver messages to locally registered names, with `badarg` for an
   unregistered name.
-- [ ] Extend delivery to name/node tuples and non-local PIDs and complete OTP
-  delivery semantics.
+- [~] Extend delivery to name/node tuples and non-local PIDs and complete OTP
+  delivery semantics. PID messaging, links and monitors work over the
+  Beam2JS-specific WebSocket protocol; server-registered name delivery is
+  supported for ETF-compatible terms. Browser registered-name routing, remote
+  spawn/RPC and OTP distribution compatibility remain unsupported.
 - [x] Lower the supported receive instructions for indefinite and timed
   selective receive, including mailbox scanning, suspension, wakeup and
   preservation of unmatched messages. A synchronous invocation throws if it
   would block. An indefinite wait alone does not keep the host event loop alive.
-- [ ] Implement receive markers and remaining receive instruction forms.
+- [~] Implement receive markers and remaining receive instruction forms.
+  Receive-marker instructions are accepted as scheduling optimizations; the
+  runtime scans from the oldest mailbox entry. Other opcode forms remain
+  incomplete.
 - [x] Implement `receive ... after` timers, including OTP's timeout range,
   infinity, cancellation on match,
   a monotonic host clock adapter and explicit event-loop race ordering.
@@ -449,8 +469,11 @@ OTP in the covered cases.
   destinations, past deadlines, time units and invalid inputs against OTP in
   Node and Chromium, including stripped input. Host precision and timer-range
   limits are documented.
-- [ ] Complete timer BIFs and OTP timer/scheduler semantics, including larger
+- [~] Complete timer BIFs and OTP timer/scheduler semantics, including larger
   delays and deadlines, distributed destinations and cross-scheduler timing.
+  Tested relative/absolute local timers, named destinations, cancellation and
+  monotonic-time conversions work; distributed timer destinations and full OTP
+  timer races remain open.
 - [x] Add differential tests for multiple senders, selective receive, mailbox
   ordering, zero and delayed timeouts and cancellation. Per-sender ordering
   checks allow different interleavings.
@@ -466,15 +489,18 @@ receive and timer tests agree with OTP's observable guarantees.
 
 - [~] Implement bidirectional links, unlinking, exit signals, exit reasons and
   `trap_exit`, including normal exits, untrappable kill and already-dead PIDs.
+  Local semantics and the supported distributed subset are implemented and
+  tested; the full matrix of races and OTP edge cases is not complete.
 - [x] Implement unique local references with `make_ref/0` and `is_reference/1`,
-  including identity, comparisons and message transport. Distributed reference
-  identity and serialization remain unsupported.
+  including identity, comparisons and message transport. References carry
+  Beam2JS runtime/node identity over the Beam2JS distribution protocol;
+  standard ETF does not serialize those identities.
 - [~] Implement process monitors, `DOWN` messages,
   demonitoring and flush/info options, including monitor-after-exit and
   cancellation races.
-- [ ] Define signal ordering and lifecycle cleanup; cover simultaneous exits,
+- [~] Define signal ordering and lifecycle cleanup; cover simultaneous exits,
   links/monitors established during termination and messages already in flight.
-- [ ] Add deterministic and randomized differential tests, comparing allowed
+- [~] Add deterministic and randomized differential tests, comparing allowed
   outcomes and ensuring no leaked process, link, monitor or timer state.
 - [ ] Exercise a small supervision-style example using the implemented
   primitives; do not claim OTP supervisor compatibility until its dependencies
@@ -500,24 +526,30 @@ normal, exceptional and race cases.
   including ordered item lists, dead PIDs and invalid inputs. Test against OTP
   in Node and Chromium, including stripped input. Other information items,
   `process_info/1` and cross-scheduler signal semantics remain open.
-- [ ] Implement additional BIF families from the inventory, including process
+- [~] Implement additional BIF families from the inventory, including process
   registry and information, references, timers, conversions and other commonly
   used operations. Specify supported options and resource limits per BIF.
-  Local `make_ref/0`, `is_reference/1` and the timer BIF slice in phase 8 are
-  already supported; broader reference and timer operations remain open.
-- [ ] Define registration, dependency resolution, module loading and `on_load`
+  Most documented process, timer, registry, reference and conversion slices
+  are implemented; many inventory entries and their full OTP semantics remain
+  open.
+- [~] Define registration, dependency resolution, module loading and `on_load`
   ordering/failure behavior. Implement code-version lifetime and hot loading
   only when their semantics can be preserved and tested.
-- [ ] Introduce explicit Node.js and browser adapters for clocks, I/O,
+- [~] Introduce explicit Node.js and browser adapters for clocks, I/O,
   randomness and other supported capabilities; define asynchronous calls,
   errors and conversion at the JavaScript boundary. The browser demo now
   provides capability-scoped DOM reads and Erlang-owned subscriptions with
   immutable event snapshots; general JavaScript interop remains unsupported.
-- [ ] Classify ports, NIFs, drivers, distribution and OS-dependent BIFs as
-  implemented, adapted or unsupported on each host. Do not silently substitute
-  incompatible behavior.
-- [ ] Run representative multi-module applications and selected OTP libraries;
-  use observed gaps to prioritize further BIF and opcode work.
+  The runtime also supplies virtual file I/O, terminal, crypto, HTTP and
+  distribution adapters for documented scenarios.
+- [~] Classify ports, NIFs, drivers, distribution and OS-dependent BIFs as
+  implemented, adapted or unsupported on each host. JavaScript NIFs and
+  Beam2JS WebSocket distribution have explicit adapters; native NIFs, ports,
+  drivers and general OTP distribution are not provided.
+- [~] Run representative multi-module applications and selected OTP libraries;
+  use observed gaps to prioritize further BIF and opcode work. Documented
+  shell, IEx, browser, Sudoku, Gomoku, crypto and server scenarios provide
+  integration coverage, not general OTP application compatibility.
 
 **Done when:** Documented application scenarios run on each claimed host,
 host-dependent limitations are explicit, and the BIF matrix reflects tested

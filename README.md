@@ -568,7 +568,8 @@ Processes have separate registers, stacks and FIFO mailboxes. Erlang
 message. Local process names, process dictionaries, references, and supported
 relative and absolute timers are available.
 
-Erlang links and monitors follow OTP semantics: `spawn_link`, `spawn_monitor`,
+Local Erlang links and monitors follow the documented OTP subset:
+`spawn_link`, `spawn_monitor`,
 `link`, `monitor`, `demonitor` (with `flush` and `info`), `exit/2` and
 `process_flag(trap_exit, true)` are supported. Abnormal exits propagate to
 linked processes, trapping processes receive `{'EXIT', Pid, Reason}` messages,
@@ -616,19 +617,22 @@ recursion and subroutine calls, `\K` and backtracking verbs such as `(*SKIP)`)
 return compile errors.
 
 This is not a drop-in OTP runtime. Unsupported instructions or operand forms
-reject compilation. Stack traces have no line information. Distributed processes,
-serialization, worker-based parallelism, and many OTP library functions are
-not implemented. Some operations are synchronous and can block the host for
-large inputs. The compiler uses OTP's BEAM disassembler; **do not compile
-untrusted BEAM files**.
+reject compilation. Exception stack traces include supported source-location
+and error metadata, but are not a complete OTP diagnostic implementation.
+Beam2JS-specific WebSocket distribution supports selected message, link and
+monitor operations between runtimes; it is not OTP distribution. Standard ETF
+encoding and decoding support a subset, while Beam2JS distribution uses
+additional PID/reference encodings. Remote spawn/RPC, worker-based parallel
+execution, native NIFs, ports, drivers and many OTP library functions are not
+implemented. Some operations are synchronous and can block the host for large
+inputs. The compiler uses OTP's BEAM disassembler; **do not compile untrusted
+BEAM files**.
 
 For precise coverage and remaining gaps, see the
 [OTP 29.1.3 opcode ledger](docs/opcodes-otp-29.1.3.md), the
 [BIF inventory](docs/bifs-otp-29.1.3.md), and the [design notes](docs/design.md).
-The [browser event design](docs/browser-events.md) describes the browser
-example's event and subscription model. The supplied
-[BEAM Book](docs/background/theBeamBook/README.md) is a reference, not the
-specification for every OTP release.
+The [browser event design](docs/browser-events.md) documents the implemented
+DOM adapter and subscription model.
 
 ## Development and tests
 

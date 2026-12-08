@@ -88,7 +88,8 @@ x and y registers, with and without `any` type hints; binary comparisons cover
 x/x, y/x and x/y. `is_eq_exact/3` additionally covers atom, nil, float-literal
 and integer operands, compact integer boundaries and literal-table thresholds. It
 checks successful and failing paths in OTP, including numeric equality and
-signed-zero examples. Beam2JS currently supports only the x-register forms.
+signed-zero examples. Beam2JS supports the tested normalized x- and
+y-register forms; raw decoding and comprehensive operand coverage remain open.
 The test also reads the raw guard instructions in the compiler-generated
 [`guards.erl`](../fixtures/guards.erl), including stripped input. For example,
 `different/2` compiles to `is_eq_exact/3` with its failure branch leading
@@ -103,8 +104,9 @@ particular, the raw `call_only/2` uses a local label while the disassembler
 returns a module/function/arity target; `call_ext_only/2` uses an import
 index which the disassembler resolves to an external function. OTP, Node and
 Chromium exercise the fixture's results, including stripped input. Stack
-allocation, deallocation and x-to-y moves are also present in the raw guard
-fixtures, but are not implemented by Beam2JS.
+allocation, deallocation and x-to-y moves in the supported forms are also
+covered by compiler-generated and assembly fixtures. This does not establish
+complete raw decoding or validation.
 
 The [selection fixture](../fixtures/raw_select.S) verifies the complete raw
 streams for `select_val/3` with atom, integer and float choices and for
@@ -253,13 +255,14 @@ moves, comparisons and construction, including stripped input. The
 [binary literal fixture](../fixtures/unsupported_literal.erl) is also covered.
 Bitstring ordering compares meaningful bits and prefix lengths. A
 10,000-element list literal is also tested in OTP, Node and Chromium.
-Only integer, float, atom, list, tuple and bitstring literal values are
-supported; unsupported nested values reject compilation. `is_binary` and
+Integer, float, atom, list, tuple, map, exported-fun and bitstring literals
+are supported for the implemented term forms; unsupported nested values
+reject compilation. `is_binary` and
 `is_bitstr` branch tests and the zero-label `is_binary/1` and
 `is_bitstring/1` BIF instructions cover empty and partial-byte bitstrings,
 including stripped compiler and assembly fixtures in Node and Chromium.
-Nonzero-label predicate BIF forms, other callable binary BIFs, dynamic bitstring
-construction and matching instructions remain unsupported.
+Instruction, operand and callable-BIF coverage remains partial; see the ledger
+entries and BIF inventory for the currently tested forms.
 The tuple arity and
 extraction forms assume the input has passed the appropriate tuple test;
 malformed input can raise a host error rather than an Erlang exception.
@@ -271,8 +274,8 @@ With the chunk present, the disassembler exposes a type-tagged register.
 Beam2JS reads the underlying x register without validating or relying on the
 type hint. The [typed guard fixture](../fixtures/raw_typed.S) checks hinted
 x-register type tests and comparisons against OTP in Node and Chromium,
-including stripped input. Type-tagged y registers remain unsupported; ordinary
-y registers are supported in allocated frames.
+including stripped input. Selected type-tagged y-register reads are also
+tested; broader type constraints and raw decoding remain incomplete.
 
 ## Obsolete instructions
 
