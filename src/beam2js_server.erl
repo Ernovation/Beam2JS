@@ -13,11 +13,15 @@
 
 -define(JS, "text/javascript; charset=utf-8").
 -define(MAX_NAME, 255).
+-define(MAX_DISTRIBUTION_TERM_SIZE, 1048576).
+-define(DEFAULT_DISTRIBUTION_TERM_DEPTH, 64).
+-define(MAX_DISTRIBUTION_TERM_DEPTH, 256).
 
 -type option() ::
     {port, inet:port_number()} |
     {ip, inet:ip_address()} |
-    {max_distribution_term_size, pos_integer()} |
+    {max_distribution_term_size, 1..1048576} |
+    {max_distribution_term_depth, 0..256} |
     {module_root, string()} |
     {websocket_plugin, module()} |
     {websocket_plugin_options, term()} |
@@ -44,7 +48,8 @@ main(Args) ->
     case parse_args(Args, #{beam_dirs => [], nif_dirs => [], code_paths => [],
                             document_root => ".",
                             websocket_plugin_name => undefined,
-                            max_distribution_term_size => 1048576}) of
+                            max_distribution_term_size => 1048576,
+                            max_distribution_term_depth => ?DEFAULT_DISTRIBUTION_TERM_DEPTH}) of
         {ok, #{beam_dirs := BeamDirs, code_paths := Paths} = Parsed} ->
             ok = code:add_pathsa(lists:reverse(Paths)),
             PluginName = maps:get(websocket_plugin_name, Parsed),
@@ -76,7 +81,8 @@ usage() ->
     "usage: beam2js serve [--port N] [--ip ADDRESS] [--root DIR | --no-root]\n"
     "                     [--module-root PATH] [--beam-dir DIR]... [--nif-dir DIR]...\n"
     "                     [--pa DIR]... [--websocket-plugin MODULE]\n"
-    "                     [--max-distribution-term-size BYTES]\n".
+    "                     [--max-distribution-term-size BYTES]\n"
+    "                     [--max-distribution-term-depth LEVELS]\n".
 
 parse_args([], Acc) -> {ok, Acc};
 parse_args(["--port", Port | Rest], Acc) ->
@@ -91,9 +97,15 @@ parse_args(["--ip", Ip | Rest], Acc) ->
     end;
 parse_args(["--max-distribution-term-size", Size | Rest], Acc) ->
     case string:to_integer(Size) of
-        {N, ""} when N > 0 ->
+        {N, ""} when N > 0, N =< ?MAX_DISTRIBUTION_TERM_SIZE ->
             parse_args(Rest, Acc#{max_distribution_term_size => N});
         _ -> {error, "invalid maximum distribution term size " ++ Size}
+    end;
+parse_args(["--max-distribution-term-depth", Depth | Rest], Acc) ->
+    case string:to_integer(Depth) of
+        {N, ""} when N >= 0, N =< ?MAX_DISTRIBUTION_TERM_DEPTH ->
+            parse_args(Rest, Acc#{max_distribution_term_depth => N});
+        _ -> {error, "invalid maximum distribution term depth " ++ Depth}
     end;
 parse_args(["--websocket-plugin", Name | Rest], Acc)
         when is_list(Name), length(Name) > 0, length(Name) =< ?MAX_NAME ->
@@ -117,7 +129,10 @@ normalize(Options) when is_map(Options) ->
     Abs = fun(Dirs) -> [filename:absname(Dir) || Dir <- Dirs] end,
     #{port => maps:get(port, Options, 8080),
       ip => maps:get(ip, Options, {127, 0, 0, 1}),
-      max_distribution_term_size => maps:get(max_distribution_term_size, Options, 1048576),
+      max_distribution_term_size =>
+          maps:get(max_distribution_term_size, Options, ?MAX_DISTRIBUTION_TERM_SIZE),
+      max_distribution_term_depth =>
+          maps:get(max_distribution_term_depth, Options, ?DEFAULT_DISTRIBUTION_TERM_DEPTH),
       module_root => Root,
       websocket_plugin => maps:get(websocket_plugin, Options, undefined),
       websocket_plugin_options => maps:get(websocket_plugin_options, Options, #{}),
@@ -133,18 +148,19 @@ normalize(Options) when is_map(Options) ->
 
 %% gen_server
 
-init(#{port := Port, ip := Ip, max_distribution_term_size := MaxTermSize} = Options) ->
+init(#{port := Port, ip := Ip, max_distribution_term_size := MaxTermSize,
+       max_distribution_term_depth := MaxTermDepth} = Options) ->
     process_flag(trap_exit, true),
     case validate_websocket_plugin(maps:get(websocket_plugin, Options)) of
-        ok -> start_server(Port, Ip, MaxTermSize, Options);
+        ok -> start_server(Port, Ip, MaxTermSize, MaxTermDepth, Options);
         {error, Reason} -> {stop, Reason}
     end.
 
-start_server(Port, Ip, MaxTermSize, Options) ->
+start_server(Port, Ip, MaxTermSize, MaxTermDepth, Options) ->
     case application:ensure_all_started(cowboy) of
         {ok, _} ->
             Cache = ets:new(?MODULE, [set, public, {read_concurrency, true}]),
-            case beam2js_dist_broker:start_link(MaxTermSize) of
+            case beam2js_dist_broker:start_link(MaxTermSize, MaxTermDepth) of
                 {ok, Broker} ->
                     BrokerRef = monitor(process, Broker),
                     State = Options#{cache => Cache, broker => Broker},
@@ -522,8 +538,9 @@ compile(File, Cache) ->
             case ets:lookup(Cache, File) of
                 [{File, Key, Result}] -> Result;
                 _ ->
-                    Result = case file:read_file(File) of
+                    Result = case beam2js_input:read_file(File) of
                         {ok, Binary} -> beam2js:compile_binary(Binary);
+                        {error, input_too_large} -> {error, "input exceeds 32 MiB"};
                         {error, Reason} -> {error, file:format_error(Reason)}
                     end,
                     ets:insert(Cache, {File, Key, Result}),

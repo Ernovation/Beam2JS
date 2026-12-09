@@ -6,6 +6,7 @@
 -define(VERSION, 1).
 -define(MAX_FRAME_SIZE, 1048576).
 -define(MAX_APPLICATION_MESSAGE_SIZE, 65536).
+-define(DEFAULT_MAX_TERM_DEPTH, 64).
 
 init(Req, #{websocket_plugin := Plugin} = State)
         when is_atom(Plugin), Plugin =/= undefined ->
@@ -28,7 +29,9 @@ init(Req, State) ->
 
 websocket_init(#{node_id := Node} = State) ->
     Challenge = #{<<"type">> => <<"challenge">>,
-                  <<"version">> => ?VERSION, <<"node">> => Node},
+                  <<"version">> => ?VERSION, <<"node">> => Node,
+                  <<"max_term_depth">> =>
+                      maps:get(max_distribution_term_depth, State, ?DEFAULT_MAX_TERM_DEPTH)},
     {[{text, encode_json(Challenge)}], State}.
 
 websocket_handle(Frame, #{websocket_plugin := Plugin, plugin_state := PluginState} = State) ->
@@ -46,9 +49,12 @@ plugin_message({text, Data}, #{node := undefined, node_id := NodeId} = State) ->
         {ok, #{<<"type">> := <<"application_message">>, <<"version">> := ?VERSION,
                <<"node">> := Node, <<"from">> := From, <<"term">> := Encoded}}
                 when Node =:= NodeId, is_binary(Encoded), byte_size(Encoded) =< 87384 ->
-            case decode_application_term(Encoded) of
+            MaxTermDepth = maps:get(max_distribution_term_depth, State,
+                                    ?DEFAULT_MAX_TERM_DEPTH),
+            case decode_application_term(Encoded, MaxTermDepth) of
                 {ok, Term} ->
-                    case {valid_application_term(Term, 0), decode_client_pid(From, NodeId)} of
+                    case {valid_application_term(Term, 0, MaxTermDepth),
+                          decode_client_pid(From, NodeId)} of
                         {true, {ok, ClientPid}} ->
                             {ok, {application_request, ClientPid, Term}, State};
                         _ -> {error, invalid_application_message}
@@ -64,14 +70,16 @@ plugin_message(Frame, State) ->
 
 handle_plugin_decision({send, To, ReplyTerm, NewPluginState}, _Frame,
                        #{node := undefined, node_id := NodeId} = State) ->
-    case application_message_frame(To, ReplyTerm, NodeId) of
+    MaxTermDepth = maps:get(max_distribution_term_depth, State, ?DEFAULT_MAX_TERM_DEPTH),
+    case application_message_frame(To, ReplyTerm, NodeId, MaxTermDepth) of
         {ok, Response} ->
             {[{text, encode_json(Response)}], State#{plugin_state := NewPluginState}};
         error -> protocol_error(invalid_plugin_response, State)
     end;
 handle_plugin_decision({accept, To, ReplyTerm, NewPluginState}, _Frame,
                        #{node := undefined, node_id := NodeId, broker := Broker} = State) ->
-    case application_message_frame(To, ReplyTerm, NodeId) of
+    MaxTermDepth = maps:get(max_distribution_term_depth, State, ?DEFAULT_MAX_TERM_DEPTH),
+    case application_message_frame(To, ReplyTerm, NodeId, MaxTermDepth) of
         {ok, Response} ->
             case beam2js_dist_broker:connect(Broker, self(), NodeId) of
                 {ok, NodeId} ->
@@ -112,13 +120,17 @@ handle_ordinary_plugin_decision({close, Code, Reason, NewPluginState}, _Frame, S
 handle_ordinary_plugin_decision(_Decision, _Frame, State) ->
     protocol_error(invalid_plugin_response, State).
 
-decode_application_term(Encoded) ->
+decode_application_term(Encoded, MaxTermDepth) ->
     try base64:decode(Encoded) of
         <<131, 80, _/binary>> -> error;
         <<131, _/binary>> = Bytes when byte_size(Bytes) =< ?MAX_APPLICATION_MESSAGE_SIZE ->
-            try binary_to_term(Bytes, [safe]) of
-                Term -> {ok, Term}
-            catch error:badarg -> error end;
+            case beam2js_etf:validate(Bytes, MaxTermDepth) of
+                ok ->
+                    try binary_to_term(Bytes, [safe]) of
+                        Term -> {ok, Term}
+                    catch error:badarg -> error end;
+                error -> error
+            end;
         _ -> error
     catch error:badarg -> error end.
 
@@ -136,10 +148,10 @@ decode_client_pid(#{<<"node">> := Node, <<"id">> := Id}, NodeId)
 decode_client_pid(_, _) ->
     error.
 
-application_message_frame(#{node := Node, id := Id}, Term, NodeId)
+application_message_frame(#{node := Node, id := Id}, Term, NodeId, MaxTermDepth)
         when Node =:= NodeId, is_integer(Id), Id >= 0,
              Id =< 18446744073709551615 ->
-    case valid_application_term(Term, 0) of
+    case valid_application_term(Term, 0, MaxTermDepth) of
         true ->
             Encoded = term_to_binary(Term),
             case byte_size(Encoded) =< ?MAX_APPLICATION_MESSAGE_SIZE of
@@ -152,33 +164,35 @@ application_message_frame(#{node := Node, id := Id}, Term, NodeId)
             end;
         false -> error
     end;
-application_message_frame(_, _, _) ->
+application_message_frame(_, _, _, _) ->
     error.
 
-valid_application_term(_Term, Depth) when Depth > 64 ->
+valid_application_term(_Term, Depth, MaxDepth) when Depth > MaxDepth ->
     false;
-valid_application_term(Term, _Depth) when is_atom(Term); is_integer(Term);
-                                       is_float(Term); is_binary(Term) ->
+valid_application_term(Term, _Depth, _MaxDepth)
+        when is_atom(Term); is_integer(Term); is_float(Term); is_binary(Term) ->
     true;
-valid_application_term(Term, Depth) when is_tuple(Term) ->
-    valid_application_list(tuple_to_list(Term), Depth + 1);
-valid_application_term(Term, Depth) when is_map(Term) ->
-    valid_application_pairs(maps:to_list(Term), Depth + 1);
-valid_application_term(Term, Depth) when is_list(Term) ->
-    valid_application_list(Term, Depth + 1);
-valid_application_term(_Term, _Depth) ->
+valid_application_term(Term, Depth, MaxDepth) when is_tuple(Term) ->
+    valid_application_list(tuple_to_list(Term), Depth + 1, MaxDepth);
+valid_application_term(Term, Depth, MaxDepth) when is_map(Term) ->
+    valid_application_pairs(maps:to_list(Term), Depth + 1, MaxDepth);
+valid_application_term(Term, Depth, MaxDepth) when is_list(Term) ->
+    valid_application_list(Term, Depth + 1, MaxDepth);
+valid_application_term(_Term, _Depth, _MaxDepth) ->
     false.
 
-valid_application_list([], _Depth) -> true;
-valid_application_list([Head | Tail], Depth) ->
-    valid_application_term(Head, Depth) andalso valid_application_list(Tail, Depth);
-valid_application_list(Tail, Depth) ->
-    valid_application_term(Tail, Depth).
+valid_application_list([], _Depth, _MaxDepth) -> true;
+valid_application_list([Head | Tail], Depth, MaxDepth) ->
+    valid_application_term(Head, Depth, MaxDepth) andalso
+        valid_application_list(Tail, Depth, MaxDepth);
+valid_application_list(Tail, Depth, MaxDepth) ->
+    valid_application_term(Tail, Depth, MaxDepth).
 
-valid_application_pairs([], _Depth) -> true;
-valid_application_pairs([{Key, Value} | Rest], Depth) ->
-    valid_application_term(Key, Depth) andalso valid_application_term(Value, Depth) andalso
-        valid_application_pairs(Rest, Depth).
+valid_application_pairs([], _Depth, _MaxDepth) -> true;
+valid_application_pairs([{Key, Value} | Rest], Depth, MaxDepth) ->
+    valid_application_term(Key, Depth, MaxDepth) andalso
+        valid_application_term(Value, Depth, MaxDepth) andalso
+        valid_application_pairs(Rest, Depth, MaxDepth).
 
 handle_frame({text, Data}, #{node := Node, broker := Broker} = State)
         when is_binary(Node) ->

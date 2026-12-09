@@ -18,24 +18,32 @@ main(_) ->
     erlang:halt(2).
 
 compile_file(Input, Output) ->
-    case file:read_file_info(Input) of
-        {ok, Info} when element(2, Info) =< ?MAX_INPUT_SIZE ->
-            case file:read_file(Input) of
-                {ok, Binary} ->
-                    case compile_binary(Binary) of
-                        {ok, Source} -> write_output(Output, Source);
-                        Error -> Error
-                    end;
-                {error, Reason} -> error_message("cannot read input: ~ts", [file:format_error(Reason)])
+    case beam2js_input:read_file(Input) of
+        {ok, Binary} ->
+            case compile_binary(Binary) of
+                {ok, Source} -> write_output(Output, Source);
+                Error -> Error
             end;
-        {ok, _} -> {error, "input exceeds 32 MiB"};
-        {error, Reason} -> error_message("cannot stat input: ~ts", [file:format_error(Reason)])
+        {error, input_too_large} ->
+            {error, "input exceeds 32 MiB"};
+        {error, Reason} ->
+            error_message("cannot read input: ~ts", [file:format_error(Reason)])
     end.
 
 compile_binary(Binary) when is_binary(Binary), byte_size(Binary) =< ?MAX_INPUT_SIZE ->
     case erlang:system_info(otp_release) of
         "29" ->
-            try beam_disasm:file(Binary) of
+            case beam2js_input:prepare(Binary) of
+                {ok, Beam} -> compile_validated_binary(Beam);
+                {error, Reason} -> {error, Reason}
+            end;
+        Release -> error_message("unsupported host OTP release ~s (requires OTP 29)", [Release])
+    end;
+compile_binary(Binary) when is_binary(Binary) ->
+    {error, "input exceeds 32 MiB"}.
+
+compile_validated_binary(Binary) ->
+    try beam_disasm:file(Binary) of
                 {beam_file, Module, Exports, Attributes, CompileInfo, Functions} ->
                     Info = #{attributes => raw_chunk(Binary, "Attr", Attributes),
                              compile => raw_chunk(Binary, "CInf", CompileInfo),
@@ -49,13 +57,9 @@ compile_binary(Binary) when is_binary(Binary), byte_size(Binary) =< ?MAX_INPUT_S
                                           [Class, Reason, 20, hd(Stack ++ [none]), 10])
                     end;
                 Other -> error_message("cannot disassemble BEAM: ~tp", [Other])
-            catch
-                Class:Reason -> error_message("cannot disassemble BEAM (~p): ~tp", [Class, Reason])
-            end;
-        Release -> error_message("unsupported host OTP release ~s (requires OTP 29)", [Release])
-    end;
-compile_binary(Binary) when is_binary(Binary) ->
-    {error, "input exceeds 32 MiB"}.
+    catch
+        Class:Reason -> error_message("cannot disassemble BEAM (~p): ~tp", [Class, Reason])
+    end.
 
 write_output(Output, Source) ->
     Temp = Output ++ "." ++ integer_to_list(erlang:unique_integer([positive, monotonic])) ++ ".tmp",

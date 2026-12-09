@@ -300,7 +300,8 @@ time changes.
 | `--root DIR` | `.` | Document root for static files such as pages and the runtime |
 | `--no-root` | | Serve no static files |
 | `--websocket-plugin MODULE` | none | Trusted Erlang plugin required to enable `/dist` |
-| `--max-distribution-term-size BYTES` | `1048576` | Maximum decoded server-bound distribution term size |
+| `--max-distribution-term-size BYTES` | `1048576` | Maximum decoded server-bound distribution term size (1 MiB maximum) |
+| `--max-distribution-term-depth LEVELS` | `64` | Maximum nested ETF term depth (0-256); advertised to connected browsers |
 
 The server can also run inside an existing Erlang node:
 
@@ -308,6 +309,7 @@ The server can also run inside an existing Erlang node:
 {ok, Server} = beam2js_server:start(#{port => 8080,
                                       beam_dirs => ["ebin"],   % or code_path
                                       nif_dirs => ["priv/js"],
+                                      max_distribution_term_depth => 96,
                                       websocket_plugin => my_auth_plugin,
                                       websocket_plugin_options => #{realm => <<"demo">>},
                                       document_root => "www"}),
@@ -317,7 +319,7 @@ beam2js_server:stop(Server).
 
 The map keys match the command-line options (`ip`, `port`, `module_root`,
 `beam_dirs`, `nif_dirs`, `document_root`, `max_distribution_term_size`,
-`websocket_plugin`, `websocket_plugin_options`);
+`max_distribution_term_depth`, `websocket_plugin`, `websocket_plugin_options`);
 `start/1` defaults to no document root. The server uses Cowboy 2.21.0 and
 listens on the loopback address unless told otherwise. In the default mode the
 server exposes the compiled code of every module on the code path, so restrict
@@ -446,9 +448,16 @@ terms; only Beam2JS distribution peers understand them.
 Frames are limited to 1 MiB and encoded terms to 760 KiB. Messages addressed
 to server-registered processes are decoded with OTP's
 `[safe]` option; compressed terms are limited by their declared decompressed
-size, and uncompressed terms by their encoded size. The limit defaults to
-1 MiB and is configurable with the `max_distribution_term_size` server option
-or `--max-distribution-term-size BYTES`. Opaque browser node IDs never consume
+size, and uncompressed terms by their encoded size. The size limit defaults to
+1 MiB and is configurable up to 1 MiB with the `max_distribution_term_size`
+server option or `--max-distribution-term-size BYTES`. ETF term nesting is
+limited to 64 levels by default (configurable up to 256 with
+`max_distribution_term_depth` or `--max-distribution-term-depth LEVELS`).
+The server advertises this limit during the WebSocket handshake, and the
+browser applies it to incoming ETF messages. Use `beam2js_dist:term_depth/1`
+on representative application messages to measure their required depth, then
+configure the server with some headroom for expected message variation.
+Opaque browser node IDs never consume
 atoms. The endpoint has no built-in user store or tenant policy; the configured plugin
 must enforce both. `beam2js serve` binds to loopback by default; do not expose
 `/dist` to untrusted clients without TLS and an appropriately isolated
@@ -650,8 +659,12 @@ encoding and decoding support a subset, while Beam2JS distribution uses
 additional PID/reference encodings. Remote spawn/RPC, worker-based parallel
 execution, native NIFs, ports, drivers and many OTP library functions are not
 implemented. Some operations are synchronous and can block the host for large
-inputs. The compiler uses OTP's BEAM disassembler; **do not compile untrusted
-BEAM files**.
+inputs. Compiler inputs are limited to 32 MiB, gzip-wrapped inputs are bounded
+to 32 MiB after decompression, and BEAM containers are limited to 1,024 chunks;
+compressed literal chunks are also bounded to 32 MiB of decompressed data.
+These limits are not a complete hostile-input defense:
+the compiler still relies on OTP's BEAM disassembler, which can intern atoms
+and decode nested terms. **Do not compile untrusted BEAM files**.
 
 For precise coverage and remaining gaps, see the
 [OTP 29.1.3 opcode ledger](docs/opcodes-otp-29.1.3.md), the
@@ -716,10 +729,12 @@ building anything first, so `npm test` and `npm run test:SUITE` work after a
 ### Test suites
 
 Each suite can also be run on its own (`rebar3 test SUITE` or
-`npm run test:SUITE`): `toolchain`, `integration`, `execution`, `opcodes`, `bifs`, `maps`, `funs`, `errors`,
+`npm run test:SUITE`): `toolchain`, `input-limits`, `integration`, `execution`, `opcodes`, `bifs`, `maps`, `funs`, `errors`,
 `links`, `lists`, `binary`, `otplib`, `shell`, `loader`, `sudoku`, `server`,
 `browser`, `browser-shell` and `iex`. The `server` suite starts `beam2js serve` and loads both browser
 examples through it in Chromium.
+`input-limits` checks bounded file reads, BEAM chunk validation, and bounded
+gzip and compressed-literal expansion.
 `links` compiles [fixtures/process_links.erl](fixtures/process_links.erl)
 and checks that its link, monitor, exit-signal and exception scenarios produce
 the same results in Beam2JS as in OTP.

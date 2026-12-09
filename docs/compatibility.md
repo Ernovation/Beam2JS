@@ -38,9 +38,15 @@ not part of default CI.
 
 ## Safety and operational limits
 
+- Compiler file reads and in-memory inputs are capped at 32 MiB. Raw BEAM
+  containers may contain at most 1,024 chunks. Gzip-wrapped inputs are bounded
+  to 32 MiB after decompression. Compressed literal chunks are checked with
+  bounded decompression and may expand to at most 32 MiB.
 - **Do not compile untrusted BEAM files.** The compiler relies on OTP's BEAM
-  helpers, and malformed or hostile input paths have not completed a security
-  audit. See the [design notes](design.md#compatibility-and-safety).
+  helpers, which can still intern atoms and decode deeply nested terms.
+  Malformed or hostile input paths have not completed a security audit. These
+  size limits do not make compilation safe for untrusted input. See the
+  [design notes](design.md#compatibility-and-safety).
 - The runtime does not reproduce OTP's general resource, garbage-collection,
   or scheduling guarantees. Long synchronous operations can block the host.
 - Beam2JS distribution frames are limited to 1 MiB; encoded distributed terms

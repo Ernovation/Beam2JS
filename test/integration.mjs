@@ -178,7 +178,7 @@ try {
   writeFileSync(malformed, 'not a BEAM file');
   const invalid = spawnSync(compiler, [malformed, output], {encoding: 'utf8', timeout: 30000});
   assert.notEqual(invalid.status, 0);
-  assert.match(invalid.stderr, /cannot disassemble BEAM/);
+  assert.match(invalid.stderr, /input must be a BEAM container/);
   assert.equal(readFileSync(output, 'utf8'), 'existing output');
   run('erl', ['-noshell', '-eval',
     '[Dir]=init:get_plain_arguments(), Build=fun(Module,Instruction)->' +

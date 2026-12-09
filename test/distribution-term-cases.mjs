@@ -48,6 +48,35 @@ assert.equal(encodeTerm(sender, process.pid, {rejectIdentityTerms: true}), null)
 assert.equal(encodeTerm(sender, reference, {rejectIdentityTerms: true}), null);
 assert.equal(sender.equalExact(decodeTerm(sender, encodeTerm(sender, process.pid)).term, process.pid), true);
 
+const nestedTuple = depth => {
+  let term = sender.atom('true');
+  for (let i = 0; i < depth; i++) term = sender.tuple([term]);
+  return term;
+};
+const depthLimitBytes = encodeTerm(sender, nestedTuple(64));
+assert.equal(decodeTerm(receiver, depthLimitBytes).used, depthLimitBytes.length);
+const beyondDefaultDepth = encodeTerm(sender, nestedTuple(65));
+assert.throws(() => decodeTerm(receiver, beyondDefaultDepth),
+  /term nesting limit exceeded/);
+assert.equal(decodeTerm(receiver, beyondDefaultDepth, {maxDepth: 80}).used,
+  beyondDefaultDepth.length);
+assert.equal(await sender.invokeAsync('beam2js_dist', 'term_depth', [nestedTuple(65)]), 65n);
+let flatList = sender.nil();
+for (let i = 370; i >= 300; i--) flatList = sender.cons(BigInt(i), flatList);
+assert.equal(await sender.invokeAsync('beam2js_dist', 'term_depth', [flatList]), 1n);
+
+const chainedListBytes = Uint8Array.from([
+  131,
+  ...Array.from({length: 70}, (_, i) => [108, 0, 0, 0, 1, 97, i + 1]).flat(),
+  106,
+]);
+const decodedChainedList = decodeTerm(receiver, chainedListBytes);
+assert.equal(decodedChainedList.used, chainedListBytes.length);
+let expectedChainedList = receiver.nil();
+for (let i = 70; i > 0; i--) expectedChainedList = receiver.cons(BigInt(i), expectedChainedList);
+assert.equal(receiver.equalExact(decodedChainedList.term, expectedChainedList), true,
+  'list tails are continuations, not nested terms');
+
 await process.result;
 
 const OriginalWebSocket = globalThis.WebSocket;
@@ -63,7 +92,8 @@ class MockWebSocket {
   constructor() {
     sockets.push(this);
     queueMicrotask(() => this.#dispatch('message', {
-      data: JSON.stringify({type: 'challenge', version: 1, node: 'a'.repeat(32)}),
+      data: JSON.stringify({type: 'challenge', version: 1, node: 'a'.repeat(32),
+        max_term_depth: 80}),
     }));
   }
 
@@ -81,7 +111,9 @@ class MockWebSocket {
       const request = decodeDistributedTerm(client, requestBytes, {safe: true}).term;
       const admit = client.isType('is_tuple', request) &&
         client.tupleElement(request, 1) === client.atom('application_accept');
-      const response = client.tuple([client.atom('application_reply'), client.tupleElement(request, 2)]);
+      let nestedResponse = client.atom('ok');
+      for (let i = 0; i < 65; i++) nestedResponse = client.tuple([nestedResponse]);
+      const response = client.tuple([client.atom('application_reply'), nestedResponse]);
       const responseBytes = encodeDistributedTerm(client, response);
       if (admit) this.#dispatch('message', {
         data: JSON.stringify({type: 'welcome', version: 1, node: frame.node}),

@@ -6,6 +6,8 @@ import {
 } from './term.mjs';
 
 const NODE = 'nonode@nohost';
+export const DEFAULT_DISTRIBUTION_TERM_DEPTH = 64;
+export const MAX_DISTRIBUTION_TERM_DEPTH = 256;
 // Local funs are encoded with an index into this table, which only this
 // JavaScript realm can decode; OTP cannot decode local funs of other code either.
 const localFuns = [];
@@ -278,7 +280,15 @@ class DecodeError extends Error {}
 
 // Decodes {term, used} from bytes; `existingAtom(name)` decides whether a
 // new atom may be created (the `safe` option). Throws DecodeError on bad input.
-export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, distributed = false} = {}) {
+export function decodeTerm(rt, bytes, {
+  safe = false,
+  existingAtom = () => true,
+  distributed = false,
+  maxDepth = DEFAULT_DISTRIBUTION_TERM_DEPTH,
+} = {}) {
+  if (!Number.isInteger(maxDepth) || maxDepth < 0 || maxDepth > MAX_DISTRIBUTION_TERM_DEPTH) {
+    throw new RangeError(`invalid maximum term depth ${maxDepth}`);
+  }
   let offset = 0;
   const need = count => {
     if (offset + count > bytes.length) throw new DecodeError('truncated');
@@ -311,7 +321,10 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
   };
   if (u8() !== 131) throw new DecodeError('bad version');
 
-  const decode = () => {
+  const decode = depth => {
+    if (depth > maxDepth) {
+      throw new DecodeError(`term nesting limit exceeded (${depth} > ${maxDepth})`);
+    }
     const tag = u8();
     switch (tag) {
       case 97: return BigInt(u8());
@@ -348,7 +361,7 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
       case 105: {
         const arity = tag === 104 ? u8() : u32();
         const elements = [];
-        for (let i = 0; i < arity; i++) elements.push(decode());
+        for (let i = 0; i < arity; i++) elements.push(decode(depth + 1));
         return rt.tuple(elements);
       }
       case 106: return rt.nil();
@@ -359,10 +372,22 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
         return list;
       }
       case 108: {
-        const count = u32();
         const elements = [];
-        for (let i = 0; i < count; i++) elements.push(decode());
-        let list = decode();
+        let count = u32();
+        let tailDepth;
+        while (true) {
+          for (let i = 0; i < count; i++) elements.push(decode(depth + 1));
+          need(1);
+          const tailTag = bytes[offset];
+          if (tailTag === 108) {
+            u8();
+            count = u32();
+            continue;
+          }
+          tailDepth = tailTag === 106 || tailTag === 107 ? depth : depth + 1;
+          break;
+        }
+        let list = decode(tailDepth);
         for (let i = elements.length - 1; i >= 0; i--) list = rt.cons(elements[i], list);
         return list;
       }
@@ -382,8 +407,8 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
         const count = u32();
         const entries = [];
         for (let i = 0; i < count; i++) {
-          const key = decode();
-          entries.push([key, decode()]);
+          const key = decode(depth + 1);
+          entries.push([key, decode(depth + 1)]);
         }
         const map = rt.map(entries);
         if (rt.mapSize(map) !== BigInt(count)) throw new DecodeError('duplicate map key');
@@ -391,7 +416,7 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
       }
       case 88:
       case 103: {
-        decode();
+        decode(depth + 1);
         const id = u32();
         u32();
         if (tag === 88) u32(); else u8();
@@ -406,7 +431,7 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
       case 90:
       case 114: {
         const count = u16();
-        decode();
+        decode(depth + 1);
         if (tag === 90) u32(); else u8();
         const words = [];
         for (let i = 0; i < count; i++) words.push(BigInt(u32()));
@@ -414,15 +439,15 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
         return rt.lookupRef(value);
       }
       case 101: {
-        decode();
+        decode(depth + 1);
         const id = u32();
         u8();
         return rt.lookupRef(BigInt(id));
       }
       case 113: {
-        const module = decode();
-        const name = decode();
-        const arity = decode();
+        const module = decode(depth + 1);
+        const name = decode(depth + 1);
+        const arity = decode(depth + 1);
         if (typeof module !== 'symbol' || typeof name !== 'symbol' || typeof arity !== 'bigint' ||
             arity < 0n || arity > 255n) throw new DecodeError('bad export');
         return rt.externalFun(Symbol.keyFor(module), Symbol.keyFor(name), Number(arity));
@@ -433,12 +458,12 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
         take(16);
         const index = u32();
         const free = u32();
-        decode();
-        decode();
-        decode();
-        decode();
+        decode(depth + 1);
+        decode(depth + 1);
+        decode(depth + 1);
+        decode(depth + 1);
         const environment = [];
-        for (let i = 0; i < free; i++) environment.push(decode());
+        for (let i = 0; i < free; i++) environment.push(decode(depth + 1));
         const fun = localFuns[index];
         if (!fun) throw new DecodeError('unknown fun');
         return rt.makeFun(fun.module, fun.name, fun.arity, environment);
@@ -447,11 +472,48 @@ export function decodeTerm(rt, bytes, {safe = false, existingAtom = () => true, 
         throw new DecodeError(`unsupported tag ${tag}`);
     }
   };
-  const term = decode();
+  const term = decode(0);
   return {term, used: offset};
 }
 
 export const decodeDistributedTerm = (rt, bytes, options = {}) =>
   decodeTerm(rt, bytes, {...options, distributed: true});
+
+export function measureTermDepth(root) {
+  const pending = [[root, 0]];
+  let maxDepth = 0;
+  while (pending.length) {
+    const [term, depth] = pending.pop();
+    maxDepth = Math.max(maxDepth, depth);
+    if (!Array.isArray(term)) continue;
+    const [tag, data] = term;
+    if (tag === TUPLE) {
+      for (const element of data) pending.push([element, depth + 1]);
+    } else if (tag === MAP) {
+      for (const [key, value] of data) {
+        pending.push([key, depth + 1], [value, depth + 1]);
+      }
+    } else if (tag === CONS) {
+      const elements = [];
+      let tail = term;
+      while (is(tail, CONS)) {
+        elements.push(tail[1][0]);
+        tail = tail[1][1];
+      }
+      const isString = is(tail, NIL) && elements.length < 65536 &&
+        elements.every(element => typeof element === 'bigint' && element >= 0n && element < 256n);
+      if (!isString) {
+        for (const element of elements) pending.push([element, depth + 1]);
+        if (!is(tail, NIL)) pending.push([tail, depth + 1]);
+      }
+    } else if (tag === FUN) {
+      maxDepth = Math.max(maxDepth, depth + 1);
+      if (!data.external) {
+        for (const value of data.environment) pending.push([value, depth + 1]);
+      }
+    }
+  }
+  return maxDepth;
+}
 
 export {DecodeError};

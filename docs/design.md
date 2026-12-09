@@ -85,8 +85,11 @@ suite. See the [test commands and suite descriptions](../README.md#development-a
 and [probe limitations](otp-opcode-tests.md).
 
 The compiler relies on OTP's BEAM helpers and has not completed a security
-audit of all malformed or hostile input paths. **Do not compile untrusted
-BEAM files.** The server must also be configured with appropriate module
+audit of all malformed or hostile input paths. Before calling the disassembler,
+it bounds input reads and gzip expansion to 32 MiB, limits BEAM containers to
+1,024 chunks, and bounds compressed literal expansion to 32 MiB. These checks do
+not limit nested-term depth or prevent OTP from interning atoms.
+**Do not compile untrusted BEAM files.** The server must also be configured with appropriate module
 directories and a trusted authentication plugin before exposing it beyond
 loopback; see the server guidance in the README.
 

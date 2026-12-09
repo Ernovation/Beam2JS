@@ -1,4 +1,10 @@
-import {decodeDistributedTerm, encodeDistributedTerm, encodeTerm} from './otp/etf.mjs';
+import {
+  DEFAULT_DISTRIBUTION_TERM_DEPTH,
+  MAX_DISTRIBUTION_TERM_DEPTH,
+  decodeDistributedTerm,
+  encodeDistributedTerm,
+  encodeTerm,
+} from './otp/etf.mjs';
 import {pidNodeId, pidSerial} from './otp/term.mjs';
 
 const VERSION = 1;
@@ -81,6 +87,7 @@ export class DistributionConnection {
   #resolveOpen;
   #rejectOpen;
   #challengeReceived = false;
+  #maxTermDepth = DEFAULT_DISTRIBUTION_TERM_DEPTH;
   #ready = false;
   #closed = false;
   #registered = new Set();
@@ -240,12 +247,16 @@ export class DistributionConnection {
       if (typeof data !== 'string') throw new TypeError('distribution frame must be text');
       const frame = JSON.parse(data);
       if (frame.type === 'challenge') {
+        const maxTermDepth = frame.max_term_depth ?? DEFAULT_DISTRIBUTION_TERM_DEPTH;
         if (this.#challengeReceived ||
             frame.version !== VERSION || typeof frame.node !== 'string' ||
-            !/^[0-9a-f]{32}$/.test(frame.node)) {
+            !/^[0-9a-f]{32}$/.test(frame.node) ||
+            !Number.isInteger(maxTermDepth) || maxTermDepth < 0 ||
+            maxTermDepth > MAX_DISTRIBUTION_TERM_DEPTH) {
           throw new Error('distribution challenge negotiation failed');
         }
         this.#runtime.assignDistributionNodeId(frame.node);
+        this.#maxTermDepth = maxTermDepth;
         this.#challengeReceived = true;
         this.#resolveOpen?.();
         return;
@@ -261,6 +272,7 @@ export class DistributionConnection {
         const decoded = decodeDistributedTerm(this.#runtime, bytes, {
           safe: true,
           existingAtom: name => this.#runtime.hasKnownAtom(name),
+          maxDepth: this.#maxTermDepth,
         });
         if (decoded.used !== bytes.length ||
             encodeTerm(this.#runtime, decoded.term,
@@ -298,7 +310,7 @@ export class DistributionConnection {
       } else if (frame.type === 'deliver') {
         const from = parsePidAddress(this.#runtime, frame.from);
         const bytes = base64ToBytes(frame.term);
-        const term = decodeDistributedTerm(this.#runtime, bytes);
+        const term = decodeDistributedTerm(this.#runtime, bytes, {maxDepth: this.#maxTermDepth});
         if (term.used !== bytes.length) throw new Error('trailing bytes in distributed term');
         this.#runtime.receiveDistributedMessage(frame.to, from, term.term);
       } else if (frame.type === 'exit') {
@@ -326,7 +338,7 @@ export class DistributionConnection {
 
   #decode(value) {
     const bytes = base64ToBytes(value);
-    const result = decodeDistributedTerm(this.#runtime, bytes);
+    const result = decodeDistributedTerm(this.#runtime, bytes, {maxDepth: this.#maxTermDepth});
     if (result.used !== bytes.length) throw new Error('trailing bytes in distributed term');
     return result.term;
   }

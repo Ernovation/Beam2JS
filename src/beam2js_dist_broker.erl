@@ -1,19 +1,37 @@
 -module(beam2js_dist_broker).
 -behaviour(gen_server).
 
--export([start_link/0, start_link/1, connect/2, connect/3, command/3, disconnect/2]).
+-export([start_link/0, start_link/1, start_link/2,
+         connect/2, connect/3, command/3, disconnect/2]).
 -export([init/1, handle_call/3, handle_cast/2, handle_info/2, terminate/2, code_change/3]).
 
 -define(MAX_TERM_BYTES, 778240).
 -define(DEFAULT_MAX_DISTRIBUTION_TERM_SIZE, 1048576).
+-define(DEFAULT_MAX_DISTRIBUTION_TERM_DEPTH, 64).
+-define(MAX_DISTRIBUTION_TERM_DEPTH, 256).
 
 start_link() ->
-    start_link(?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE).
+    start_link(?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE,
+               ?DEFAULT_MAX_DISTRIBUTION_TERM_DEPTH).
 
-start_link(MaxTermSize) when is_integer(MaxTermSize), MaxTermSize > 0 ->
-    gen_server:start_link(?MODULE, [MaxTermSize], []);
+start_link(MaxTermSize) when is_integer(MaxTermSize), MaxTermSize > 0,
+                             MaxTermSize =< ?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE ->
+    start_link(MaxTermSize, ?DEFAULT_MAX_DISTRIBUTION_TERM_DEPTH);
 start_link(_MaxTermSize) ->
     {error, invalid_max_distribution_term_size}.
+
+start_link(MaxTermSize, MaxTermDepth)
+        when is_integer(MaxTermSize), MaxTermSize > 0,
+             MaxTermSize =< ?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE,
+             is_integer(MaxTermDepth), MaxTermDepth >= 0,
+             MaxTermDepth =< ?MAX_DISTRIBUTION_TERM_DEPTH ->
+    gen_server:start_link(?MODULE, [MaxTermSize, MaxTermDepth], []);
+start_link(MaxTermSize, _MaxTermDepth)
+        when not is_integer(MaxTermSize); MaxTermSize =< 0;
+             MaxTermSize > ?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE ->
+    {error, invalid_max_distribution_term_size};
+start_link(_MaxTermSize, _MaxTermDepth) ->
+    {error, invalid_max_distribution_term_depth}.
 
 connect(Broker, Socket) ->
     gen_server:call(Broker, {connect, Socket}).
@@ -27,12 +45,13 @@ command(Broker, Socket, Frame) ->
 disconnect(Broker, Socket) ->
     gen_server:call(Broker, {disconnect, Socket}).
 
-init([MaxTermSize]) ->
+init([MaxTermSize, MaxTermDepth]) ->
     case application:ensure_all_started(crypto) of
         {ok, _Started} ->
             {ok, #{sessions => #{}, connections => #{}, processes => #{},
                    links => #{}, monitors => #{},
                    max_distribution_term_size => MaxTermSize,
+                   max_distribution_term_depth => MaxTermDepth,
                    noproc => payload(noproc), noconnection => payload(noconnection)}};
         {error, Reason} ->
             {stop, Reason}
@@ -125,7 +144,9 @@ command(Node, _Socket, #{<<"type">> := <<"send">>, <<"from">> := From,
                 error -> {ok, State}
             end;
         {{ok, {Node, _}}, {server, Name}, true} ->
-            case send_to_server(Name, Term, maps:get(max_distribution_term_size, State)) of
+            case send_to_server(Name, Term,
+                                maps:get(max_distribution_term_size, State),
+                                maps:get(max_distribution_term_depth, State)) of
                 ok -> {ok, State};
                 error -> {error, invalid_send, State}
             end;
@@ -358,8 +379,8 @@ send_destination(Value) ->
         error -> error
     end.
 
-send_to_server(Name, Payload, MaxTermSize) ->
-    case {existing_atom(Name), safe_term(Payload, MaxTermSize)} of
+send_to_server(Name, Payload, MaxTermSize, MaxTermDepth) ->
+    case {existing_atom(Name), safe_term(Payload, MaxTermSize, MaxTermDepth)} of
         {{ok, ProcessName}, {ok, Term}} ->
             case whereis(ProcessName) of
                 undefined -> ok;
@@ -375,37 +396,43 @@ existing_atom(Name) ->
         error:badarg -> error
     end.
 
-safe_term(Value, MaxTermSize) when is_binary(Value), byte_size(Value) =< 1048576 ->
+safe_term(Value, MaxTermSize, MaxTermDepth)
+        when is_binary(Value), byte_size(Value) =< 1048576 ->
     try base64:decode(Value) of
-        Bytes -> safe_term_bytes(Bytes, MaxTermSize)
+        Bytes -> safe_term_bytes(Bytes, MaxTermSize, MaxTermDepth)
     catch
         error:badarg -> error
     end;
-safe_term(_, _) ->
+safe_term(_, _, _) ->
     error.
 
-safe_term_bytes(<<131, 80, Size:32/unsigned-big, Compressed/binary>>, MaxTermSize) ->
+safe_term_bytes(<<131, 80, Size:32/unsigned-big, Compressed/binary>>,
+                MaxTermSize, MaxTermDepth) ->
     case Size + 1 =< MaxTermSize of
         true ->
             case bounded_uncompress(Compressed, MaxTermSize - 1) of
                 {ok, Plain} when byte_size(Plain) =:= Size ->
-                    decode_safe_term(<<131, Plain/binary>>);
+                    decode_safe_term(<<131, Plain/binary>>, MaxTermDepth);
                 _ -> error
             end;
         false -> error
     end;
-safe_term_bytes(<<131, Tag, _/binary>> = Bytes, MaxTermSize)
+safe_term_bytes(<<131, Tag, _/binary>> = Bytes, MaxTermSize, MaxTermDepth)
         when Tag =/= 80, byte_size(Bytes) =< MaxTermSize ->
-    decode_safe_term(Bytes);
-safe_term_bytes(_, _) ->
+    decode_safe_term(Bytes, MaxTermDepth);
+safe_term_bytes(_, _, _) ->
     error.
 
-decode_safe_term(Bytes) ->
-    try binary_to_term(Bytes, [safe, used]) of
-        {Term, Used} when Used =:= byte_size(Bytes) -> {ok, Term};
-        _ -> error
-    catch
-        error:badarg -> error
+decode_safe_term(Bytes, MaxTermDepth) ->
+    case beam2js_etf:validate(Bytes, MaxTermDepth) of
+        ok ->
+            try binary_to_term(Bytes, [safe, used]) of
+                {Term, Used} when Used =:= byte_size(Bytes) -> {ok, Term};
+                _ -> error
+            catch
+                error:badarg -> error
+            end;
+        error -> error
     end.
 
 bounded_uncompress(Compressed, MaxSize) ->

@@ -1,6 +1,6 @@
 -module(beam2js_dist).
 
--export([send/1, await_registration/1, pid_to_token/1, token_to_pid/1]).
+-export([send/1, await_registration/1, pid_to_token/1, token_to_pid/1, term_depth/1]).
 
 -spec send(term()) -> ok.
 send(_Message) ->
@@ -17,3 +17,7 @@ pid_to_token(_Pid) ->
 -spec token_to_pid(binary()) -> pid().
 token_to_pid(_Token) ->
     erlang:error(beam2js_only).
+
+-spec term_depth(term()) -> non_neg_integer().
+term_depth(Term) ->
+    beam2js_etf:term_depth(Term).

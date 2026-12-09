@@ -99,9 +99,12 @@ the existing slice is covered by the harness, and both host test paths run.
   Validate labels, function boundaries and applicable register/stack rules.
 - [x] Emit deterministic, escaped JavaScript with a versioned runtime ABI.
   Preserve atomic output replacement and diagnostics.
-- [ ] Define input, chunk, nesting and decompression limits. Audit or isolate
-  OTP helpers that can intern atoms or decompress before limits apply; keep the
-  untrusted-input warning until the complete path is safe.
+- [~] Bound raw compiler inputs and file reads to 32 MiB, BEAM chunk counts to
+  1,024, and compressed literal expansion to 32 MiB before calling the OTP
+  disassembler. Gzip-wrapped input is decompressed within the same 32 MiB
+  bound. Nesting limits and protection from OTP atom interning remain
+  unimplemented; keep the untrusted-input warning until the complete path is
+  safe.
 
 **Done when:** Supported fixtures, including stripped files, pass through the
 validated pipeline; malformed and unsupported cases fail predictably; no

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
-import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {
+  closeSync, copyFileSync, ftruncateSync, mkdirSync, mkdtempSync, openSync,
+  readFileSync, rmSync, writeFileSync,
+} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {chromium} from 'playwright';
@@ -60,6 +63,12 @@ try {
   for (const version of ['v1', 'v2']) {
     execFileSync('erlc', ['-o', join(dir, version), join(dir, version, 'versioned.erl')]);
   }
+  const oversized = openSync(join(beams, 'oversized.beam'), 'w');
+  try {
+    ftruncateSync(oversized, 32 * 1024 * 1024 + 1);
+  } finally {
+    closeSync(oversized);
+  }
   writeFileSync(join(nifs, 'probe.nif.mjs'), 'export function nif() { return []; }\n');
   writeFileSync(join(beams, 'beside.nif.mjs'), 'export function nif() { return []; }\n');
   // Every OTP module compiles, so a hand-assembled BEAM provides an unsupported instruction.
@@ -80,6 +89,9 @@ try {
   execFileSync(compiler, [ordsetsBeam, expected]);
   assert.equal(ordsets.body, readFileSync(expected, 'utf8'));
   assert.equal((await get(base, '/modules/server_demo.mjs')).status, 200);
+  const oversizedModule = await get(base, '/modules/oversized.mjs');
+  assert.equal(oversizedModule.status, 500);
+  assert.match(oversizedModule.body, /input exceeds 32 MiB/);
   const head = await get(base, '/modules/ordsets.mjs', 'HEAD');
   assert.deepEqual([head.status, head.type, head.body], [200, 'text/javascript; charset=utf-8', '']);
   const missingHead = await get(base, '/missing-static-file', 'HEAD');
@@ -155,6 +167,7 @@ try {
     '--beam-dir', distributionBeams, '--module-root', '/modules/',
     '--nif-dir', 'runtime/otp/lib', '--pa', distributionBeams,
     '--websocket-plugin', 'distribution_demo_auth',
+    '--max-distribution-term-depth', '80',
   ], testCredentials);
   const authenticatedBase = await serve([
     '--pa', beams, '--pa', distributionBeams, '--nif-dir', nifs,
@@ -194,9 +207,10 @@ try {
       socket.send(JSON.stringify({type: 'register', pid: {node: challenge.node, id: '1'}}));
       const refusal = await nextMessage();
       await new Promise(resolve => socket.addEventListener('close', resolve, {once: true}));
-      return refusal.type;
+      return {refusal: refusal.type, maxTermDepth: challenge.max_term_depth};
     });
-    assert.equal(admissionResult, 'error', 'distribution commands must be blocked before admission');
+    assert.deepEqual(admissionResult, {refusal: 'error', maxTermDepth: 80},
+      'the server advertises its depth limit and blocks commands before admission');
     await authPage.fill('#username', 'test-user');
     await authPage.fill('#password', 'wrong-password');
     await authPage.click('#authenticate');

@@ -6,6 +6,10 @@ run() ->
     SocketA = spawn(fun() -> socket(Parent, a) end),
     SocketB = spawn(fun() -> socket(Parent, b) end),
     {ok, Broker} = beam2js_dist_broker:start_link(),
+    {error, invalid_max_distribution_term_size} =
+        beam2js_dist_broker:start_link(1048577),
+    {error, invalid_max_distribution_term_depth} =
+        beam2js_dist_broker:start_link(1048576, 257),
     {ok, NodeA} = beam2js_dist_broker:connect(Broker, SocketA),
     {ok, NodeB} = beam2js_dist_broker:connect(Broker, SocketB),
     32 = byte_size(NodeA),
@@ -19,9 +23,7 @@ run() ->
     ok = beam2js_dist_broker:command(Broker, SocketA,
         #{<<"type">> => <<"register">>, <<"pid">> => PidA}),
     <<"registered">> = frame_type(a),
-    ServerReceiver = spawn(fun() ->
-        receive Message -> Parent ! {server_message, Message} end
-    end),
+    ServerReceiver = spawn(fun() -> server_receiver(Parent) end),
     true = register(server_receiver, ServerReceiver),
     ServerTarget = #{<<"node">> => <<"server">>, <<"name">> => <<"server_receiver">>},
     CompressedTerm = base64:encode(term_to_binary({hello, 42}, [compressed])),
@@ -29,6 +31,30 @@ run() ->
         #{<<"type">> => <<"send">>, <<"from">> => PidA,
           <<"to">> => ServerTarget, <<"term">> => CompressedTerm}),
     receive {server_message, {hello, 42}} -> ok after 1000 -> error(no_server_message) end,
+    ChainedListETF = <<131, (lists:foldr(
+        fun(Value, Tail) -> <<108, 1:32/unsigned-big, 97, Value, Tail/binary>> end,
+        <<106>>, lists:seq(1, 70)))/binary>>,
+    ok = beam2js_etf:validate(ChainedListETF, 64),
+    ExpectedList = lists:seq(1, 70),
+    ExpectedList = binary_to_term(ChainedListETF),
+    ChainedList = base64:encode(ChainedListETF),
+    ok = beam2js_dist_broker:command(Broker, SocketA,
+        #{<<"type">> => <<"send">>, <<"from">> => PidA,
+          <<"to">> => ServerTarget, <<"term">> => ChainedList}),
+    receive {server_message, ExpectedList} -> ok after 1000 -> error(no_chained_list) end,
+    DeepTerm = lists:foldl(fun(_, Term) -> {Term} end, true, lists:seq(1, 65)),
+    AtDepthLimit = lists:foldl(fun(_, Term) -> {Term} end, true, lists:seq(1, 64)),
+    ok = beam2js_etf:validate(term_to_binary(AtDepthLimit), 64),
+    64 = beam2js_etf:term_depth(AtDepthLimit),
+    error = beam2js_etf:validate(term_to_binary(DeepTerm), 64),
+    DeepEncoded = base64:encode(term_to_binary(DeepTerm)),
+    {error, invalid_send} = beam2js_dist_broker:command(Broker, SocketA,
+        #{<<"type">> => <<"send">>, <<"from">> => PidA,
+          <<"to">> => ServerTarget, <<"term">> => DeepEncoded}),
+    DeepCompressed = base64:encode(term_to_binary(DeepTerm, [compressed])),
+    {error, invalid_send} = beam2js_dist_broker:command(Broker, SocketA,
+        #{<<"type">> => <<"send">>, <<"from">> => PidA,
+          <<"to">> => ServerTarget, <<"term">> => DeepCompressed}),
     OverDefaultLimit = base64:encode(
         term_to_binary({payload, binary:copy(<<0>>, 1048576)}, [compressed])),
     {error, invalid_send} = beam2js_dist_broker:command(Broker, SocketA,
@@ -128,10 +154,15 @@ run() ->
     SocketA ! stop,
     SocketB ! stop,
     small_limit_test(Parent),
+    custom_depth_test(Parent),
+    unregister(server_receiver),
+    ServerReceiver ! stop,
     io:format("Broker routing, link/monitor cleanup, and unlink verified~n"),
     ok.
 
 small_limit_test(Parent) ->
+    {error, invalid_max_distribution_term_size} =
+        beam2js_dist_broker:start_link(1048577),
     Socket = spawn(fun() -> socket(Parent, limited) end),
     {ok, Broker} = beam2js_dist_broker:start_link(71),
     {ok, Node} = beam2js_dist_broker:connect(Broker, Socket),
@@ -160,8 +191,30 @@ small_limit_test(Parent) ->
     gen_server:stop(Broker),
     Socket ! stop.
 
+custom_depth_test(Parent) ->
+    Socket = spawn(fun() -> socket(Parent, custom_depth) end),
+    {ok, Broker} = beam2js_dist_broker:start_link(1048576, 2),
+    {ok, Node} = beam2js_dist_broker:connect(Broker, Socket),
+    From = address(Node, <<"1">>),
+    Target = #{<<"node">> => <<"server">>, <<"name">> => <<"server_receiver">>},
+    TooDeep = lists:foldl(fun(_, Term) -> {Term} end, true, lists:seq(1, 3)),
+    {error, invalid_send} = beam2js_dist_broker:command(Broker, Socket,
+        #{<<"type">> => <<"send">>, <<"from">> => From,
+          <<"to">> => Target, <<"term">> => base64:encode(term_to_binary(TooDeep))}),
+    ok = beam2js_dist_broker:disconnect(Broker, Socket),
+    gen_server:stop(Broker),
+    Socket ! stop.
+
 address(Node, Id) ->
     #{<<"node">> => Node, <<"id">> => Id}.
+
+server_receiver(Parent) ->
+    receive
+        stop -> ok;
+        Message ->
+            Parent ! {server_message, Message},
+            server_receiver(Parent)
+    end.
 
 socket(Parent, Name) ->
     receive

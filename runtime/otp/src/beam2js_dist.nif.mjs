@@ -1,12 +1,14 @@
 import {defineNativeModule} from '../native-module.mjs';
 import * as term from '../term.mjs';
 import * as common from '../kernel_helpers.mjs';
+import {measureTermDepth} from '../etf.mjs';
 import {decodeDistributedPidToken, encodeDistributedPidToken} from '../../distribution.mjs';
 const {PID, is, binary} = term;
 const {badarg, binaryText} = common;
 
 const implementation = defineNativeModule('beam2js_dist', def => {
   def('send', 1, (rt, [message], pid) => rt.sendDistributionApplication(pid, message));
+  def('term_depth', 1, (_rt, [value]) => BigInt(measureTermDepth(value)));
   def('pid_to_token', 1, (rt, [pid]) => {
     if (!is(pid, PID)) badarg(rt);
     const token = encodeDistributedPidToken(rt, pid);

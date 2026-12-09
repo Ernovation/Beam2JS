@@ -2,7 +2,7 @@
   "name": "beam2js",
   "private": true,
   "scripts": {
-    "test": "npm run --silent test:toolchain && npm run --silent test:execution && npm run --silent test:opcodes && npm run --silent test:bifs && npm run --silent test:nifs && npm run --silent test:maps && npm run --silent test:funs && npm run --silent test:errors && npm run --silent test:links && npm run --silent test:distribution && npm run --silent test:lists && npm run --silent test:binary && npm run --silent test:otplib && npm run --silent test:shell && npm run --silent test:loader && npm run --silent test:sudoku && npm run --silent test:server && npm run --silent test:integration && npm run --silent test:dom-http && npm run --silent test:browser && npm run --silent test:browser-shell && npm run --silent test:iex",
+    "test": "npm run --silent test:toolchain && npm run --silent test:input-limits && npm run --silent test:execution && npm run --silent test:opcodes && npm run --silent test:bifs && npm run --silent test:nifs && npm run --silent test:maps && npm run --silent test:funs && npm run --silent test:errors && npm run --silent test:links && npm run --silent test:distribution && npm run --silent test:lists && npm run --silent test:binary && npm run --silent test:otplib && npm run --silent test:shell && npm run --silent test:loader && npm run --silent test:sudoku && npm run --silent test:server && npm run --silent test:integration && npm run --silent test:dom-http && npm run --silent test:browser && npm run --silent test:browser-shell && npm run --silent test:iex",
     "build:otplib": "node tools/build-otp-lib.mjs",
     "test:bifs": "node test/bif-inventory.mjs",
     "test:binary": "node test/binary-cases.mjs",
@@ -15,6 +15,7 @@
     "test:execution": "node test/opcodes.mjs",
     "test:funs": "node test/fun-cases.mjs",
     "test:integration": "node test/integration.mjs",
+    "test:input-limits": "node test/input-limits.mjs",
     "test:links": "node test/process-link-cases.mjs",
     "test:lists": "node test/lists-cases.mjs",
     "test:loader": "node test/loader.mjs",
