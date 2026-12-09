@@ -607,6 +607,9 @@ event loop.
 
 ## Supported Erlang subset
 
+See the [compatibility matrix](docs/compatibility.md) for the tested toolchain,
+host coverage, and current support boundaries.
+
 The compiler targets the BEAM format and compiler tooling from OTP 29; generated
 modules must use runtime ABI 26. The supported subset includes common control
 flow and calls; integers, floats, atoms, lists, tuples, maps, binaries and

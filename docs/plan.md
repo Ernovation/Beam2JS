@@ -62,8 +62,10 @@ measurable.
   The inventory records selected runtime and compiler classifications and tested behavior
   for many list, tuple, map, arithmetic, binary and process BIFs. Unknown
   effects, exceptions and host dependencies still need investigation.
-- [ ] Establish a compatibility matrix for instructions, BIFs, OTP libraries,
-  input releases and hosts. Record currently supported and unsupported cases.
+- [x] Establish a compatibility matrix for instructions, BIFs, OTP libraries,
+  input releases and hosts. Record currently supported and unsupported cases
+  in the [compatibility matrix](compatibility.md), with detailed opcode and
+  BIF status in their respective inventories.
 - [~] Build a reusable OTP-vs-JavaScript differential harness, including
   canonical term/exception comparison, fixture compilation, stripped files,
   timeouts and deterministic test controls. Run it in Node and a real browser

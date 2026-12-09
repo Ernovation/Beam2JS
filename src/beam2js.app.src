@@ -6,6 +6,7 @@
  {links, [{"GitHub", "https://github.com/Ernovation/Beam2JS"}]},
  {files, ["src", "runtime", "examples", "README.md", "LICENSE", "mix.exs",
           "rebar.config", "docs/dependency.md", "docs/bifs-otp-29.1.3.md",
+          "docs/compatibility.md",
           "docs/distribution-authentication.md",
           "docs/browser-events.md", "docs/design.md",
           "docs/opcodes-otp-29.1.3.md", "docs/otp-opcode-tests.md",
