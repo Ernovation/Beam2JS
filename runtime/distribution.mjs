@@ -3,6 +3,7 @@ import {pidNodeId, pidSerial} from './otp/term.mjs';
 
 const VERSION = 1;
 const MAX_TERM_BYTES = 760 * 1024;
+const MAX_APPLICATION_MESSAGE_BYTES = 64 * 1024;
 const MAX_U64 = (1n << 64n) - 1n;
 
 function nodeText(nodeId) {
@@ -79,9 +80,6 @@ export class DistributionConnection {
   #openPromise;
   #resolveOpen;
   #rejectOpen;
-  #authenticationResolve;
-  #authenticationReject;
-  #authenticationPending = false;
   #challengeReceived = false;
   #ready = false;
   #closed = false;
@@ -109,10 +107,7 @@ export class DistributionConnection {
       error.code = event.code;
       this.#rejectRegistrationWaiters(error);
       if (!this.#challengeReceived) this.#fail(error);
-      else {
-        this.#settleAuthentication(error);
-        this.#runtime.distributionClosed();
-      }
+      else this.#runtime.distributionClosed();
     });
   }
 
@@ -131,31 +126,23 @@ export class DistributionConnection {
     return this.#openPromise;
   }
 
-  authenticate(username, password) {
+  sendApplication(from, encodedTerm) {
     if (!this.#challengeReceived || this.#closed) {
-      return Promise.reject(new Error('distribution transport has not received its challenge'));
+      throw new Error('distribution transport has not received its challenge');
     }
-    if (this.#authenticationPending || this.#ready) {
-      return Promise.reject(new Error('distribution authentication is already pending or complete'));
+    if (this.#ready) {
+      throw new Error('application messages are only available before distribution admission');
     }
-    if (typeof username !== 'string' || typeof password !== 'string') {
-      return Promise.reject(new TypeError('distribution credentials must be strings'));
+    if (!(encodedTerm instanceof Uint8Array) || encodedTerm.length > MAX_APPLICATION_MESSAGE_BYTES) {
+      throw new TypeError('invalid or oversized application message');
     }
-    this.#authenticationPending = true;
-    return new Promise((resolve, reject) => {
-      this.#authenticationResolve = resolve;
-      this.#authenticationReject = reject;
-      try {
-        this.#socket.send(JSON.stringify({
-          type: 'hello',
-          version: VERSION,
-          node: nodeText(this.#runtime.nodeId),
-          authentication: {username, password},
-        }));
-      } catch (error) {
-        this.#settleAuthentication(error);
-      }
-    });
+    this.#socket.send(JSON.stringify({
+      type: 'application_message',
+      version: VERSION,
+      node: nodeText(this.#runtime.nodeId),
+      from: pidAddress(from),
+      term: bytesToBase64(encodedTerm),
+    }));
   }
 
   close() {
@@ -234,7 +221,7 @@ export class DistributionConnection {
     return this.#send({type: 'demonitor', from: pidAddress(from), ref: pidAddress(reference)});
   }
 
-  get authenticated() {
+  get admitted() {
     return this.#ready;
   }
 
@@ -253,7 +240,7 @@ export class DistributionConnection {
       if (typeof data !== 'string') throw new TypeError('distribution frame must be text');
       const frame = JSON.parse(data);
       if (frame.type === 'challenge') {
-        if (this.#challengeReceived || this.#authenticationPending ||
+        if (this.#challengeReceived ||
             frame.version !== VERSION || typeof frame.node !== 'string' ||
             !/^[0-9a-f]{32}$/.test(frame.node)) {
           throw new Error('distribution challenge negotiation failed');
@@ -263,23 +250,34 @@ export class DistributionConnection {
         this.#resolveOpen?.();
         return;
       }
-      if (frame.type === 'authentication_error') {
-        if (!this.#authenticationPending) {
-          throw new Error('unexpected distribution authentication response');
+      if (frame.type === 'application_message') {
+        if (!this.#challengeReceived || frame.version !== VERSION) {
+          throw new Error('unexpected distribution application message');
         }
-        const error = new Error(String(frame.reason ?? 'authentication failed'));
-        error.code = 1008;
-        this.#settleAuthentication(error);
+        const bytes = base64ToBytes(frame.term);
+        if (bytes.length > MAX_APPLICATION_MESSAGE_BYTES) {
+          throw new RangeError('application message exceeds size limit');
+        }
+        const decoded = decodeDistributedTerm(this.#runtime, bytes, {
+          safe: true,
+          existingAtom: name => this.#runtime.hasKnownAtom(name),
+        });
+        if (decoded.used !== bytes.length ||
+            encodeTerm(this.#runtime, decoded.term,
+              {distributed: true, rejectIdentityTerms: true}) === null) {
+          throw new Error('invalid distribution application message term');
+        }
+        this.#runtime.receiveDistributionApplicationMessage(frame.to, decoded.term);
         return;
       }
       if (frame.type === 'welcome') {
         if (frame.version !== VERSION || typeof frame.node !== 'string' ||
             !/^[0-9a-f]{32}$/.test(frame.node) ||
-            frame.node !== nodeText(this.#runtime.nodeId) || !this.#authenticationPending) {
+            frame.node !== nodeText(this.#runtime.nodeId) || !this.#challengeReceived || this.#ready) {
           throw new Error('distribution protocol negotiation failed');
         }
         this.#ready = true;
-        this.#settleAuthentication();
+        this.#runtime.distributionAccepted();
         return;
       }
       if (!this.ready) throw new Error('received a frame before distribution handshake');
@@ -334,10 +332,6 @@ export class DistributionConnection {
   }
 
   #fail(error) {
-    if (this.#authenticationReject) {
-      this.#settleAuthentication(error);
-      return;
-    }
     if (!this.#challengeReceived && this.#rejectOpen) {
       const reject = this.#rejectOpen;
       this.#resolveOpen = undefined;
@@ -345,16 +339,6 @@ export class DistributionConnection {
       reject(error);
     }
     this.#onError(error);
-  }
-
-  #settleAuthentication(error) {
-    const resolve = this.#authenticationResolve;
-    const reject = this.#authenticationReject;
-    this.#authenticationResolve = undefined;
-    this.#authenticationReject = undefined;
-    this.#authenticationPending = false;
-    if (error) reject?.(error);
-    else resolve?.();
   }
 
   #rejectRegistrationWaiters(error) {

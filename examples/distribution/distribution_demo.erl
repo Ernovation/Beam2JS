@@ -10,35 +10,42 @@ start() ->
     case dom:listen(AuthForm, submit, [{prevent_default, true}]) of
         {ok, AuthRef} ->
             dom:set_text(Status, <<"Enter your server credentials to connect.">>),
-            authenticate_loop(AuthRef, Status, AuthForm, Username, Password, Authenticate);
+            authenticate_loop(AuthRef, Status, AuthForm, Username, Password, Authenticate, 0);
         {error, _Reason} ->
             dom:set_text(Status, <<"Unable to start authentication form.">>)
     end.
 
-authenticate_loop(AuthRef, Status, AuthForm, Username, Password, Authenticate) ->
+authenticate_loop(AuthRef, Status, AuthForm, Username, Password, Authenticate, RequestId) ->
     receive
         {dom_event, AuthRef, submit, _Event} ->
             dom:set_property(Authenticate, <<"disabled">>, true),
             dom:set_text(Status, <<"Authenticating...">>),
-            case beam2js_dist:authenticate(dom:read_value(Username),
-                                           dom:read_value(Password)) of
-                ok ->
+            ok = beam2js_dist:send({authenticate, RequestId,
+                                    dom:read_value(Username), dom:read_value(Password)}),
+            receive
+                {auth_reply, RequestId, {ok, _User}} ->
                     dom:unlisten(AuthRef),
                     dom:set_value(Password, <<>>),
                     dom:set_property(AuthForm, <<"hidden">>, true),
                     start_session(Status);
-                {error, authentication_failed} ->
+                {auth_reply, RequestId, {error, authentication_failed}} ->
                     dom:set_value(Password, <<>>),
                     dom:set_property(Authenticate, <<"disabled">>, false),
                     dom:set_text(Status, <<"Authentication failed. Try again.">>),
                     authenticate_loop(AuthRef, Status, AuthForm, Username, Password,
-                                      Authenticate);
-                _Other ->
+                                      Authenticate, RequestId + 1);
+                {auth_reply, RequestId, _Other} ->
                     dom:set_value(Password, <<>>),
                     dom:set_property(Authenticate, <<"disabled">>, false),
                     dom:set_text(Status, <<"Authentication failed. Try again.">>),
                     authenticate_loop(AuthRef, Status, AuthForm, Username, Password,
-                                      Authenticate)
+                                      Authenticate, RequestId + 1)
+            after 30000 ->
+                dom:set_value(Password, <<>>),
+                dom:set_property(Authenticate, <<"disabled">>, false),
+                dom:set_text(Status, <<"Authentication timed out. Try again.">>),
+                authenticate_loop(AuthRef, Status, AuthForm, Username, Password,
+                                  Authenticate, RequestId + 1)
             end
     end.
 

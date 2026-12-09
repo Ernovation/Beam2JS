@@ -179,6 +179,24 @@ try {
     await authPage.goto(`${distributionDemo}/examples/distribution/`);
     await authPage.waitForFunction(() =>
       document.getElementById('status').textContent === 'Enter your server credentials to connect.');
+    const admissionResult = await authPage.evaluate(async () => {
+      const endpoint = new URL('/dist', location.href);
+      endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const socket = new WebSocket(endpoint);
+      const nextMessage = () => new Promise(resolve =>
+        socket.addEventListener('message', event => resolve(JSON.parse(event.data)), {once: true}));
+      const challengePromise = nextMessage();
+      await new Promise((resolve, reject) => {
+        socket.addEventListener('open', resolve, {once: true});
+        socket.addEventListener('error', reject, {once: true});
+      });
+      const challenge = await challengePromise;
+      socket.send(JSON.stringify({type: 'register', pid: {node: challenge.node, id: '1'}}));
+      const refusal = await nextMessage();
+      await new Promise(resolve => socket.addEventListener('close', resolve, {once: true}));
+      return refusal.type;
+    });
+    assert.equal(admissionResult, 'error', 'distribution commands must be blocked before admission');
     await authPage.fill('#username', 'test-user');
     await authPage.fill('#password', 'wrong-password');
     await authPage.click('#authenticate');
@@ -287,12 +305,7 @@ try {
       endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const runtime = new Runtime({moduleBaseURL: new URL('/modules/', location.href)});
       await runtime.connectDistribution(endpoint.href);
-      const username = new TextEncoder().encode('test-user');
-      const password = new TextEncoder().encode('test-password');
-      await runtime.invokeAsync('beam2js_dist', 'authenticate', [
-        runtime.bitstring(username, username.length * 8),
-        runtime.bitstring(password, password.length * 8),
-      ]);
+      await runtime.invokeAsync('distribution_cases', 'authenticate', []);
       await runtime.invokeAsync('distribution_cases', 'ready', []);
       const receiver = runtime.spawnProcess('distribution_cases', 'receive_one', []);
       await runtime.waitForDistributionRegistration(receiver.pid);
@@ -315,12 +328,7 @@ try {
       endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const runtime = new Runtime({moduleBaseURL: new URL('/modules/', location.href)});
       await runtime.connectDistribution(endpoint.href);
-      const username = new TextEncoder().encode('test-user');
-      const password = new TextEncoder().encode('test-password');
-      await runtime.invokeAsync('beam2js_dist', 'authenticate', [
-        runtime.bitstring(username, username.length * 8),
-        runtime.bitstring(password, password.length * 8),
-      ]);
+      await runtime.invokeAsync('distribution_cases', 'authenticate', []);
       await runtime.invokeAsync('distribution_cases', 'ready', []);
       const remote = decodeDistributedTerm(runtime, fromBase64(remotePid)).term;
       const sender = runtime.spawnProcess('distribution_cases', 'wait_down', []);

@@ -15,41 +15,29 @@ init(_Req, _Options) ->
             {error, distribution_credentials_not_configured}
     end.
 
-handle_message({text, Data}, #{authenticated := false} = State) ->
-    case authentication(Data) of
-        {ok, Username, Password} ->
-            ExpectedUsername = maps:get(expected_username, State),
-            ExpectedPasswordHash = maps:get(expected_password_hash, State),
-            PasswordHash = crypto:hash(sha256, Password),
-            case Username =:= ExpectedUsername andalso
-                 crypto:hash_equals(ExpectedPasswordHash, PasswordHash) of
-                true ->
-                    AuthenticatedState = maps:remove(expected_username,
-                        maps:remove(expected_password_hash, State)),
-                    {pass, AuthenticatedState#{authenticated := true, user => Username}};
-                false ->
-                    ErrorFrame = iolist_to_binary(json:encode(
-                        #{<<"type">> => <<"authentication_error">>,
-                          <<"reason">> => <<"authentication_failed">>})),
-                    {reply, {text, ErrorFrame}, State}
-            end;
-        error ->
-            {close, 1008, <<"authentication required">>, State}
+handle_message({application_request, ClientPid,
+                {authenticate, RequestId, Username, Password}},
+               #{authenticated := false} = State)
+        when is_binary(Username), is_binary(Password) ->
+    ExpectedUsername = maps:get(expected_username, State),
+    ExpectedPasswordHash = maps:get(expected_password_hash, State),
+    PasswordHash = crypto:hash(sha256, Password),
+    case Username =:= ExpectedUsername andalso
+         crypto:hash_equals(ExpectedPasswordHash, PasswordHash) of
+        true ->
+            AuthenticatedState = maps:remove(expected_username,
+                maps:remove(expected_password_hash, State)),
+            {accept, ClientPid, {auth_reply, RequestId, {ok, Username}},
+             AuthenticatedState#{authenticated := true, user => Username}};
+        false ->
+            {send, ClientPid,
+             {auth_reply, RequestId, {error, authentication_failed}}, State}
     end;
+handle_message({application_request, ClientPid, {authenticate, RequestId, _}}, State) ->
+    {send, ClientPid, {auth_reply, RequestId, {error, invalid_request}}, State};
+handle_message({application_request, ClientPid, _Request}, State) ->
+    {send, ClientPid, {application_error, invalid_request}, State};
 handle_message(_Frame, #{authenticated := true} = State) ->
     {pass, State};
 handle_message(_Frame, State) ->
     {close, 1008, <<"authentication required">>, State}.
-
-authentication(Data) ->
-    try json:decode(Data) of
-        #{<<"type">> := <<"hello">>,
-          <<"authentication">> := #{<<"username">> := Username,
-                                     <<"password">> := Password}}
-                when is_binary(Username), is_binary(Password) ->
-            {ok, Username, Password};
-        _ ->
-            error
-    catch
-        error:badarg -> error
-    end.

@@ -52,6 +52,7 @@ await process.result;
 
 const OriginalWebSocket = globalThis.WebSocket;
 const sockets = [];
+let client;
 class MockWebSocket {
   static OPEN = 1;
   readyState = 0;
@@ -75,10 +76,18 @@ class MockWebSocket {
   send(data) {
     this.sent.push(data);
     const frame = JSON.parse(data);
-    if (frame.type === 'hello') {
-      queueMicrotask(() => this.#dispatch('message', {
+    if (frame.type === 'application_message') {
+      const requestBytes = Uint8Array.from(atob(frame.term), character => character.charCodeAt(0));
+      const request = decodeDistributedTerm(client, requestBytes, {safe: true}).term;
+      const admit = client.isType('is_tuple', request) &&
+        client.tupleElement(request, 1) === client.atom('application_accept');
+      const response = client.tuple([client.atom('application_reply'), client.tupleElement(request, 2)]);
+      const responseBytes = encodeDistributedTerm(client, response);
+      if (admit) this.#dispatch('message', {
         data: JSON.stringify({type: 'welcome', version: 1, node: frame.node}),
-      }));
+      });
+      this.#dispatch('message', {data: JSON.stringify({type: 'application_message', version: 1,
+        to: frame.from, term: btoa(String.fromCharCode(...responseBytes))})});
     } else if (frame.type === 'register') {
       queueMicrotask(() => this.#dispatch('message', {
         data: JSON.stringify({type: 'registered', pid: frame.pid}),
@@ -98,19 +107,27 @@ class MockWebSocket {
 
 try {
   globalThis.WebSocket = MockWebSocket;
-  const client = new Runtime();
+  client = new Runtime();
   await client.connectDistribution('ws://localhost/dist');
   assert.equal(sockets[0].sent.length, 0,
-    'JavaScript transport should not authenticate before Erlang requests it');
-  const usernameBytes = new TextEncoder().encode('test-user');
-  const passwordBytes = new TextEncoder().encode('test-password');
-  const authenticated = await client.invokeAsync('beam2js_dist', 'authenticate', [
-    client.bitstring(usernameBytes, usernameBytes.length * 8),
-    client.bitstring(passwordBytes, passwordBytes.length * 8),
-  ]);
-  assert.equal(authenticated, client.atom('ok'));
-  const hello = JSON.parse(sockets[0].sent[0]);
-  assert.deepEqual(hello.authentication, {username: 'test-user', password: 'test-password'});
+    'JavaScript transport should not send application messages before Erlang requests it');
+  const oversized = client.bitstring(new Uint8Array(64 * 1024 + 1), (64 * 1024 + 1) * 8);
+  await assert.rejects(client.invokeAsync('beam2js_dist', 'send', [oversized]), /badarg/);
+  assert.equal(sockets[0].sent.length, 0, 'oversized application terms must not reach the socket');
+  assert.equal(await client.invokeAsync('beam2js_dist', 'send', [
+    client.tuple([client.atom('application_request'), 0n, client.atom('application_payload')]),
+  ]), client.atom('ok'));
+  assert.equal(client.distributionConnected, false, 'a server application reply must not admit by itself');
+  assert.equal(await client.invokeAsync('beam2js_dist', 'send', [
+    client.tuple([client.atom('application_accept'), 1n, client.atom('application_payload')]),
+  ]), client.atom('ok'));
+  const applicationFrame = JSON.parse(sockets[0].sent[0]);
+  assert.equal(applicationFrame.type, 'application_message');
+  const request = decodeDistributedTerm(client,
+    Uint8Array.from(atob(applicationFrame.term), character => character.charCodeAt(0)), {safe: true}).term;
+  assert.equal(client.tupleElement(request, 1), client.atom('application_request'));
+  assert.equal(typeof applicationFrame.from.node, 'string');
+  assert.equal(typeof applicationFrame.from.id, 'string');
   const tokenProcess = client.spawnProcess('erlang', 'abs', [-1n]);
   assert.equal(await client.invokeAsync('beam2js_dist', 'await_registration', [tokenProcess.pid]),
     client.atom('ok'));
@@ -134,4 +151,4 @@ try {
   globalThis.WebSocket = OriginalWebSocket;
 }
 
-console.log('Distributed PID/reference identity and custom term tags verified');
+console.log('Distributed identity, generic application messages, and custom term tags verified');

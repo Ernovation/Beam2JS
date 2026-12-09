@@ -151,6 +151,105 @@ directories and review the
 distribution WebSocket endpoint stays disabled unless you explicitly configure
 a trusted authorization plugin.
 
+### Authenticated browser applications
+
+The authentication example works for applications that use Beam2JS as a
+Rebar3 or Mix dependency; you do not need Beam2JS's repository-only
+`rebar3 demo` command. Your application compiles its Erlang modules normally,
+starts `beam2js_server`, and serves the Beam2JS runtime as part of its web
+assets. The server compiles the browser-side client BEAM module to JavaScript
+when the browser requests it.
+
+The pieces have different jobs:
+
+| Piece | Runs where | Purpose |
+| --- | --- | --- |
+| Client Erlang module | In the browser's Beam2JS runtime | Reads client input, sends an application term with `beam2js_dist:send/1`, and receives the plugin's reply in its mailbox |
+| Browser JavaScript entry point | In the browser | Connects to `/dist`, then starts the client Erlang module; it should not implement authentication |
+| Authentication plugin | In your normal Erlang server | Validates the request and returns `{send, ...}` to keep the connection pending or `{accept, ...}` to admit it |
+| `beam2js_server` | In your Erlang server | Serves the web page, runtime assets, and compiled client modules, and hosts `/dist` |
+
+Implement the plugin as an Erlang module in your application, with
+`-behaviour(beam2js_dist_ws_plugin)`. The server process must have the plugin
+module on its Erlang code path. Keep the plugin's BEAM directory on that code
+path, but do not include it in `beam_dirs`: `beam_dirs` controls which BEAM
+modules are exposed to browser clients. Point `beam_dirs` only at the client
+application modules that the browser should load. If the client and plugin are
+compiled into the same `ebin` directory, `beam_dirs` cannot hide only the
+plugin; split the client modules into a separate application or BEAM directory
+if you need to keep server modules private. A common production layout is a
+client application whose BEAM files are served to browsers and a server
+application containing the authentication plugin and other private code.
+
+The browser bootstrap can be the same for Rebar3 and Mix applications:
+
+```js
+import {Runtime} from '/runtime/beam2js.mjs';
+
+const runtime = new Runtime({
+  moduleBaseURL: new URL('/modules/', document.baseURI),
+});
+const distributionURL = new URL('/dist', document.baseURI);
+distributionURL.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+
+await runtime.connectDistribution(distributionURL);
+const app = runtime.spawnProcess('my_client', 'start', []);
+void app.result.catch(error => console.error('Client application failed:', error));
+```
+
+The page and `/runtime/` files must be available under the server's
+`document_root`. As part of your frontend or release build, copy the complete
+Beam2JS `runtime/` directory to `priv/www/runtime/` (or your chosen document
+root). For Rebar3, find the dependency runtime directory with
+`filename:join(code:lib_dir(beam2js), "runtime")`. For a Mix frontend build,
+use `Path.join(Mix.Project.deps_paths()[:beam2js], "runtime")`. The server's
+default module URL is `/modules/`; keep it in sync with the browser's
+`moduleBaseURL`.
+
+Compile the client module as part of your consuming application. Ensure the
+`beam2js` application is started with your application: list it in the Rebar3
+application's `.app.src` `applications` list, or call
+`Application.ensure_all_started(:beam2js)` from a Mix application before
+starting the server. After your application has loaded `my_client`, the server
+can be configured like this:
+
+```erlang
+{module, my_client} = code:ensure_loaded(my_client),
+ClientBeamDir = filename:dirname(code:which(my_client)),
+DocumentRoot = filename:join(code:priv_dir(my_server_app), "www"),
+RuntimeDir = filename:join(code:lib_dir(beam2js), "runtime"),
+{ok, Server} = beam2js_server:start_link(#{
+    port => 8080,
+    document_root => DocumentRoot,
+    beam_dirs => [ClientBeamDir],
+    nif_dirs => [filename:join(RuntimeDir, "otp/src")],
+    websocket_plugin => my_auth_plugin,
+    websocket_plugin_options => #{}
+}).
+```
+
+Add that `start_link/1` call as a child of your application's supervisor in
+production. The plugin is loaded from the server application's normal code
+path; `websocket_plugin_options` is passed to the plugin's `init/2` for each
+connection. `nif_dirs` points at the dependency's Erlang-side JavaScript NIF
+implementations (files ending in `.nif.mjs`; these are JavaScript shims, not
+compiled Erlang C NIFs), while `priv/www/runtime/` serves the browser runtime.
+These are separate paths with separate purposes. This is a regular Erlang/OTP server
+using your plugin; only the client application runs in the browser's
+Beam2JS runtime.
+
+In a Rebar3 release, `code:lib_dir(beam2js)` locates the installed dependency.
+In Mix, use `Mix.Project.deps_paths/0` during the asset build to copy the
+runtime; at server startup, `code:lib_dir(beam2js)` can locate the loaded OTP
+application. The standard dependency setup and runtime asset locations are
+described above for [Rebar3](#rebar3) and [Mix](#mix).
+
+For the Erlang message format, plugin callback decisions, and authentication
+security guidance, follow the
+[authenticated application guide](./distribution-authentication.md). It
+includes a working repo demo and explains which parts to replace with your own
+client protocol and account verification.
+
 ## Package contents and compatibility
 
 The Rebar3 and Mix package manifests include `src/`, the JavaScript `runtime/`,

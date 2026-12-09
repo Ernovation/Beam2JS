@@ -2,6 +2,7 @@ import {erlangBifs, existingAtoms} from './otp/erlang.mjs';
 import {nativeBifs, nativeNifModules} from './otp/native-bifs.mjs';
 import {nativeModules} from './otp/kernel_helpers.mjs';
 import {DistributionConnection} from './distribution.mjs';
+import {encodeTerm} from './otp/etf.mjs';
 import {
   compareExact, MAX_INTEGER_BITS, makePidId, pidNodeId, pidSerial,
 } from './otp/term.mjs';
@@ -1174,22 +1175,24 @@ export class Runtime {
     }
   }
 
-  async authenticateDistribution(username, password) {
+  sendDistributionApplication(fromPid, message) {
     const connection = this.#distribution;
-    if (!connection) throw new Error('distribution transport is not connected');
+    if (!connection) this.raiseError(this.atom('noconnection'));
+    if (!this.#localPids.has(fromPid)) this.raiseError(this.atom('badarg'));
+    const encoded = encodeTerm(this, message, {distributed: true, rejectIdentityTerms: true});
+    if (encoded === null || encoded.length > 64 * 1024) this.raiseError(this.atom('badarg'));
     try {
-      await connection.authenticate(username, password);
+      connection.sendApplication(fromPid, encoded);
     } catch (error) {
-      if (error?.code === 1008) {
-        return this.tuple([this.atom('error'), this.atom('authentication_failed')]);
-      }
-      throw error;
+      if (error instanceof TypeError) this.raiseError(this.atom('badarg'));
+      this.raiseError(this.atom('noconnection'));
     }
-    if (this.#distribution !== connection || !connection.ready) {
-      throw new Error('distribution authentication did not establish a session');
-    }
-    this.#registerDistributedProcesses();
     return this.atom('ok');
+  }
+
+  distributionAccepted() {
+    if (!this.#distribution?.ready) throw new Error('distribution admission arrived in invalid state');
+    this.#registerDistributedProcesses();
   }
 
   disconnectDistribution() {
@@ -1224,6 +1227,10 @@ export class Runtime {
     if (typeof name !== 'string') throw new TypeError('atom name must be a string');
     this.#knownAtoms.add(name);
     return Symbol.for(name);
+  }
+
+  hasKnownAtom(name) {
+    return this.#knownAtoms.has(name) || existingAtoms.has(name);
   }
 
   internDistributedAtom(name) {
@@ -2774,6 +2781,15 @@ export class Runtime {
     if (process && this.#livePids.has(toPid)) this.#deliverMessage(process, message);
   }
 
+  receiveDistributionApplicationMessage(toAddress, message) {
+    const toPid = this.#pidFromAddress(toAddress);
+    if (pidNodeId(toPid[1]) !== this.#nodeId) {
+      throw new Error('application message addressed to another runtime');
+    }
+    const process = this.#pidProcesses.get(toPid);
+    if (process && this.#livePids.has(toPid)) this.#deliverMessage(process, message);
+  }
+
   receiveDistributedRegistered(pid) {
     if (pidNodeId(pid[1]) !== this.#nodeId) throw new Error('registration acknowledgement for another runtime');
     const process = this.#pidProcesses.get(pid);
@@ -2834,7 +2850,7 @@ export class Runtime {
   distributionClosed() {
     const connection = this.#distribution;
     this.#distribution = undefined;
-    if (connection && !connection.authenticated) this.#distributionUsed = false;
+    if (connection && !connection.admitted) this.#distributionUsed = false;
     const reason = this.atom('noconnection');
     for (const ref of this.#pidsById.values()) {
       const pid = ref.deref();

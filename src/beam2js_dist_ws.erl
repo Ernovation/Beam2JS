@@ -5,6 +5,7 @@
 
 -define(VERSION, 1).
 -define(MAX_FRAME_SIZE, 1048576).
+-define(MAX_APPLICATION_MESSAGE_SIZE, 65536).
 
 init(Req, #{websocket_plugin := Plugin} = State)
         when is_atom(Plugin), Plugin =/= undefined ->
@@ -17,13 +18,13 @@ init(Req, #{websocket_plugin := Plugin} = State)
              #{max_frame_size => ?MAX_FRAME_SIZE, idle_timeout => 120000}};
         {error, Reason} ->
             logger:warning("Distribution WebSocket plugin initialization failed: ~p", [Reason]),
-            reject_upgrade(Req, 503, <<"authentication plugin unavailable">>, State);
+            reject_upgrade(Req, 503, <<"distribution plugin unavailable">>, State);
         _ ->
             logger:error("Distribution WebSocket plugin returned an invalid init result"),
-            reject_upgrade(Req, 503, <<"authentication plugin unavailable">>, State)
+            reject_upgrade(Req, 503, <<"distribution plugin unavailable">>, State)
     end;
 init(Req, State) ->
-    reject_upgrade(Req, 503, <<"distribution authentication plugin required">>, State).
+    reject_upgrade(Req, 503, <<"distribution plugin required">>, State).
 
 websocket_init(#{node_id := Node} = State) ->
     Challenge = #{<<"type">> => <<"challenge">>,
@@ -31,46 +32,154 @@ websocket_init(#{node_id := Node} = State) ->
     {[{text, encode_json(Challenge)}], State}.
 
 websocket_handle(Frame, #{websocket_plugin := Plugin, plugin_state := PluginState} = State) ->
-    case Plugin:handle_message(Frame, PluginState) of
-        {pass, NewPluginState} ->
-            handle_frame(Frame, State#{plugin_state := NewPluginState});
-        {block, NewPluginState} ->
-            {[], State#{plugin_state := NewPluginState}};
-        {reply, {text, Data} = ReplyFrame, NewPluginState}
-                when is_binary(Data); is_list(Data) ->
-            {[ReplyFrame], State#{plugin_state := NewPluginState}};
-        {reply, {binary, Data} = ReplyFrame, NewPluginState}
-                when is_binary(Data); is_list(Data) ->
-            {[ReplyFrame], State#{plugin_state := NewPluginState}};
-        {reply, ping, NewPluginState} ->
-            {[ping], State#{plugin_state := NewPluginState}};
-        {reply, pong, NewPluginState} ->
-            {[pong], State#{plugin_state := NewPluginState}};
-        {close, Code, Reason, NewPluginState}
-                when is_binary(Reason), byte_size(Reason) =< 123 ->
-            case valid_close_code(Code) of
-                true -> {[{close, Code, Reason}], State#{plugin_state := NewPluginState}};
-                false -> protocol_error(invalid_plugin_response, State)
-            end;
-        _ ->
-            protocol_error(invalid_plugin_response, State)
+    case plugin_message(Frame, State) of
+        {ok, Message, FrameState} ->
+            Decision = Plugin:handle_message(Message, PluginState),
+            handle_plugin_decision(Decision, Frame, FrameState);
+        {error, Reason} -> protocol_error(Reason, State)
     end;
 websocket_handle(_Frame, State) ->
-    protocol_error(authentication_required, State).
+    protocol_error(admission_required, State).
 
-handle_frame({text, Data}, #{node := undefined, node_id := NodeId, broker := Broker} = State) ->
+plugin_message({text, Data}, #{node := undefined, node_id := NodeId} = State) ->
     case decode_json(Data) of
-        {ok, #{<<"type">> := <<"hello">>, <<"version">> := ?VERSION,
-               <<"node">> := Node}} when is_binary(Node), Node =:= NodeId ->
-            case beam2js_dist_broker:connect(Broker, self(), Node) of
-                {ok, Node} ->
+        {ok, #{<<"type">> := <<"application_message">>, <<"version">> := ?VERSION,
+               <<"node">> := Node, <<"from">> := From, <<"term">> := Encoded}}
+                when Node =:= NodeId, is_binary(Encoded), byte_size(Encoded) =< 87384 ->
+            case decode_application_term(Encoded) of
+                {ok, Term} ->
+                    case {valid_application_term(Term, 0), decode_client_pid(From, NodeId)} of
+                        {true, {ok, ClientPid}} ->
+                            {ok, {application_request, ClientPid, Term}, State};
+                        _ -> {error, invalid_application_message}
+                    end;
+                error -> {error, invalid_application_message}
+            end;
+        _ -> {error, invalid_application_message}
+    end;
+plugin_message(_Frame, #{node := undefined}) ->
+    {error, admission_required};
+plugin_message(Frame, State) ->
+    {ok, Frame, State}.
+
+handle_plugin_decision({send, To, ReplyTerm, NewPluginState}, _Frame,
+                       #{node := undefined, node_id := NodeId} = State) ->
+    case application_message_frame(To, ReplyTerm, NodeId) of
+        {ok, Response} ->
+            {[{text, encode_json(Response)}], State#{plugin_state := NewPluginState}};
+        error -> protocol_error(invalid_plugin_response, State)
+    end;
+handle_plugin_decision({accept, To, ReplyTerm, NewPluginState}, _Frame,
+                       #{node := undefined, node_id := NodeId, broker := Broker} = State) ->
+    case application_message_frame(To, ReplyTerm, NodeId) of
+        {ok, Response} ->
+            case beam2js_dist_broker:connect(Broker, self(), NodeId) of
+                {ok, NodeId} ->
                     Welcome = #{<<"type">> => <<"welcome">>,
-                                <<"version">> => ?VERSION, <<"node">> => Node},
-                    {[{text, encode_json(Welcome)}], State#{node := Node}};
+                                <<"version">> => ?VERSION, <<"node">> => NodeId},
+                    {[{text, encode_json(Welcome)}, {text, encode_json(Response)}],
+                     State#{node := NodeId, plugin_state := NewPluginState}};
                 {error, Reason} -> protocol_error(Reason, State)
             end;
-        _ -> protocol_error(invalid_handshake, State)
+        error -> protocol_error(invalid_plugin_response, State)
     end;
+handle_plugin_decision(Decision, Frame, State) ->
+    handle_ordinary_plugin_decision(Decision, Frame, State).
+
+handle_ordinary_plugin_decision({pass, NewPluginState}, Frame, State) ->
+    case maps:get(node, State) of
+        undefined -> protocol_error(admission_required, State);
+        _ -> handle_frame(Frame, State#{plugin_state := NewPluginState})
+    end;
+handle_ordinary_plugin_decision({block, NewPluginState}, _Frame, State) ->
+    {[], State#{plugin_state := NewPluginState}};
+handle_ordinary_plugin_decision({reply, {text, Data} = ReplyFrame, NewPluginState}, _Frame, State)
+        when is_binary(Data); is_list(Data) ->
+    {[ReplyFrame], State#{plugin_state := NewPluginState}};
+handle_ordinary_plugin_decision({reply, {binary, Data} = ReplyFrame, NewPluginState}, _Frame, State)
+        when is_binary(Data); is_list(Data) ->
+    {[ReplyFrame], State#{plugin_state := NewPluginState}};
+handle_ordinary_plugin_decision({reply, ping, NewPluginState}, _Frame, State) ->
+    {[ping], State#{plugin_state := NewPluginState}};
+handle_ordinary_plugin_decision({reply, pong, NewPluginState}, _Frame, State) ->
+    {[pong], State#{plugin_state := NewPluginState}};
+handle_ordinary_plugin_decision({close, Code, Reason, NewPluginState}, _Frame, State)
+        when is_binary(Reason), byte_size(Reason) =< 123 ->
+    case valid_close_code(Code) of
+        true -> {[{close, Code, Reason}], State#{plugin_state := NewPluginState}};
+        false -> protocol_error(invalid_plugin_response, State)
+    end;
+handle_ordinary_plugin_decision(_Decision, _Frame, State) ->
+    protocol_error(invalid_plugin_response, State).
+
+decode_application_term(Encoded) ->
+    try base64:decode(Encoded) of
+        <<131, 80, _/binary>> -> error;
+        <<131, _/binary>> = Bytes when byte_size(Bytes) =< ?MAX_APPLICATION_MESSAGE_SIZE ->
+            try binary_to_term(Bytes, [safe]) of
+                Term -> {ok, Term}
+            catch error:badarg -> error end;
+        _ -> error
+    catch error:badarg -> error end.
+
+decode_client_pid(#{<<"node">> := Node, <<"id">> := Id}, NodeId)
+        when Node =:= NodeId, is_binary(Id), byte_size(Id) > 0, byte_size(Id) =< 20 ->
+    case re:run(Id, <<"^(0|[1-9][0-9]*)$">>, [{capture, none}]) of
+        match ->
+            try binary_to_integer(Id) of
+                Serial when Serial =< 18446744073709551615 ->
+                    {ok, #{node => Node, id => Serial}};
+                _ -> error
+            catch error:badarg -> error end;
+        nomatch -> error
+    end;
+decode_client_pid(_, _) ->
+    error.
+
+application_message_frame(#{node := Node, id := Id}, Term, NodeId)
+        when Node =:= NodeId, is_integer(Id), Id >= 0,
+             Id =< 18446744073709551615 ->
+    case valid_application_term(Term, 0) of
+        true ->
+            Encoded = term_to_binary(Term),
+            case byte_size(Encoded) =< ?MAX_APPLICATION_MESSAGE_SIZE of
+                true -> {ok, #{<<"type">> => <<"application_message">>,
+                               <<"version">> => ?VERSION,
+                               <<"to">> => #{<<"node">> => Node,
+                                              <<"id">> => integer_to_binary(Id)},
+                               <<"term">> => base64:encode(Encoded)}};
+                false -> error
+            end;
+        false -> error
+    end;
+application_message_frame(_, _, _) ->
+    error.
+
+valid_application_term(_Term, Depth) when Depth > 64 ->
+    false;
+valid_application_term(Term, _Depth) when is_atom(Term); is_integer(Term);
+                                       is_float(Term); is_binary(Term) ->
+    true;
+valid_application_term(Term, Depth) when is_tuple(Term) ->
+    valid_application_list(tuple_to_list(Term), Depth + 1);
+valid_application_term(Term, Depth) when is_map(Term) ->
+    valid_application_pairs(maps:to_list(Term), Depth + 1);
+valid_application_term(Term, Depth) when is_list(Term) ->
+    valid_application_list(Term, Depth + 1);
+valid_application_term(_Term, _Depth) ->
+    false.
+
+valid_application_list([], _Depth) -> true;
+valid_application_list([Head | Tail], Depth) ->
+    valid_application_term(Head, Depth) andalso valid_application_list(Tail, Depth);
+valid_application_list(Tail, Depth) ->
+    valid_application_term(Tail, Depth).
+
+valid_application_pairs([], _Depth) -> true;
+valid_application_pairs([{Key, Value} | Rest], Depth) ->
+    valid_application_term(Key, Depth) andalso valid_application_term(Value, Depth) andalso
+        valid_application_pairs(Rest, Depth).
+
 handle_frame({text, Data}, #{node := Node, broker := Broker} = State)
         when is_binary(Node) ->
     case decode_json(Data) of

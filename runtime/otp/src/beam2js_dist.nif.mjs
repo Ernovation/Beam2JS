@@ -6,14 +6,7 @@ const {PID, is, binary} = term;
 const {badarg, binaryText} = common;
 
 const implementation = defineNativeModule('beam2js_dist', def => {
-  def('authenticate', 2, (rt, [username, password]) => {
-    const usernameText = binaryText(rt, username);
-    const passwordText = binaryText(rt, password);
-    return {
-      type: 'async',
-      run: () => rt.authenticateDistribution(usernameText, passwordText),
-    };
-  });
+  def('send', 1, (rt, [message], pid) => rt.sendDistributionApplication(pid, message));
   def('pid_to_token', 1, (rt, [pid]) => {
     if (!is(pid, PID)) badarg(rt);
     const token = encodeDistributedPidToken(rt, pid);

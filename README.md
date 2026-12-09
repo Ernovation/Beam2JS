@@ -33,7 +33,9 @@ application with Mix. The dependency exposes the compiler API and the
 `beam2js_server` HTTP server; its JavaScript runtime is available under the
 application's `runtime/` directory. See the
 [dependency guide](docs/dependency.md) for install snippets, examples and
-deployment notes.
+deployment notes, including an
+[authenticated browser application](docs/dependency.md#authenticated-browser-applications)
+using your own server plugin.
 
 The development container is based on the official
 `elixir:1.20.5-otp-29-slim` image. It provides the Elixir compiler and its
@@ -151,8 +153,8 @@ BEAM2JS_DIST_USERNAME=demo-user BEAM2JS_DIST_PASSWORD=change-me rebar3 demo dist
 ```
 
 Open the printed `/examples/distribution/` URL in multiple browser tabs. Each
-tab authenticates to the server's `/dist` WebSocket endpoint, starts the Erlang
-application process in `distribution_demo:start/0`, and shows
+tab runs its Erlang authentication flow through the server plugin, starts the
+Erlang application process in `distribution_demo:start/0`, and shows
 an encoded token for that process (a PID token, not a node name). Paste any
 tab's token into another tab to connect it as a peer; each peer is linked and monitored. The chat messages
 are Erlang terms routed by the Beam2JS distribution broker. Closing a tab
@@ -333,19 +335,26 @@ init(Req, Options) ->
     {ok, initial_auth_state(Req, Options)}.
 
 handle_message(Frame, State) ->
-    %% Return {pass, UpdatedState} or {block, UpdatedState},
-    %% or use {reply, Frame, UpdatedState} / {close, Code, Reason, UpdatedState}.
+    %% Before admission, inspect {application_request, ClientPid, Term} and
+    %% return {send, ClientPid, ReplyTerm, State} or
+    %% {accept, ClientPid, ReplyTerm, State}.
+    %% After admission, return {pass, State} or apply per-frame policy.
     authorize(Frame, State).
 ```
 
-`init/2` runs once per WebSocket connection. `handle_message/2` runs before
-every incoming frame reaches the distribution protocol and must return updated
-per-connection state, whether it passes or blocks the frame. Use that state to
-record the authenticated identity and enforce user-specific permissions on
-each later frame. The Erlang call `beam2js_dist:authenticate/2` sends the
-initial hello with an `authentication` object; the plugin sees it before the
-distribution broker registers the connection. Credential formats,
-verification, and user policy belong to the plugin. Configure a module from
+`init/2` runs once per WebSocket connection. Before admission,
+`handle_message/2` receives `{application_request, ClientPid, Term}`. Return
+`{send, ClientPid, ReplyTerm, State}` to send a message to the Erlang process
+that sent the request while leaving the session pending, or
+`{accept, ClientPid, ReplyTerm, State}` to send a message and admit the node to
+the distribution broker. The plugin and client application own message shape
+and correlation. After admission, the plugin sees each raw WebSocket frame and
+can enforce per-frame permissions.
+
+Client Erlang code calls `beam2js_dist:send/1` with an application term and
+receives plugin messages in its normal mailbox. This send path is available
+before admission; afterward use normal Erlang messaging. The server decodes
+terms with `binary_to_term/2` and the `[safe]` option. Configure a module from
 the Erlang code path with `--websocket-plugin MODULE`, or pass
 `websocket_plugin` and optional `websocket_plugin_options` to
 `beam2js_server:start/1`.
@@ -355,6 +364,10 @@ The example's environment-backed plugin is
 Do not use its shared-password model for production. Use `wss:` (TLS) when
 credentials cross an untrusted network; the demo's default loopback binding is
 not a substitute for transport security.
+
+See [Building an authenticated Beam2JS application](./docs/distribution-authentication.md)
+for the client/server design, plugin API, security limits, and a production
+deployment checklist.
 
 ### Browser-to-browser process distribution
 
@@ -376,22 +389,22 @@ const application = runtime.spawnProcess('distribution_demo', 'start', []);
 application.result.catch(error => console.error('Distribution demo failed:', error));
 ```
 
-`connectDistribution` opens the transport and receives a binary node-ID
-challenge; it does not authenticate. A compiled Erlang process then calls
-`beam2js_dist:authenticate(Username, Password)`. The compiled
-`distribution_demo:start/0` reads the form values through the DOM NIF, invokes
-that BIF, waits for its own node registration, and handles peer tokens, links,
-monitors, messages, and UI updates. Its JavaScript bootstrap only creates the
-runtime, opens the transport, starts the compiled module, and reports fatal
-startup errors; it does not handle credentials or application messages.
+`connectDistribution` opens the transport and receives an opaque node-ID
+challenge. The compiled `distribution_demo:start/0` reads the form values,
+sends `{authenticate, RequestId, Username, Password}` with
+`beam2js_dist:send/1`, and matches `{auth_reply, RequestId, Reply}` in its own
+mailbox. Its JavaScript bootstrap only creates the runtime, opens the transport,
+starts the compiled module, and reports fatal startup errors; it does not handle
+credentials or application messages.
 The Erlang-facing `beam2js_dist:pid_to_token/1`, `token_to_pid/1`, and
 `await_registration/1` helpers keep PID publication and registration out of
 application JavaScript as well.
 
-The server provides a random 128-bit identity in its pre-authentication
-challenge. It is carried as a binary node ID (hex-encoded in JSON); runtime
+The server provides a random 128-bit identity in its initial challenge. It is
+carried as a binary node ID (hex-encoded in JSON); runtime
 PIDs and references carry that opaque identity plus a local serial number.
-The broker registers the node only after the plugin accepts authentication.
+The broker registers the node only after the plugin accepts the application
+message.
 Neither the client nor the server turns a browser's identity into an Erlang
 atom. The identity remains fixed for the runtime's lifetime. A runtime can
 connect once; after a disconnect, create a new `Runtime` and reconnect. If a

@@ -30,6 +30,7 @@ defmodule Beam2JS.MixProject do
         "mix.exs",
         "rebar.config",
         "docs/dependency.md",
+        "docs/distribution-authentication.md",
         "docs/bifs-otp-29.1.3.md",
         "docs/browser-events.md",
         "docs/design.md",

@@ -3,19 +3,17 @@
 
 run() ->
     {ok, InitialState} = distribution_demo_auth:init(undefined, #{}),
-    Invalid = json:encode(#{<<"type">> => <<"hello">>,
-                            <<"authentication">> => #{<<"username">> => <<"test-user">>,
-                                                      <<"password">> => <<"wrong-password">>}}),
-    {reply, {text, AuthenticationError}, InitialState} =
-        distribution_demo_auth:handle_message({text, iolist_to_binary(Invalid)}, InitialState),
-    #{<<"type">> := <<"authentication_error">>} = json:decode(AuthenticationError),
-    Valid = json:encode(#{<<"type">> => <<"hello">>,
-                          <<"authentication">> => #{<<"username">> => <<"test-user">>,
-                                                    <<"password">> => <<"test-password">>}}),
-    {pass, AuthenticatedState} = distribution_demo_auth:handle_message(
-        {text, iolist_to_binary(Valid)}, InitialState),
+    ClientPid = #{node => <<"0123456789abcdef0123456789abcdef">>, id => 7},
+    {send, ClientPid, {auth_reply, 0, {error, authentication_failed}}, InitialState} =
+        distribution_demo_auth:handle_message(
+            {application_request, ClientPid,
+             {authenticate, 0, <<"test-user">>, <<"wrong-password">>}}, InitialState),
+    {accept, ClientPid, {auth_reply, 1, {ok, <<"test-user">>}}, AuthenticatedState} =
+        distribution_demo_auth:handle_message(
+            {application_request, ClientPid,
+             {authenticate, 1, <<"test-user">>, <<"test-password">>}}, InitialState),
     #{authenticated := true, user := <<"test-user">>} = AuthenticatedState,
     {pass, AuthenticatedState} = distribution_demo_auth:handle_message(
         {text, <<"{\"type\":\"send\"}">>}, AuthenticatedState),
-    io:format("WebSocket auth plugin state and filtering verified~n"),
+    io:format("WebSocket application message plugin verified~n"),
     ok.

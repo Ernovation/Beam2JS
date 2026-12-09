@@ -1,9 +1,9 @@
 -module(beam2js_dist).
 
--export([authenticate/2, await_registration/1, pid_to_token/1, token_to_pid/1]).
+-export([send/1, await_registration/1, pid_to_token/1, token_to_pid/1]).
 
--spec authenticate(binary(), binary()) -> ok | {error, authentication_failed}.
-authenticate(_Username, _Password) ->
+-spec send(term()) -> ok.
+send(_Message) ->
     erlang:error(beam2js_only).
 
 -spec await_registration(pid()) -> ok.

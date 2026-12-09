@@ -1,9 +1,18 @@
 -module(distribution_cases).
--export([ready/0, send_to/2, receive_one/0, exit_on_stop/0, wait_down/0,
+-export([ready/0, authenticate/0, send_to/2, receive_one/0, exit_on_stop/0, wait_down/0,
          monitor_and_stop/1, cancel_monitor/1,
          wait_linked/0, link_trap/2, link_unlink/1]).
 
 ready() -> ok.
+
+authenticate() ->
+    ok = beam2js_dist:send({authenticate, 0, <<"test-user">>, <<"test-password">>}),
+    receive
+        {auth_reply, 0, {ok, _User}} -> ok;
+        {auth_reply, 0, Other} -> {error, Other}
+    after 5000 ->
+        {error, timeout}
+    end.
 
 send_to(Pid, Message) -> Pid ! Message.
 
