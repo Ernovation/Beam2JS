@@ -7,25 +7,46 @@
 -define(MAX_FRAME_SIZE, 1048576).
 -define(MAX_APPLICATION_MESSAGE_SIZE, 65536).
 -define(DEFAULT_MAX_TERM_DEPTH, 64).
+-define(RATE_WINDOW_MS, 60000).
+-define(ADMISSION_TIMEOUT_MS, 30000).
 
 init(Req, #{websocket_plugin := Plugin} = State)
         when is_atom(Plugin), Plugin =/= undefined ->
+    Broker = maps:get(broker, State),
+    case beam2js_dist_broker:open_connection(Broker, self()) of
+        ok -> init_plugin(Req, Plugin, State#{connection_reserved => true});
+        {error, connection_limit} ->
+            reject_upgrade(Req, 503, <<"distribution capacity reached">>, State);
+        {error, Reason} ->
+            logger:error("Unable to reserve distribution connection: ~p", [Reason]),
+            reject_upgrade(Req, 503, <<"distribution unavailable">>, State)
+    end;
+init(Req, State) ->
+    reject_upgrade(Req, 503, <<"distribution plugin required">>, State).
+
+init_plugin(Req, Plugin, State) ->
     PluginOptions = maps:get(websocket_plugin_options, State, #{}),
     case Plugin:init(Req, PluginOptions) of
         {ok, PluginState} ->
             Node = binary:encode_hex(crypto:strong_rand_bytes(16), lowercase),
-            {cowboy_websocket, Req,
-             State#{node => undefined, node_id => Node, plugin_state => PluginState},
+            AdmissionTimer = erlang:send_after(?ADMISSION_TIMEOUT_MS, self(),
+                                               admission_timeout),
+            RateState = State#{node => undefined, node_id => Node,
+                               plugin_state => PluginState,
+                               admission_timer => AdmissionTimer,
+                               rate_window_started => erlang:monotonic_time(millisecond),
+                               rate_message_count => 0, rate_byte_count => 0},
+            {cowboy_websocket, Req, RateState,
              #{max_frame_size => ?MAX_FRAME_SIZE, idle_timeout => 120000}};
         {error, Reason} ->
+            beam2js_dist_broker:disconnect(maps:get(broker, State), self()),
             logger:warning("Distribution WebSocket plugin initialization failed: ~p", [Reason]),
             reject_upgrade(Req, 503, <<"distribution plugin unavailable">>, State);
         _ ->
+            beam2js_dist_broker:disconnect(maps:get(broker, State), self()),
             logger:error("Distribution WebSocket plugin returned an invalid init result"),
             reject_upgrade(Req, 503, <<"distribution plugin unavailable">>, State)
-    end;
-init(Req, State) ->
-    reject_upgrade(Req, 503, <<"distribution plugin required">>, State).
+    end.
 
 websocket_init(#{node_id := Node} = State) ->
     Challenge = #{<<"type">> => <<"challenge">>,
@@ -34,14 +55,21 @@ websocket_init(#{node_id := Node} = State) ->
                       maps:get(max_distribution_term_depth, State, ?DEFAULT_MAX_TERM_DEPTH)},
     {[{text, encode_json(Challenge)}], State}.
 
-websocket_handle(Frame, #{websocket_plugin := Plugin, plugin_state := PluginState} = State) ->
+websocket_handle(Frame, State) ->
+    case allow_frame(Frame, State) of
+        {ok, RateState} -> websocket_handle_allowed(Frame, RateState);
+        {error, RateState} -> protocol_error(rate_limited, RateState)
+    end.
+
+websocket_handle_allowed(Frame,
+                         #{websocket_plugin := Plugin, plugin_state := PluginState} = State) ->
     case plugin_message(Frame, State) of
         {ok, Message, FrameState} ->
             Decision = Plugin:handle_message(Message, PluginState),
             handle_plugin_decision(Decision, Frame, FrameState);
         {error, Reason} -> protocol_error(Reason, State)
     end;
-websocket_handle(_Frame, State) ->
+websocket_handle_allowed(_Frame, State) ->
     protocol_error(admission_required, State).
 
 plugin_message({text, Data}, #{node := undefined, node_id := NodeId} = State) ->
@@ -86,7 +114,8 @@ handle_plugin_decision({accept, To, ReplyTerm, NewPluginState}, _Frame,
                     Welcome = #{<<"type">> => <<"welcome">>,
                                 <<"version">> => ?VERSION, <<"node">> => NodeId},
                     {[{text, encode_json(Welcome)}, {text, encode_json(Response)}],
-                     State#{node := NodeId, plugin_state := NewPluginState}};
+                     cancel_admission_timer(State#{node := NodeId,
+                                                    plugin_state := NewPluginState})};
                 {error, Reason} -> protocol_error(Reason, State)
             end;
         error -> protocol_error(invalid_plugin_response, State)
@@ -211,16 +240,54 @@ handle_frame({binary, _Data}, State) ->
 handle_frame(_Frame, State) ->
     {[], State}.
 
+websocket_info(admission_timeout, #{node := undefined} = State) ->
+    {[{close, 1008, <<"authentication timeout">>}], State};
+websocket_info(dist_overloaded, State) ->
+    {[{close, 1013, <<"client is too slow">>}], State};
 websocket_info({dist_frame, Data}, State) when is_binary(Data) ->
     {[{text, Data}], State};
 websocket_info(_Info, State) ->
     {[], State}.
 
-terminate(_Reason, _Req, #{broker := Broker, node := Node}) when is_binary(Node) ->
+terminate(_Reason, _Req, #{broker := Broker, connection_reserved := true}) ->
     beam2js_dist_broker:disconnect(Broker, self()),
     ok;
 terminate(_Reason, _Req, _State) ->
     ok.
+
+allow_frame(Frame, State) ->
+    Now = erlang:monotonic_time(millisecond),
+    Started = maps:get(rate_window_started, State, Now),
+    {WindowStart, MessageCount, ByteCount} =
+        case Now - Started >= ?RATE_WINDOW_MS of
+            true -> {Now, 0, 0};
+            false -> {Started, maps:get(rate_message_count, State, 0),
+                      maps:get(rate_byte_count, State, 0)}
+        end,
+    FrameSize = frame_size(Frame),
+    NewMessageCount = MessageCount + 1,
+    NewByteCount = ByteCount + FrameSize,
+    MaxMessages = maps:get(max_distribution_messages_per_minute, State, 120),
+    MaxBytes = maps:get(max_distribution_bytes_per_minute, State, 4194304),
+    NewState = State#{rate_window_started := WindowStart,
+                      rate_message_count := NewMessageCount,
+                      rate_byte_count := NewByteCount},
+    case NewMessageCount =< MaxMessages andalso NewByteCount =< MaxBytes of
+        true -> {ok, NewState};
+        false -> {error, NewState}
+    end.
+
+frame_size({text, Data}) when is_binary(Data) -> byte_size(Data);
+frame_size({binary, Data}) when is_binary(Data) -> byte_size(Data);
+frame_size(_) -> 0.
+
+cancel_admission_timer(State) ->
+    case maps:take(admission_timer, State) of
+        {Timer, Rest} ->
+            _ = erlang:cancel_timer(Timer),
+            Rest;
+        error -> State
+    end.
 
 reject_upgrade(Req, Status, Message, State) ->
     Headers = #{<<"content-type">> => <<"text/plain; charset=utf-8">>},

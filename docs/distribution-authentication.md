@@ -271,6 +271,16 @@ requesting PID as separately validated routing metadata. Use an application
 correlation value such as an integer or binary. Plugins should rate-limit
 credential failures and apply application-specific attempt limits.
 
+The server also enforces per-connection frame and byte quotas before calling
+the plugin, including before authentication (defaults: 120 frames and 4 MiB
+per 60-second window), a 30-second admission timeout, concurrent connection
+and registered-PID caps (defaults: 1,000 each), a bounded WebSocket-process
+mailbox for outbound frames, and a configurable cap on server-process mailbox
+length before delivering a message. Tune these limits for expected traffic.
+They bound common accumulation paths but are not CPU quotas, account-level
+rate limits, or protection against distributed attacks; enforce identity and
+per-account policy in the plugin or an upstream gateway.
+
 ## Security checklist
 
 - Use `wss:` anywhere credentials or user data cross an untrusted network.

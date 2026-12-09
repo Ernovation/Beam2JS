@@ -16,12 +16,22 @@
 -define(MAX_DISTRIBUTION_TERM_SIZE, 1048576).
 -define(DEFAULT_DISTRIBUTION_TERM_DEPTH, 64).
 -define(MAX_DISTRIBUTION_TERM_DEPTH, 256).
+-define(DEFAULT_DISTRIBUTION_CONNECTIONS, 1000).
+-define(DEFAULT_DISTRIBUTION_PROCESSES_PER_CONNECTION, 1000).
+-define(DEFAULT_DISTRIBUTION_MESSAGES_PER_MINUTE, 120).
+-define(DEFAULT_DISTRIBUTION_BYTES_PER_MINUTE, 4194304).
+-define(DEFAULT_DISTRIBUTION_SERVER_MAILBOX, 1000).
 
 -type option() ::
     {port, inet:port_number()} |
     {ip, inet:ip_address()} |
     {max_distribution_term_size, 1..1048576} |
     {max_distribution_term_depth, 0..256} |
+    {max_distribution_connections, 1..100000} |
+    {max_distribution_processes_per_connection, 1..100000} |
+    {max_distribution_messages_per_minute, 1..1000000} |
+    {max_distribution_bytes_per_minute, 1..1073741824} |
+    {max_distribution_server_mailbox, 1..100000} |
     {module_root, string()} |
     {websocket_plugin, module()} |
     {websocket_plugin_options, term()} |
@@ -49,7 +59,16 @@ main(Args) ->
                             document_root => ".",
                             websocket_plugin_name => undefined,
                             max_distribution_term_size => 1048576,
-                            max_distribution_term_depth => ?DEFAULT_DISTRIBUTION_TERM_DEPTH}) of
+                            max_distribution_term_depth => ?DEFAULT_DISTRIBUTION_TERM_DEPTH,
+                            max_distribution_connections => ?DEFAULT_DISTRIBUTION_CONNECTIONS,
+                            max_distribution_processes_per_connection =>
+                                ?DEFAULT_DISTRIBUTION_PROCESSES_PER_CONNECTION,
+                            max_distribution_messages_per_minute =>
+                                ?DEFAULT_DISTRIBUTION_MESSAGES_PER_MINUTE,
+                            max_distribution_bytes_per_minute =>
+                                ?DEFAULT_DISTRIBUTION_BYTES_PER_MINUTE,
+                            max_distribution_server_mailbox =>
+                                ?DEFAULT_DISTRIBUTION_SERVER_MAILBOX}) of
         {ok, #{beam_dirs := BeamDirs, code_paths := Paths} = Parsed} ->
             ok = code:add_pathsa(lists:reverse(Paths)),
             PluginName = maps:get(websocket_plugin_name, Parsed),
@@ -82,7 +101,12 @@ usage() ->
     "                     [--module-root PATH] [--beam-dir DIR]... [--nif-dir DIR]...\n"
     "                     [--pa DIR]... [--websocket-plugin MODULE]\n"
     "                     [--max-distribution-term-size BYTES]\n"
-    "                     [--max-distribution-term-depth LEVELS]\n".
+    "                     [--max-distribution-term-depth LEVELS]\n"
+    "                     [--max-distribution-connections COUNT]\n"
+    "                     [--max-distribution-processes-per-connection COUNT]\n"
+    "                     [--max-distribution-messages-per-minute COUNT]\n"
+    "                     [--max-distribution-bytes-per-minute BYTES]\n"
+    "                     [--max-distribution-server-mailbox COUNT]\n".
 
 parse_args([], Acc) -> {ok, Acc};
 parse_args(["--port", Port | Rest], Acc) ->
@@ -107,6 +131,20 @@ parse_args(["--max-distribution-term-depth", Depth | Rest], Acc) ->
             parse_args(Rest, Acc#{max_distribution_term_depth => N});
         _ -> {error, "invalid maximum distribution term depth " ++ Depth}
     end;
+parse_args(["--max-distribution-connections", Count | Rest], Acc) ->
+    parse_bounded_option(Count, 1, 100000, max_distribution_connections, Rest, Acc);
+parse_args(["--max-distribution-processes-per-connection", Count | Rest], Acc) ->
+    parse_bounded_option(Count, 1, 100000,
+                         max_distribution_processes_per_connection, Rest, Acc);
+parse_args(["--max-distribution-messages-per-minute", Count | Rest], Acc) ->
+    parse_bounded_option(Count, 1, 1000000,
+                         max_distribution_messages_per_minute, Rest, Acc);
+parse_args(["--max-distribution-bytes-per-minute", Bytes | Rest], Acc) ->
+    parse_bounded_option(Bytes, 1, 1073741824,
+                         max_distribution_bytes_per_minute, Rest, Acc);
+parse_args(["--max-distribution-server-mailbox", Count | Rest], Acc) ->
+    parse_bounded_option(Count, 1, 100000,
+                         max_distribution_server_mailbox, Rest, Acc);
 parse_args(["--websocket-plugin", Name | Rest], Acc)
         when is_list(Name), length(Name) > 0, length(Name) =< ?MAX_NAME ->
     parse_args(Rest, Acc#{websocket_plugin_name => Name});
@@ -121,6 +159,12 @@ parse_args(["--pa", Dir | Rest], #{code_paths := Dirs} = Acc) ->
     parse_args(Rest, Acc#{code_paths := [Dir | Dirs]});
 parse_args([Arg | _], _) -> {error, "unexpected argument " ++ Arg}.
 
+parse_bounded_option(Value, Minimum, Maximum, Key, Rest, Acc) ->
+    case string:to_integer(Value) of
+        {N, ""} when N >= Minimum, N =< Maximum -> parse_args(Rest, Acc#{Key => N});
+        _ -> {error, "invalid value " ++ Value}
+    end.
+
 normalize(Options) when is_list(Options) -> normalize(maps:from_list(Options));
 normalize(Options) when is_map(Options) ->
     Root0 = maps:get(module_root, Options, "/modules/"),
@@ -133,6 +177,20 @@ normalize(Options) when is_map(Options) ->
           maps:get(max_distribution_term_size, Options, ?MAX_DISTRIBUTION_TERM_SIZE),
       max_distribution_term_depth =>
           maps:get(max_distribution_term_depth, Options, ?DEFAULT_DISTRIBUTION_TERM_DEPTH),
+      max_distribution_connections =>
+          maps:get(max_distribution_connections, Options, ?DEFAULT_DISTRIBUTION_CONNECTIONS),
+      max_distribution_processes_per_connection =>
+          maps:get(max_distribution_processes_per_connection, Options,
+                   ?DEFAULT_DISTRIBUTION_PROCESSES_PER_CONNECTION),
+      max_distribution_messages_per_minute =>
+          maps:get(max_distribution_messages_per_minute, Options,
+                   ?DEFAULT_DISTRIBUTION_MESSAGES_PER_MINUTE),
+      max_distribution_bytes_per_minute =>
+          maps:get(max_distribution_bytes_per_minute, Options,
+                   ?DEFAULT_DISTRIBUTION_BYTES_PER_MINUTE),
+      max_distribution_server_mailbox =>
+          maps:get(max_distribution_server_mailbox, Options,
+                   ?DEFAULT_DISTRIBUTION_SERVER_MAILBOX),
       module_root => Root,
       websocket_plugin => maps:get(websocket_plugin, Options, undefined),
       websocket_plugin_options => maps:get(websocket_plugin_options, Options, #{}),
@@ -151,16 +209,23 @@ normalize(Options) when is_map(Options) ->
 init(#{port := Port, ip := Ip, max_distribution_term_size := MaxTermSize,
        max_distribution_term_depth := MaxTermDepth} = Options) ->
     process_flag(trap_exit, true),
-    case validate_websocket_plugin(maps:get(websocket_plugin, Options)) of
-        ok -> start_server(Port, Ip, MaxTermSize, MaxTermDepth, Options);
-        {error, Reason} -> {stop, Reason}
+    case {validate_distribution_limits(Options),
+          validate_websocket_plugin(maps:get(websocket_plugin, Options))} of
+        {ok, ok} -> start_server(Port, Ip, MaxTermSize, MaxTermDepth, Options);
+        {{error, Reason}, _} -> {stop, Reason};
+        {_, {error, Reason}} -> {stop, Reason}
     end.
 
 start_server(Port, Ip, MaxTermSize, MaxTermDepth, Options) ->
     case application:ensure_all_started(cowboy) of
         {ok, _} ->
             Cache = ets:new(?MODULE, [set, public, {read_concurrency, true}]),
-            case beam2js_dist_broker:start_link(MaxTermSize, MaxTermDepth) of
+            BrokerOptions = (maps:with(
+                [max_distribution_connections, max_distribution_processes_per_connection,
+                 max_distribution_server_mailbox], Options))#{
+                    max_distribution_term_size => MaxTermSize,
+                    max_distribution_term_depth => MaxTermDepth},
+            case beam2js_dist_broker:start_link(BrokerOptions) of
                 {ok, Broker} ->
                     BrokerRef = monitor(process, Broker),
                     State = Options#{cache => Cache, broker => Broker},
@@ -182,6 +247,22 @@ start_server(Port, Ip, MaxTermSize, MaxTermDepth, Options) ->
                 {error, Reason} -> {stop, Reason}
             end;
         {error, Reason} -> {stop, Reason}
+    end.
+
+validate_distribution_limits(Options) ->
+    Limits = [{max_distribution_term_size, 1, ?MAX_DISTRIBUTION_TERM_SIZE},
+              {max_distribution_term_depth, 0, ?MAX_DISTRIBUTION_TERM_DEPTH},
+              {max_distribution_connections, 1, 100000},
+              {max_distribution_processes_per_connection, 1, 100000},
+              {max_distribution_messages_per_minute, 1, 1000000},
+              {max_distribution_bytes_per_minute, 1, 1073741824},
+              {max_distribution_server_mailbox, 1, 100000}],
+    case lists:all(fun({Key, Minimum, Maximum}) ->
+        Value = maps:get(Key, Options),
+        is_integer(Value) andalso Value >= Minimum andalso Value =< Maximum
+    end, Limits) of
+        true -> ok;
+        false -> {error, invalid_distribution_limits}
     end.
 
 validate_websocket_plugin(undefined) ->

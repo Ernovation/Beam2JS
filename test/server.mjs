@@ -173,6 +173,11 @@ try {
     '--pa', beams, '--pa', distributionBeams, '--nif-dir', nifs,
     '--websocket-plugin', 'distribution_demo_auth',
   ], testCredentials);
+  const rateLimitedDemo = await serve([
+    '--pa', beams, '--pa', distributionBeams, '--nif-dir', 'runtime/otp/lib',
+    '--websocket-plugin', 'distribution_demo_auth',
+    '--max-distribution-messages-per-minute', '1',
+  ], testCredentials);
   const demoModule = await get(demo, '/modules/browser_demo.mjs');
   execFileSync(compiler, [join(browserBeams, 'browser_demo.beam'), join(dir, 'browser_demo.mjs')]);
   assert.equal(demoModule.body, readFileSync(join(dir, 'browser_demo.mjs'), 'utf8'));
@@ -211,6 +216,43 @@ try {
     });
     assert.deepEqual(admissionResult, {refusal: 'error', maxTermDepth: 80},
       'the server advertises its depth limit and blocks commands before admission');
+    const rateLimitResult = await authPage.evaluate(async rateLimitedUrl => {
+      const endpoint = new URL('/dist', rateLimitedUrl);
+      endpoint.protocol = endpoint.protocol === 'https:' ? 'wss:' : 'ws:';
+      const socket = new WebSocket(endpoint);
+      const nextMessage = () => new Promise(resolve =>
+        socket.addEventListener('message', event => resolve(JSON.parse(event.data)), {once: true}));
+      const challengePromise = nextMessage();
+      await new Promise((resolve, reject) => {
+        socket.addEventListener('open', resolve, {once: true});
+        socket.addEventListener('error', reject, {once: true});
+      });
+      const challenge = await challengePromise;
+      const atom = name => [119, name.length, ...new TextEncoder().encode(name)];
+      const integer = value => [97, value];
+      const binary = value => {
+        const bytes = new TextEncoder().encode(value);
+        return [109, (bytes.length >>> 24) & 255, (bytes.length >>> 16) & 255,
+          (bytes.length >>> 8) & 255, bytes.length & 255, ...bytes];
+      };
+      const request = [131, 104, 4, ...atom('authenticate'), ...integer(0),
+        ...binary('test-user'), ...binary('wrong-password')];
+      const encoded = btoa(String.fromCharCode(...request));
+      const frame = {
+        type: 'application_message', version: 1, node: challenge.node,
+        from: {node: challenge.node, id: '1'}, term: encoded,
+      };
+      const firstResponsePromise = nextMessage();
+      socket.send(JSON.stringify(frame));
+      const firstResponse = await firstResponsePromise;
+      const secondResponsePromise = nextMessage();
+      socket.send(JSON.stringify(frame));
+      const secondResponse = await secondResponsePromise;
+      await new Promise(resolve => socket.addEventListener('close', resolve, {once: true}));
+      return [firstResponse.type, secondResponse.type];
+    }, rateLimitedDemo);
+    assert.deepEqual(rateLimitResult, ['application_message', 'error'],
+      'per-connection request rate limit applies before authentication');
     await authPage.fill('#username', 'test-user');
     await authPage.fill('#password', 'wrong-password');
     await authPage.click('#authenticate');

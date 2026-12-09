@@ -155,6 +155,8 @@ run() ->
     SocketB ! stop,
     small_limit_test(Parent),
     custom_depth_test(Parent),
+    resource_limits_test(Parent),
+    slow_socket_queue_test(Parent),
     unregister(server_receiver),
     ServerReceiver ! stop,
     io:format("Broker routing, link/monitor cleanup, and unlink verified~n"),
@@ -204,6 +206,63 @@ custom_depth_test(Parent) ->
     ok = beam2js_dist_broker:disconnect(Broker, Socket),
     gen_server:stop(Broker),
     Socket ! stop.
+
+resource_limits_test(Parent) ->
+    SocketA = spawn(fun() -> socket(Parent, quota_a) end),
+    SocketB = spawn(fun() -> socket(Parent, quota_b) end),
+    {ok, Broker} = beam2js_dist_broker:start_link(
+        #{max_distribution_connections => 1,
+          max_distribution_processes_per_connection => 1,
+          max_distribution_server_mailbox => 1}),
+    ok = beam2js_dist_broker:open_connection(Broker, SocketA),
+    {error, connection_limit} = beam2js_dist_broker:open_connection(Broker, SocketB),
+    {ok, Node} = beam2js_dist_broker:connect(Broker, SocketA),
+    PidA = address(Node, <<"1">>),
+    PidB = address(Node, <<"2">>),
+    ok = beam2js_dist_broker:command(Broker, SocketA,
+        #{<<"type">> => <<"register">>, <<"pid">> => PidA}),
+    <<"registered">> = frame_type(quota_a),
+    {error, registration_limit} = beam2js_dist_broker:command(Broker, SocketA,
+        #{<<"type">> => <<"register">>, <<"pid">> => PidB}),
+    Blocked = spawn(fun() -> receive stop -> ok end end),
+    true = register(quota_receiver, Blocked),
+    Blocked ! queued,
+    {message_queue_len, 1} = process_info(Blocked, message_queue_len),
+    Target = #{<<"node">> => <<"server">>, <<"name">> => <<"quota_receiver">>},
+    Message = base64:encode(term_to_binary(hello)),
+    {error, invalid_send} = beam2js_dist_broker:command(Broker, SocketA,
+        #{<<"type">> => <<"send">>, <<"from">> => PidA,
+          <<"to">> => Target, <<"term">> => Message}),
+    unregister(quota_receiver),
+    Blocked ! stop,
+    ok = beam2js_dist_broker:disconnect(Broker, SocketA),
+    ok = beam2js_dist_broker:open_connection(Broker, SocketB),
+    gen_server:stop(Broker),
+    SocketA ! stop,
+    SocketB ! stop.
+
+slow_socket_queue_test(Parent) ->
+    SocketA = spawn(fun() -> socket(Parent, slow_sender) end),
+    SlowSocket = spawn(fun() -> receive stop -> ok end end),
+    {ok, Broker} = beam2js_dist_broker:start_link(),
+    {ok, NodeA} = beam2js_dist_broker:connect(Broker, SocketA),
+    {ok, NodeB} = beam2js_dist_broker:connect(Broker, SlowSocket),
+    From = address(NodeA, <<"1">>),
+    To = address(NodeB, <<"2">>),
+    ok = beam2js_dist_broker:command(Broker, SlowSocket,
+        #{<<"type">> => <<"register">>, <<"pid">> => To}),
+    Term = base64:encode(term_to_binary(hello)),
+    lists:foreach(fun(_) ->
+        ok = beam2js_dist_broker:command(Broker, SocketA,
+            #{<<"type">> => <<"send">>, <<"from">> => From,
+              <<"to">> => To, <<"term">> => Term})
+    end, lists:seq(1, 300)),
+    {message_queue_len, 257} = process_info(SlowSocket, message_queue_len),
+    ok = beam2js_dist_broker:disconnect(Broker, SocketA),
+    ok = beam2js_dist_broker:disconnect(Broker, SlowSocket),
+    gen_server:stop(Broker),
+    SocketA ! stop,
+    SlowSocket ! stop.
 
 address(Node, Id) ->
     #{<<"node">> => Node, <<"id">> => Id}.

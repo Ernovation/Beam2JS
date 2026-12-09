@@ -302,6 +302,11 @@ time changes.
 | `--websocket-plugin MODULE` | none | Trusted Erlang plugin required to enable `/dist` |
 | `--max-distribution-term-size BYTES` | `1048576` | Maximum decoded server-bound distribution term size (1 MiB maximum) |
 | `--max-distribution-term-depth LEVELS` | `64` | Maximum nested ETF term depth (0-256); advertised to connected browsers |
+| `--max-distribution-connections COUNT` | `1000` | Maximum concurrent `/dist` connections, including pre-authentication |
+| `--max-distribution-processes-per-connection COUNT` | `1000` | Maximum registered PIDs per connection |
+| `--max-distribution-messages-per-minute COUNT` | `120` | Maximum inbound WebSocket frames per connection in each 60-second window |
+| `--max-distribution-bytes-per-minute BYTES` | `4194304` | Maximum inbound WebSocket bytes per connection in each 60-second window |
+| `--max-distribution-server-mailbox COUNT` | `1000` | Maximum queued messages before server-process sends are rejected |
 
 The server can also run inside an existing Erlang node:
 
@@ -310,6 +315,11 @@ The server can also run inside an existing Erlang node:
                                       beam_dirs => ["ebin"],   % or code_path
                                       nif_dirs => ["priv/js"],
                                       max_distribution_term_depth => 96,
+                                      max_distribution_connections => 1000,
+                                      max_distribution_processes_per_connection => 1000,
+                                      max_distribution_messages_per_minute => 120,
+                                      max_distribution_bytes_per_minute => 4194304,
+                                      max_distribution_server_mailbox => 1000,
                                       websocket_plugin => my_auth_plugin,
                                       websocket_plugin_options => #{realm => <<"demo">>},
                                       document_root => "www"}),
@@ -319,7 +329,8 @@ beam2js_server:stop(Server).
 
 The map keys match the command-line options (`ip`, `port`, `module_root`,
 `beam_dirs`, `nif_dirs`, `document_root`, `max_distribution_term_size`,
-`max_distribution_term_depth`, `websocket_plugin`, `websocket_plugin_options`);
+`max_distribution_term_depth`, the `max_distribution_*` connection and traffic
+limits, `websocket_plugin`, `websocket_plugin_options`);
 `start/1` defaults to no document root. The server uses Cowboy 2.21.0 and
 listens on the loopback address unless told otherwise. In the default mode the
 server exposes the compiled code of every module on the code path, so restrict
@@ -457,6 +468,14 @@ The server advertises this limit during the WebSocket handshake, and the
 browser applies it to incoming ETF messages. Use `beam2js_dist:term_depth/1`
 on representative application messages to measure their required depth, then
 configure the server with some headroom for expected message variation.
+Connections, registrations, inbound traffic, destination socket queues, and
+server-process mailboxes also have finite default limits. Inbound frame/byte
+quotas apply before authentication; clients that exceed them are closed.
+New connections that exceed the connection cap are rejected, and sends to a
+server process whose mailbox is full are rejected. These limits are
+configurable using the options above; they provide basic resource controls,
+not a per-process CPU sandbox or a guarantee against distributed denial of
+service.
 Opaque browser node IDs never consume
 atoms. The endpoint has no built-in user store or tenant policy; the configured plugin
 must enforce both. `beam2js serve` binds to loopback by default; do not expose

@@ -2,13 +2,17 @@
 -behaviour(gen_server).
 
 -export([start_link/0, start_link/1, start_link/2,
-         connect/2, connect/3, command/3, disconnect/2]).
+         open_connection/2, connect/2, connect/3, command/3, disconnect/2]).
 -export([init/1, handle_call/3, handle_cast/2, handle_info/2, terminate/2, code_change/3]).
 
 -define(MAX_TERM_BYTES, 778240).
 -define(DEFAULT_MAX_DISTRIBUTION_TERM_SIZE, 1048576).
 -define(DEFAULT_MAX_DISTRIBUTION_TERM_DEPTH, 64).
 -define(MAX_DISTRIBUTION_TERM_DEPTH, 256).
+-define(DEFAULT_MAX_CONNECTIONS, 1000).
+-define(DEFAULT_MAX_PROCESSES_PER_CONNECTION, 1000).
+-define(DEFAULT_MAX_SERVER_MAILBOX, 1000).
+-define(MAX_SOCKET_MAILBOX, 256).
 
 start_link() ->
     start_link(?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE,
@@ -17,6 +21,8 @@ start_link() ->
 start_link(MaxTermSize) when is_integer(MaxTermSize), MaxTermSize > 0,
                              MaxTermSize =< ?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE ->
     start_link(MaxTermSize, ?DEFAULT_MAX_DISTRIBUTION_TERM_DEPTH);
+start_link(Options) when is_map(Options) ->
+    start_link_options(Options);
 start_link(_MaxTermSize) ->
     {error, invalid_max_distribution_term_size}.
 
@@ -33,6 +39,32 @@ start_link(MaxTermSize, _MaxTermDepth)
 start_link(_MaxTermSize, _MaxTermDepth) ->
     {error, invalid_max_distribution_term_depth}.
 
+start_link_options(Options) ->
+    Defaults = #{max_distribution_term_size => ?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE,
+                 max_distribution_term_depth => ?DEFAULT_MAX_DISTRIBUTION_TERM_DEPTH,
+                 max_distribution_connections => ?DEFAULT_MAX_CONNECTIONS,
+                 max_distribution_processes_per_connection =>
+                     ?DEFAULT_MAX_PROCESSES_PER_CONNECTION,
+                 max_distribution_server_mailbox => ?DEFAULT_MAX_SERVER_MAILBOX},
+    Config = maps:merge(Defaults, Options),
+    case valid_limit(maps:get(max_distribution_term_size, Config), 1,
+                     ?DEFAULT_MAX_DISTRIBUTION_TERM_SIZE) andalso
+         valid_limit(maps:get(max_distribution_term_depth, Config), 0,
+                     ?MAX_DISTRIBUTION_TERM_DEPTH) andalso
+         valid_limit(maps:get(max_distribution_connections, Config), 1, 100000) andalso
+         valid_limit(maps:get(max_distribution_processes_per_connection, Config), 1, 100000)
+             andalso
+         valid_limit(maps:get(max_distribution_server_mailbox, Config), 1, 100000) of
+        true -> gen_server:start_link(?MODULE, Config, []);
+        false -> {error, invalid_distribution_limits}
+    end.
+
+valid_limit(Value, Minimum, Maximum) ->
+    is_integer(Value) andalso Value >= Minimum andalso Value =< Maximum.
+
+open_connection(Broker, Socket) ->
+    gen_server:call(Broker, {open_connection, Socket}).
+
 connect(Broker, Socket) ->
     gen_server:call(Broker, {connect, Socket}).
 
@@ -46,27 +78,51 @@ disconnect(Broker, Socket) ->
     gen_server:call(Broker, {disconnect, Socket}).
 
 init([MaxTermSize, MaxTermDepth]) ->
+    init(#{max_distribution_term_size => MaxTermSize,
+           max_distribution_term_depth => MaxTermDepth,
+           max_distribution_connections => ?DEFAULT_MAX_CONNECTIONS,
+           max_distribution_processes_per_connection => ?DEFAULT_MAX_PROCESSES_PER_CONNECTION,
+           max_distribution_server_mailbox => ?DEFAULT_MAX_SERVER_MAILBOX});
+init(Options) when is_map(Options) ->
     case application:ensure_all_started(crypto) of
         {ok, _Started} ->
             {ok, #{sessions => #{}, connections => #{}, processes => #{},
                    links => #{}, monitors => #{},
-                   max_distribution_term_size => MaxTermSize,
-                   max_distribution_term_depth => MaxTermDepth,
+                   max_distribution_term_size =>
+                       maps:get(max_distribution_term_size, Options),
+                   max_distribution_term_depth =>
+                       maps:get(max_distribution_term_depth, Options),
+                   max_distribution_connections =>
+                       maps:get(max_distribution_connections, Options),
+                   max_distribution_processes_per_connection =>
+                       maps:get(max_distribution_processes_per_connection, Options),
+                   max_distribution_server_mailbox =>
+                       maps:get(max_distribution_server_mailbox, Options),
                    noproc => payload(noproc), noconnection => payload(noconnection)}};
         {error, Reason} ->
             {stop, Reason}
     end.
 
+handle_call({open_connection, Socket}, _From, State) ->
+    case reserve_connection(Socket, State) of
+        {ok, NewState} -> {reply, ok, NewState};
+        {error, Reason} -> {reply, {error, Reason}, State}
+    end;
 handle_call({connect, Socket}, _From, State) ->
     Sessions = maps:get(sessions, State),
     Node = new_node_id(Sessions),
-    {reply, {ok, Node}, add_connection(Socket, Node, State)};
+    case admit_connection(Socket, Node, State) of
+        {ok, NewState} -> {reply, {ok, Node}, NewState};
+        {error, Reason} -> {reply, {error, Reason}, State}
+    end;
 handle_call({connect, Socket, Node}, _From, State) ->
     Sessions = maps:get(sessions, State),
-    Connections = maps:get(connections, State),
-    case valid_node(Node) andalso not maps:is_key(Node, Sessions) andalso
-         not maps:is_key(Socket, Connections) of
-        true -> {reply, {ok, Node}, add_connection(Socket, Node, State)};
+    case valid_node(Node) andalso not maps:is_key(Node, Sessions) of
+        true ->
+            case admit_connection(Socket, Node, State) of
+                {ok, NewState} -> {reply, {ok, Node}, NewState};
+                {error, Reason} -> {reply, {error, Reason}, State}
+            end;
         false -> {reply, {error, invalid_node}, State}
     end;
 handle_call({command, Socket, Frame}, _From, State) when is_map(Frame) ->
@@ -85,13 +141,32 @@ handle_call({disconnect, Socket}, _From, State) ->
 handle_call(_Request, _From, State) ->
     {reply, {error, bad_request}, State}.
 
-add_connection(Socket, Node, State) ->
-    Ref = erlang:monitor(process, Socket),
-    Connection = #{node => Node, ref => Ref},
-    Sessions = maps:get(sessions, State),
+reserve_connection(Socket, State) ->
     Connections = maps:get(connections, State),
-    State#{sessions := Sessions#{Node => Socket},
-           connections := Connections#{Socket => Connection}}.
+    case {maps:is_key(Socket, Connections),
+          map_size(Connections) < maps:get(max_distribution_connections, State)} of
+        {true, _} -> {ok, State};
+        {false, true} ->
+            Ref = erlang:monitor(process, Socket),
+            {ok, State#{connections := Connections#{Socket => #{node => undefined, ref => Ref}}}};
+        {false, false} -> {error, connection_limit}
+    end.
+
+admit_connection(Socket, Node, State) ->
+    case reserve_connection(Socket, State) of
+        {ok, State0} ->
+            Connections0 = maps:get(connections, State0),
+            #{node := ExistingNode} = maps:get(Socket, Connections0),
+            Sessions = maps:get(sessions, State0),
+            case ExistingNode =:= undefined andalso not maps:is_key(Node, Sessions) of
+                true ->
+                    Connection = (maps:get(Socket, Connections0))#{node := Node},
+                    {ok, State0#{sessions := Sessions#{Node => Socket},
+                                 connections := Connections0#{Socket := Connection}}};
+                false -> {error, invalid_node}
+            end;
+        Error -> Error
+    end.
 
 handle_cast(_Message, State) ->
     {noreply, State}.
@@ -116,8 +191,16 @@ command(Node, Socket, #{<<"type">> := <<"register">>, <<"pid">> := Pid}, State) 
             Processes = maps:get(processes, State),
             case maps:find(Key, Processes) of
                 error ->
-                    send_frame(Socket, #{<<"type">> => <<"registered">>, <<"pid">> => Pid}),
-                    {ok, State#{processes := Processes#{Key => Socket}}};
+                    MaxProcesses = maps:get(max_distribution_processes_per_connection, State),
+                    OwnedCount = length([ok || OwnerSocket <- maps:values(Processes),
+                                               OwnerSocket =:= Socket]),
+                    case OwnedCount < MaxProcesses of
+                        true ->
+                            send_frame(Socket,
+                                #{<<"type">> => <<"registered">>, <<"pid">> => Pid}),
+                            {ok, State#{processes := Processes#{Key => Socket}}};
+                        false -> {error, registration_limit, State}
+                    end;
                 {ok, Socket} ->
                     send_frame(Socket, #{<<"type">> => <<"registered">>, <<"pid">> => Pid}),
                     {ok, State};
@@ -146,7 +229,8 @@ command(Node, _Socket, #{<<"type">> := <<"send">>, <<"from">> := From,
         {{ok, {Node, _}}, {server, Name}, true} ->
             case send_to_server(Name, Term,
                                 maps:get(max_distribution_term_size, State),
-                                maps:get(max_distribution_term_depth, State)) of
+                                maps:get(max_distribution_term_depth, State),
+                                maps:get(max_distribution_server_mailbox, State)) of
                 ok -> {ok, State};
                 error -> {error, invalid_send, State}
             end;
@@ -260,8 +344,11 @@ drop_connection(Socket, State) ->
             Processes = maps:get(processes, State),
             Keys = [Key || {Key = {Owner, _}, OwnerSocket} <- maps:to_list(Processes),
                            Owner =:= Node, OwnerSocket =:= Socket],
-            State0 = State#{connections := Rest,
-                            sessions := maps:remove(Node, maps:get(sessions, State))},
+            Sessions = case Node of
+                           undefined -> maps:get(sessions, State);
+                           _ -> maps:remove(Node, maps:get(sessions, State))
+                       end,
+            State0 = State#{connections := Rest, sessions := Sessions},
             lists:foldl(fun(Key, Acc) ->
                 process_down(Key, maps:get(noconnection, Acc), Node, Acc)
             end, State0, Keys)
@@ -332,7 +419,16 @@ send_peer(Key, Frame, State) ->
     end.
 
 send_frame(Socket, Frame) ->
-    Socket ! {dist_frame, iolist_to_binary(json:encode(Frame))},
+    case process_info(Socket, message_queue_len) of
+        {message_queue_len, QueueLength} when QueueLength < ?MAX_SOCKET_MAILBOX ->
+            Socket ! {dist_frame, iolist_to_binary(json:encode(Frame))};
+        {message_queue_len, ?MAX_SOCKET_MAILBOX} ->
+            Socket ! dist_overloaded;
+        {message_queue_len, _} ->
+            ok;
+        undefined ->
+            ok
+    end,
     ok.
 
 owned_process(Key, Socket, State) ->
@@ -379,12 +475,18 @@ send_destination(Value) ->
         error -> error
     end.
 
-send_to_server(Name, Payload, MaxTermSize, MaxTermDepth) ->
+send_to_server(Name, Payload, MaxTermSize, MaxTermDepth, MaxMailbox) ->
     case {existing_atom(Name), safe_term(Payload, MaxTermSize, MaxTermDepth)} of
         {{ok, ProcessName}, {ok, Term}} ->
             case whereis(ProcessName) of
                 undefined -> ok;
-                Pid -> Pid ! Term, ok
+                Pid ->
+                    case process_info(Pid, message_queue_len) of
+                        {message_queue_len, QueueLength} when QueueLength < MaxMailbox ->
+                            Pid ! Term,
+                            ok;
+                        _ -> error
+                    end
             end;
         _ -> error
     end.
