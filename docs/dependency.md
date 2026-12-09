@@ -194,11 +194,15 @@ uses Elixir.
 
 ### JavaScript deployment requirements
 
-If BEAM files have already been compiled to JavaScript and the Erlang
-application is not deployed, the JavaScript runtime needs only a supported
-modern browser or Node.js environment. It does not require Erlang/OTP,
-Rebar3, Mix or Elixir. Deploy the generated modules along with Beam2JS's
-JavaScript runtime assets as described above.
+The browser client runs in a modern browser; users do not need to install
+Node.js. Deploy the generated modules along with Beam2JS's JavaScript runtime
+assets as described above. If you also use `beam2js_server` for serving or
+on-demand compilation, its Erlang host requirements are described above; it
+does not require Node.js to run.
+
+Node.js is needed only if you choose to run the JavaScript runtime under Node
+or to use repository build and test tooling, including regenerating the OTP
+fallback bundle.
 
 Beam2JS only claims compatibility for the tested BEAM subset described in the
 README; installing the dependency does not make arbitrary OTP or Elixir BEAM
