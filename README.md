@@ -26,6 +26,15 @@ const runtime = new Runtime({moduleBaseURL: new URL('./build/', import.meta.url)
 const result = await runtime.invokeAsync('my_module', 'run', [42n]);
 ```
 
+## Use Beam2JS as a dependency
+
+Beam2JS can be added to an Erlang/OTP application with Rebar3 or to an Elixir
+application with Mix. The dependency exposes the compiler API and the
+`beam2js_server` HTTP server; its JavaScript runtime is available under the
+application's `runtime/` directory. See the
+[dependency guide](docs/dependency.md) for install snippets, examples and
+deployment notes.
+
 The development container is based on the official
 `elixir:1.20.5-otp-29-slim` image. It provides the Elixir compiler and its
 precompiled runtime BEAM files; `ERL_LIBS` exposes those files to

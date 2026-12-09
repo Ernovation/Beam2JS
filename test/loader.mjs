@@ -59,9 +59,12 @@ try {
       ...runtimeHelperResources('/'),
       ...runtimeHelperResources('/runtime/'),
       ['/examples/browser/main.mjs', source('examples/browser/main.mjs')],
-      ['/examples/browser/dom.nif.mjs', source('examples/browser/dom.nif.mjs')],
+      ['/examples/source-viewer.mjs', source('examples/source-viewer.mjs')],
+      ['/examples/source-viewer.css', source('examples/source-viewer.css')],
+      ['/examples/browser/browser_demo.erl', source('examples/browser/browser_demo.erl')],
       ...['browser_demo', 'dom'].map(name =>
-        [`/examples/browser/${name}.mjs`, readFileSync(join(dir, `${name}.mjs`), 'utf8')]),
+        [`/modules/${name}.mjs`, readFileSync(join(dir, `${name}.mjs`), 'utf8')]),
+      ['/modules/dom.nif.mjs', source('runtime/otp/src/dom.nif.mjs')],
       ...['loader_fixture.mjs', 'loader_helper.mjs', 'loader_fixture.nif.mjs',
         'invalid.nif.mjs', 'throws.nif.mjs', 'bad_init.mjs', 'bad_register.mjs', 'cycle_a.mjs', 'cycle_b.mjs']
         .map(name => [`/modules/${name}`, readFileSync(join(dir, name), 'utf8')]),
@@ -75,7 +78,9 @@ try {
         return route.fulfill({contentType: 'text/html', body: source('examples/browser/index.html')});
       }
       const body = resources.get(path);
-      return route.fulfill({status: body === undefined ? 404 : 200, contentType: 'text/javascript', body: body ?? ''});
+      const contentType = path.endsWith('.css') ? 'text/css' :
+        path.endsWith('.erl') ? 'text/plain' : 'text/javascript';
+      return route.fulfill({status: body === undefined ? 404 : 200, contentType, body: body ?? ''});
     });
     await page.goto('http://beam2js.test/');
     assert.equal(await within(page.evaluate(async () => {
@@ -88,6 +93,8 @@ try {
     }
     await page.goto('http://beam2js.test/examples/browser/');
     await page.waitForFunction(() => document.getElementById('message').textContent === 'Hello from Erlang!');
+    await page.waitForFunction(() =>
+      document.querySelector('.source-viewer code')?.textContent.includes('-module(browser_demo).'));
     await page.click('#button');
     await page.waitForFunction(() => document.getElementById('message').textContent.endsWith('Click 1!'));
     await page.locator('#mouse-area').hover();
@@ -96,9 +103,9 @@ try {
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Stopped.');
     assert.equal(await page.isDisabled('#button'), true);
     for (const name of ['browser_demo.mjs', 'dom.mjs', 'dom.nif.mjs']) {
-      assert.equal(requests.filter(path => path === `/examples/browser/${name}`).length, 1);
+      assert.equal(requests.filter(path => path === `/modules/${name}`).length, 1);
     }
-    await page.route('http://beam2js.test/examples/browser/dom.nif.mjs', route =>
+    await page.route('http://beam2js.test/modules/dom.nif.mjs', route =>
       route.fulfill({status: 404, contentType: 'text/javascript', body: ''}));
     await page.route('http://beam2js.test/runtime/otp/lib/dom.nif.mjs', route =>
       route.fulfill({status: 404, contentType: 'text/javascript', body: ''}));

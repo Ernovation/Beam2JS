@@ -1786,8 +1786,12 @@ try {
       ['/examples/browser/', ['text/html', source('examples/browser/index.html')]],
       ['/examples/browser/main.mjs', ['text/javascript', source('examples/browser/main.mjs')]],
       ['/examples/browser/dom.nif.mjs', ['text/javascript', source('examples/browser/dom.nif.mjs')]],
-      ['/examples/browser/dom.mjs', ['text/javascript', readFileSync(join(dir, 'dom.mjs'), 'utf8')]],
-      ['/examples/browser/browser_demo.mjs', ['text/javascript', readFileSync(join(dir, 'browser_demo.mjs'), 'utf8')]],
+      ['/examples/browser/browser_demo.erl', ['text/plain', source('examples/browser/browser_demo.erl')]],
+      ['/examples/source-viewer.mjs', ['text/javascript', source('examples/source-viewer.mjs')]],
+      ['/examples/source-viewer.css', ['text/css', source('examples/source-viewer.css')]],
+      ['/modules/dom.nif.mjs', ['text/javascript', source('runtime/otp/src/dom.nif.mjs')]],
+      ['/modules/dom.mjs', ['text/javascript', readFileSync(join(dir, 'dom.mjs'), 'utf8')]],
+      ['/modules/browser_demo.mjs', ['text/javascript', readFileSync(join(dir, 'browser_demo.mjs'), 'utf8')]],
       ['/runtime/beam2js.mjs', ['text/javascript', source('runtime/beam2js.mjs')]],
       ['/runtime/distribution.mjs', ['text/javascript', source('runtime/distribution.mjs')]],
       ...runtimeHelperResources('/runtime/', body => ['text/javascript', body]),
@@ -1844,6 +1848,9 @@ try {
     await page.goto('http://beam2js.test/examples/browser/', {timeout: 30000});
     await page.waitForFunction(() => document.getElementById('message').textContent === 'Hello from Erlang!',
       null, {timeout: 30000});
+    await page.waitForFunction(() =>
+      document.querySelector('.source-viewer code')?.textContent.includes('-module(browser_demo).'),
+      null, {timeout: 5000});
     await page.hover('#mouse-area', {position: {x: 40, y: 60}});
     await page.waitForFunction(() => /^Mouse: \d+, \d+$/.test(
       document.getElementById('mouse-area').textContent), null, {timeout: 5000});
