@@ -1,14 +1,14 @@
 # Beam2JS performance baseline
 
-**Measured 2026-12-10.** This is a baseline and profiling report, not an optimization patch. Production compiler and runtime code were not changed. The isolated benchmark harness is in [`bench/`](../bench/); generated measurements and profiles are under the ignored `_build/perf/` directory.
+**Measured 2026-12-10.** This report includes the original baseline and follow-up measurements for two retained runtime optimizations. The isolated benchmark harness is in [`bench/`](../bench/); generated measurements and profiles are under the ignored `_build/perf/` directory.
 
 ## Summary
 
-- The largest measured runtime cost is map mutation: `Runtime.mapPut` accounts for 75.5% of Node CPU samples in the fixed-size map workload and 88.3% in map growth. Growing a map from 100 to 2,000 entries made the Beam2JS case about 102 times slower, despite only 20 times more insertions.
-- General BEAM instruction execution and arithmetic helpers are substantial costs across compute workloads. `#runFrames` accounts for 28% of arithmetic samples and 49% of recursive Fibonacci samples. Node and OTP results are not directly comparable VM implementations, but the measured microbenchmarks show a large gap.
+- The largest measured runtime cost was map mutation: `Runtime.mapPut` accounted for 75.5% of Node CPU samples in the fixed-size map workload and 88.3% in map growth. A pre-sized insertion path reduced 2,000-key growth time by 71–75%, depending on insertion order.
+- General BEAM instruction execution and arithmetic helpers are substantial costs across compute workloads. Avoiding temporary operation arrays in `guardArithmetic` improved arithmetic, recursion, and matching by 8.6–14.7%. Node and OTP results are not directly comparable VM implementations, but the measured microbenchmarks show a large gap.
 - Map and process workloads allocate heavily. One map run series allocated about 632 MB and triggered 156 young-generation collections. Process churn exposed a separate retained PID-index cost: a `processes/0` sweep reclaimed about 2.2 MB after 15,000 spawned workers.
 - The compiler itself is relatively quick inside an existing Erlang VM. Starting the compiler CLI dominates small one-off compilations: a cold CLI invocation took about 352 ms versus 0.23 ms for `compile_binary/1` on a tiny module.
-- V8 optimized generated code, but the trace also recorded deoptimizations for insufficient call feedback and wrong object maps. This merits investigation, not an assumption that JIT deoptimization is the root cause of the runtime gap.
+- Replacing per-call arithmetic operation arrays with direct checks reduced arithmetic, recursion, and matching medians by 8.6–14.7%. V8 still optimized generated code and recorded deoptimizations for insufficient call feedback and wrong object maps; those deoptimizations were not changed by this optimization.
 
 ## Method and reproducibility
 
@@ -24,7 +24,7 @@ node --expose-gc bench/run.mjs --case all --warmup 10 --iterations 20 \
 node bench/compiler.mjs 5
 ```
 
-`bench/run.mjs` covers arithmetic, recursive Fibonacci, lists, tuples, fixed-size and growing maps, binary construction/matching, pattern matching, spawn/send/receive, links, monitors, and selective receive. For process-cache retention:
+`bench/run.mjs` covers arithmetic, recursive Fibonacci, lists, tuples, fixed-size maps, maps growing by descending and ascending key insertion, binary construction/matching, pattern matching, spawn/send/receive, links, monitors, and selective receive. For process-cache retention:
 
 ```sh
 node --expose-gc bench/run.mjs --case process --beam-only \
@@ -52,9 +52,9 @@ The compiler harness times `beam2js:compile_binary/1` after reading each BEAM fi
 
 The main runtime measurements are in [`runtime-results.json`](../_build/perf/runtime-results.json), compiler measurements in [`compiler-results.json`](../_build/perf/compiler-results.json), and raw profiles/logs in [`profiles/`](../_build/perf/profiles). The benchmark harness builds only under `_build/perf`; no production scripts or dependencies were changed.
 
-## Runtime baseline
+## Runtime baseline before optimization
 
-Each cell is median milliseconds per invocation. “OTP” is the same workload executing natively under OTP 29.1.3. These are microbenchmarks, not end-to-end application timings.
+Each cell is median milliseconds per invocation before the optimizations. “OTP” is the same workload executing natively under OTP 29.1.3. These are microbenchmarks, not end-to-end application timings.
 
 | Workload | Input | Beam2JS | OTP | Beam2JS / OTP |
 |---|---:|---:|---:|---:|
@@ -71,7 +71,7 @@ Each cell is median milliseconds per invocation. “OTP” is the same workload 
 | Spawn monitored workers | 500 workers | 5.510 | 1.119 | 4.9x |
 | Selective receive | 1,000 queued messages | 2.508 | 0.293 | 8.6x |
 
-Map growth was measured at multiple sizes: 100 entries took 1.05 ms, 500 took 7.55 ms, 1,000 took 27.72 ms, and 2,000 took 107.13 ms. The corresponding OTP medians were 0.025, 0.110, 0.207, and 0.444 ms. The superlinear Beam2JS scaling is clear in this benchmark.
+The original descending-key map-growth workload measured 100 entries at 1.05 ms, 500 at 7.55 ms, 1,000 at 27.72 ms, and 2,000 at 107.13 ms. The corresponding OTP medians were 0.025, 0.110, 0.207, and 0.444 ms. This inserts each new key near the front of the sorted entry array and stresses the previously measured insertion path.
 
 The separate scale runs measured spawn/send/receive at 500, 2,000, and 5,000 workers: Beam2JS medians were 6.42, 16.86, and 44.05 ms; OTP was 1.26, 6.64, and 20.11 ms. Selective receive at 1,000, 5,000, and 10,000 messages took 2.10, 3.27, and 6.81 ms in Beam2JS versus 0.56, 1.08, and 2.51 ms in OTP. Those scale runs used five warmups and ten samples, so use them for scaling shape rather than exact comparison with the table.
 
@@ -97,7 +97,7 @@ The `eprof` run on OTP `lists` took 376 ms under instrumentation, versus 66 ms u
 
 ## CPU, JIT, and memory findings
 
-The V8 profiles are in `_build/perf/profiles/`. Representative self-time samples:
+The original V8 profiles are in `_build/perf/profiles/`. Representative self-time samples before the changes:
 
 | Workload | Leading sampled functions |
 |---|---|
@@ -128,6 +128,25 @@ For process churn, heap used was 6.68 MB before, 11.24 MB after GC, and 9.04 MB 
 
 The sampled Node heap profile for process churn also attributed allocations to `#newProcess`, `WeakRef`, and map/set operations. The map heap sample did not identify short-lived map updates well; GC traces and the CPU profile are more informative for that workload. RSS remained high after GC because V8 retained committed heap pages; use `heapUsed` and snapshots to assess retained objects rather than interpreting RSS alone as a leak.
 
+## Optimizations retained after measurement
+
+The changes were made independently and compared with 10 warmups/20 measured runs for arithmetic, recursion, matching, and fixed-size maps; map-growth cases used five warmups/ten measured runs. All timings below are per invocation.
+
+| Change | Case | Before | After | Change |
+|---|---|---:|---:|---:|
+| Replace temporary `includes` arrays in `guardArithmetic` with direct operation checks | Arithmetic, 50,000 iterations | 23.949 ms | 20.436 ms | **14.7% faster** |
+| Same arithmetic change | Fibonacci(24) | 99.933 ms | 91.332 ms | **8.6% faster** |
+| Same arithmetic change | Matching, 50,000 cases | 45.329 ms | 40.666 ms | **10.3% faster** |
+| Pre-size and copy map entries around an insertion instead of `slice` plus `splice` | Descending inserts, 1,000 keys | 29.633 ms | 7.996 ms | **73.0% faster** |
+| Same map insertion change | Descending inserts, 2,000 keys | 107.639 ms | 30.853 ms | **71.3% faster** |
+| Same map insertion change | Ascending inserts, 1,000 keys | 27.937 ms | 6.654 ms | **76.2% faster** |
+| Same map insertion change | Ascending inserts, 2,000 keys | 107.104 ms | 26.297 ms | **75.4% faster** |
+| Map insertion change (not on the update path) | Fixed 64-key map, 10,000 updates | 44.733 ms | 44.460 ms | **0.6% faster; within noise** |
+
+The arithmetic profile’s `guardArithmetic` self-time share fell from 24.0% to 11.7%; total arithmetic time also improved. The map-growth profile’s `mapPut` share fell from 88.3% to 66.9%, while map growth itself became substantially faster in both tested insertion orders. The fixed-size update path did not show a meaningful change; no improvement is claimed for it. The complete post-change run is in [`runtime-results-optimized.json`](../_build/perf/runtime-results-optimized.json); the focused arithmetic and map profiles are `cpu-arithmetic-optimized.cpuprofile` and `cpu-map-growth-optimized.cpuprofile` in the profiles directory.
+
+These are the only production optimizations retained from this pass. The persistent-map redesign, PID-cache maintenance, scheduler changes, and broader term representation changes remain unimplemented because their correctness/performance tradeoffs need separate experiments. The map insertion change improves the measured insertion path but does not remove its O(n) copy per immutable update.
+
 ## Prioritized bottlenecks and verification
 
 | Priority | Bottleneck | Measured impact | Recommendation to evaluate | Complexity and verification |
@@ -141,6 +160,6 @@ The sampled Node heap profile for process churn also attributed allocations to `
 
 ## Validation and limitations
 
-`rebar3 build` and `rebar3 test toolchain execution lists maps binary links` passed. The new benchmark cases also compared their results against native OTP; no production optimization was attempted.
+`rebar3 test execution maps lists binary` passed after the optimizations. The complete post-change benchmark suite also compared each workload against native OTP; all compared outputs matched. JavaScript syntax checks and `git diff --check` passed.
 
 The workloads are intentionally focused and synthetic. Ratios against OTP describe this machine and these inputs, not an expected application-wide speedup. The shared host was not pinned, and process p95 timings vary with event-loop scheduling. Compiler eprof and profiler-on browser/Node timings have instrumentation overhead. Heap sampling is statistical; GC logs quantify transient churn, while snapshots show retained heap. Before implementing any recommendation, use representative application traces and require correctness/regression tests alongside the same benchmark inputs.

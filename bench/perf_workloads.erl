@@ -12,6 +12,7 @@ run(tuple, N) -> tuple_loop(N, {0, 0, 0, 0, 0, 0, 0, 0,
                                0, 0, 0, 0, 0, 0, 0, 0}, 0);
 run(map, N) -> map_loop(N, #{}, 0);
 run(map_growth, N) -> map_growth(N, #{}, 0);
+run(map_growth_ascending, N) -> map_growth_ascending(N, 1, #{}, 0);
 run(binary, N) ->
     Bytes = << <<(I band 255)>> || I <- lists:seq(1, N) >>,
     binary_sum(Bytes, 0);
@@ -54,6 +55,11 @@ map_growth(0, Map, Acc) -> maps:size(Map) + Acc;
 map_growth(N, Map, Acc) ->
     Updated = Map#{N => N},
     map_growth(N - 1, Updated, Acc + maps:get(N, Updated)).
+
+map_growth_ascending(0, _, Map, Acc) -> maps:size(Map) + Acc;
+map_growth_ascending(Count, Key, Map, Acc) ->
+    Updated = Map#{Key => Key},
+    map_growth_ascending(Count - 1, Key + 1, Updated, Acc + maps:get(Key, Updated)).
 
 binary_sum(<<Byte, Rest/binary>>, Acc) -> binary_sum(Rest, Acc + Byte);
 binary_sum(<<>>, Acc) -> Acc.

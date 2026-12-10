@@ -16,6 +16,7 @@ const defaults = {
   tuple: 50000,
   map: 10000,
   map_growth: 1000,
+  map_growth_ascending: 1000,
   binary: 8192,
   matching: 50000,
   process: 500,

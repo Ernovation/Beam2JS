@@ -1423,9 +1423,17 @@ export class Runtime {
       const [key, item] = entries[0];
       if (!isTerm(key) || !isTerm(item)) throw new TypeError('map requires Erlang terms');
       const position = this.#mapSearch(current, key);
-      const result = current.slice();
-      if (position >= 0) result[position] = Object.freeze([key, item]);
-      else result.splice(-position - 1, 0, Object.freeze([key, item]));
+      const entry = Object.freeze([key, item]);
+      if (position >= 0) {
+        const result = current.slice();
+        result[position] = entry;
+        return Object.freeze([MAP, Object.freeze(result)]);
+      }
+      const index = -position - 1;
+      const result = new Array(current.length + 1);
+      for (let i = 0; i < index; i++) result[i] = current[i];
+      result[index] = entry;
+      for (let i = index; i < current.length; i++) result[i + 1] = current[i];
       return Object.freeze([MAP, Object.freeze(result)]);
     }
     return this.map([...current, ...entries]);
@@ -2082,8 +2090,11 @@ export class Runtime {
   }
 
   guardArithmetic(op, left, right) {
-    const unary = ['pos', 'neg', 'abs', 'trunc', 'round', 'floor', 'ceil', 'float', 'bnot'].includes(op);
-    if ((!unary && !['+', '-', '*', '/', 'band', 'bor', 'bxor', 'div', 'rem'].includes(op)) ||
+    const unary = op === 'pos' || op === 'neg' || op === 'abs' || op === 'trunc' ||
+      op === 'round' || op === 'floor' || op === 'ceil' || op === 'float' || op === 'bnot';
+    const binary = op === '+' || op === '-' || op === '*' || op === '/' ||
+      op === 'band' || op === 'bor' || op === 'bxor' || op === 'div' || op === 'rem';
+    if ((!unary && !binary) ||
         unary !== (right === undefined)) {
       throw new Error(`invalid guard arithmetic operation: ${op}`);
     }
@@ -2093,7 +2104,8 @@ export class Runtime {
         (rightType === 'integer' && !isSmallInteger(right)))) {
       chargeBigArithmetic(op, left, rightType === 'integer' ? right : undefined);
     }
-    if (['band', 'bor', 'bxor', 'bnot', 'div', 'rem'].includes(op)) {
+    if (op === 'band' || op === 'bor' || op === 'bxor' || op === 'bnot' ||
+        op === 'div' || op === 'rem') {
       if (leftType !== 'integer' || (!unary && rightType !== 'integer')) return null;
       switch (op) {
         case 'band': return left & right;
